@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Consoler of the Lonely",
+    "artist": "The Raconteurs",
+    "md5": "53076942b3e302d140bec2b56dbb17a7",
+    "duration": 217.287,
+    "layout": "five",
+    "icon": "ghwtdlc",
+    "setlist": "Guitar Hero: World Tour",
+    "charter": "Neversoft",
+    "slug": "consoler-of-the-lonely-v1"
+  },
+  {
+    "title": "Hold Up",
+    "artist": "The Raconteurs",
+    "md5": "b0a28b1df8043d490eb6954454d7b441",
+    "duration": 204.011,
+    "layout": "five",
+    "icon": "ghwtdlc",
+    "setlist": "Guitar Hero: World Tour",
+    "charter": "Neversoft",
+    "slug": "hold-up-v1"
+  },
+  {
+    "title": "New Low",
+    "artist": "Middle Class Rut",
+    "md5": "d14d40c52123b42c3a9ffda00859732b",
+    "duration": 257.887,
+    "layout": "five",
+    "icon": "ghwordlc",
+    "setlist": "Guitar Hero: Warriors of Rock",
+    "charter": "Neversoft",
+    "slug": "new-low-v1"
+  },
+  {
+    "title": "When I'm Gone",
+    "artist": "3 Doors Down",
+    "md5": "0be18bf1de3be65dd42cadac9304dcbc",
+    "duration": 279.306,
+    "layout": "five",
+    "icon": "bh",
+    "setlist": "Band Hero",
+    "charter": "Neversoft",
+    "slug": "when-im-gone-v1"
+  },
+  {
+    "title": "Rock & Roll Band",
+    "artist": "Boston",
+    "md5": "fbcbe6beb88c900c0ebcbbfa6d531486",
+    "duration": 182.75,
+    "layout": "four",
+    "icon": "rb1dlc",
+    "setlist": "Rock Band 1 DLC",
+    "charter": "Harmonix",
+    "slug": "rock-and-roll-band-v1"
+  },
+  {
+    "title": "Ready to Fall",
+    "artist": "Rise Against",
+    "md5": "991cac464946d4d8971fe3878f3a81ad",
+    "duration": 233.53,
+    "layout": "five",
+    "icon": "ghwtdlc",
+    "setlist": "Guitar Hero: World Tour",
+    "charter": "Neversoft",
+    "slug": "ready-to-fall-v1"
+  }
+]

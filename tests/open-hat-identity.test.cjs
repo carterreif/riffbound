@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js');
+const {analyze}=require('../public/autochart.js');
 const {fixture}=require('./fixtures/open-hat-identity.cjs');
 const {measureChart}=require('./chart-metrics.cjs');
-const L=require('../dist/song-library.js');
+const L=require('../public/song-library.js');
 function exact(input,result){
  const expert=result.charts.drums.expert;
  for(const m of measureChart(input.expected,expert)){

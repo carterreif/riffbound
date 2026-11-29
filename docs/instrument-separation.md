@@ -15,3 +15,45 @@ Validation: real pinned ONNX native CPU inference produced finite `[1,6,2,343980
 Focused checks: 74 tests, 73 passed, one optional external recording corpus skipped, zero failures. Includes odd chunk-stride timeline reconstruction, all four independent rows, malformed outputs, desktop/mobile upload/persistence, unchanged original audio bytes, per-part provenance, cancellation, opt-out, authored import and recording matching regressions. No physical browser/phone run or user band recording was available; native/WASM signal checks establish inference compatibility, not real-song transcription accuracy.
 
 Sources: https://github.com/facebookresearch/demucs (Demucs); https://github.com/StemSplit/demucs-onnx/blob/main/docs/browser.md (browser export and row order); https://huggingface.co/StemSplitio/htdemucs-6s-onnx (model); https://github.com/microsoft/onnxruntime (runtime).
+
+## Rebuild routing correction (v142)
+
+Normal upload, missing-part and repair fallbacks already used `analyzeParts`, but the explicit Rebuild chart action called `runAnalysis` directly with the original mixture. Rebuild now uses the same separation-aware path for every instrument. The checked Add a song isolation control applies to both upload and rebuilding. A temporarily older cached HTML page without the control now defaults to isolation instead of silently opting out. Authored charts and verified supplied stems still need no new separation.
+
+Chart details display “Instrument isolation completed before charting this part” only when the current part has a saved separation receipt. Existing charts are not rebuilt by updating the game. Users must rebuild the affected part with isolation enabled. Separation failure keeps the previous chart and does not silently feed the mix to the chart worker.
+
+Validation: 39 focused isolation and automatic-update tests passed. New integration coverage includes desktop/mobile repair and rebuild, exact distinct sample sentinels for all four instrument workers, unchanged original playback bytes, persisted per-part receipts and no mixed-audio fallback on rebuild failure. These use injected inference output to validate routing; the model/runtime are unchanged. Browser playback and the accuracy of this recording's floor-tom transcription remain unverified.
+
+
+## Audio-only chart creation (v218/v219)
+
+Normal audio uploads, missing-instrument generation, Rebuild and Repair drums now generate notes from the supplied recording. They bypass Chorus Encore / Guitar Hero / Clone Hero, full-band and additional Drum sources, automatic sheet-music searches, and same-recording authored-chart reuse. Previous community-lookup preferences cannot enable those searches. Guitar Hero is a reference for the existing lane/difficulty conventions, not a source of song notes. The original-song option retains its phrase/color-preserving Guitar density adjustment.
+
+The existing local Demucs separation runs before per-instrument detection when isolation is checked; original-song mode always requires isolation. No new LLM/API integration was added. Separation weights/runtime may download, but charts do not. Each worker receives sourcePolicy=audio-only-v1 and no audio hash; it cannot load/query the known-recording reference charts. Guitar, Bass, Drums and Vocals receive independent stems on the original sample clock. An unavailable part is reported. Source-separation errors keep the previous song without claiming that isolation completed.
+
+Every newly generated part stores audioReviews[part].chartOrigin=audio-only-v1 and estimated=true. Those notes cannot be replaced by the legacy recording-reference updaters on save/reopen. Backups retain their notes on import and no longer search catalogs automatically. Existing saved/demo/manual charts remain playable; importing a chart, score or local package or requesting an authored-chart search is an explicit optional action. New uploads/rebuilds replace only the requested parts and clear their stale import and timing metadata.
+
+Add a song now explains the audio workflow. Title/artist are labels, not a source for notes or music. With no recording or explicitly selected import, it asks for audio rather than searching a catalog. The separate title/artist button renames an open song without searching or changing notes.
+
+Validation: audio-only-charting.test.cjs covers all four independent stems, original timestamps/audio, desktop/mobile, old preferences, repair/rebuild, reupload with prior authored notes, partial failures, backup roundtrip, name-only validation and safe renaming. It also runs a real synthetic-drum worker with reference loading/querying forbidden. stem-separation, original-songs, part-charts, play-style and automatic-update checks cover routing/cancellation and preservation. Synthetic note tests cannot establish real-song transcription accuracy. No new real model inference or player recording was available in this change.
+
+Browser preview could not start because the managed environment already owns another Vinext server at /site (port 4173). Live browser validation is unverified. Legacy tests that assert automatic community-first downloads/title-only chart searches describe the replaced behavior; the new acceptance tests assert no lookup. The legacy King Nothing automatic-alignment fixture also fails against the unmodified baseline (upgrade returns the original record); that unrelated legacy correction was not changed.
+
+The v219 follow-up preserves the prior full-mix harmonic checks when rebuilding Bass/Vocals with isolation disabled. An explicit fresh single-part upload still resets that mode. Separated stems always use isolated-input analysis.
+
+
+## Optional audio upload (v220)
+
+Add a song again accepts just a title and artist for published songs. The new findAudio operation searches Chorus Encore and supported known audio containers without requiring any charted instruments. It verifies exact song/artist identity and the supported recording length, reads only package metadata/header ranges, and returns an audio container. It never downloads/parses notes.mid or notes.chart, invokes authored-chart lookup, or chooses notes from Guitar Hero / Clone Hero.
+
+The client downloads only supported full-song audio/stems, decodes and combines them with the existing bounded SongAudio builder, then invokes the same audio-only upload/isolation pipeline as a locally selected file. All selected instruments are generated afresh, including when a package advertises existing instrument charts. Source provenance is saved in audioSource/packageAudio; generated parts have no imported chart receipts. Original-song mode still requires the player's own recording. Explicit chart imports remain separate.
+
+No match, wrong artist/version, incomplete audio, unsupported codecs, access blocks, timeout, cancellation and chart-detection errors cannot invent notes or silently overwrite the open song. A failed lookup asks for an audio upload. Runtime search and audio download require internet and source/browser availability; not every song can be found. Backups include the prepared audio and generated charts and reopen without another lookup. Live external catalog/CORS availability and real-song transcription remain unverified; deterministic range-network fixtures verify the data flow and that note payloads are never requested.
+
+## Existing chart search restored as the default (v221)
+
+Typing only a title and artist in Add a song again selects Find chart & audio. It loads each requested instrument's authored notes and matching package audio through the existing Guitar Hero / Clone Hero lookup, including Guitar Hero: Metallica and other compatible sources. Source selection still checks identity, recording duration, per-instrument availability and package boundaries. Full-band community fallback is enabled for this explicit name search. No file is required when a usable source is available; missing audio remains clearly marked chart-only and can be attached later.
+
+The title-search selector defaults to Use existing Guitar Hero / Clone Hero charts every time Add a song opens. The v220 audio-discovery/generation flow is retained under the explicit Find audio and create new charts option. Locally uploaded audio and Rebuild still use the independent audio-analysis path; existing setlist songs and other gameplay changes are retained. A cached page without the new selector falls back to existing-chart lookup.
+
+Validation includes default-source/reset and cached-page behavior, exact song/artist searches, Guitar Hero: Metallica source selection, source conflicts and access blocks, independent instrument imports, bundled audio playback/save/backup/reopen, cancellation, chart-only fallback and the explicitly selected audio-generation option. Fixtures verify routing and data integrity; real catalog availability, downloads in a player browser and real-song note accuracy are unverified.

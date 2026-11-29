@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const P=require('../dist/part-charts.js'),D=require('../dist/chart-difficulties.js'),L=require('../dist/song-library.js');
+const P=require('../public/part-charts.js'),D=require('../public/chart-difficulties.js'),L=require('../public/song-library.js');
 const parts=['guitar','drums','bass','vocals'],plain=value=>JSON.parse(JSON.stringify(value));
 const charts=Object.fromEntries(parts.map((part,i)=>[part,D.build([{lane:i,time:1+i,duration:part==='drums'?0:.2,...(part==='vocals'?{pitch:64}:{})}],part,.5)]));
 test('each analysis result retains only its requested chart and metadata; data are independently owned',()=>{
@@ -24,11 +24,11 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} whole upload
  const app=setup({mobile,chartFixture:[],workerResult:part=>({instrument:part,charts:{[part]:charts[part],...(part!=='guitar'?{guitar:D.build([{lane:4,time:12,duration:0}],'guitar',.5)}:{})},bpm:120,beat:.5,waveform:[],quality:{sources:{[part]:part+' evidence',...(part!=='guitar'?{guitar:'Wrong Guitar source'}:{})},audioReviews:{[part]:{owner:part}}}})}),n=app.nodes;
  n.chartScope.value='whole';await app.upload('All parts.wav');await until(()=>!n.saveCurrentButton.disabled);
  const saved=[...app.savedSongs.values()][0];assert.deepEqual(Object.keys(saved.charts).sort(),parts.slice().sort());
- for(const part of parts){assert.deepEqual(plain(saved.charts[part].expert),charts[part].expert);assert.equal(saved.quality.sources[part],part+' evidence');assert.equal(saved.quality.audioReviews[part].owner,part);}
+ for(const part of parts){assert.deepEqual(plain(saved.charts[part].expert),charts[part].expert);assert.equal(saved.quality.sources[part],'Estimate from uploaded '+part+' audio');assert.equal(saved.quality.audioReviews[part].owner,part);}
  const restored=await L.unpack(L.pack(saved));
  for(const part of parts)assert.deepEqual(restored.charts[part].expert,charts[part].expert);
  const fresh=setup({mobile,savedSongs:app.savedSongs,chartFixture:[]});await until(()=>fresh.nodes.setlistEntries.children.length===2);await fresh.nodes.setlistEntries.children[1].click();
- for(const part of parts){await fresh.radios.instrument.find(r=>r.value===part).emit('change');assert.match(fresh.nodes.chartDetails.textContent,new RegExp(part+' evidence'));}
+ for(const part of parts){await fresh.radios.instrument.find(r=>r.value===part).emit('change');assert.match(fresh.nodes.chartDetails.textContent,new RegExp('uploaded '+part+' audio'));}
  assert.deepEqual(fresh.requests,[]);
 });
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} missing Drums does not fall back to an analysis worker's Guitar chart`,async()=>{
@@ -38,7 +38,7 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} missing Drum
  assert.match(n.chartStatus.textContent,/different instrument/);assert.equal(app.savedSongs.size,1);
  assert.deepEqual(plain([...app.savedSongs.values()][0].charts.guitar),before);assert.equal(app.radios.chartTarget.find(r=>r.value==='drums').checked,true);
 });
-test('a single-part lookup cannot change another saved part’s source or timing metadata',async()=>{
+test('a single-part audio job cannot change another saved part’s source or timing metadata',async()=>{
  let response={charts:{},imports:{},sources:{}};
  const app=setup({chartFixture:[{time:1,lane:0,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:async()=>response}}}),n=app.nodes;
  await app.upload();await until(()=>!n.saveCurrentButton.disabled);
@@ -46,7 +46,7 @@ test('a single-part lookup cannot change another saved part’s source or timing
  response={charts:{drums:charts.drums,guitar:charts.guitar},imports:{drums:{filename:'Drums.mid',levels:['expert'],derived:['easy','medium','hard']},guitar:{filename:'Wrong.mid'}},sources:{drums:'Drum source',guitar:'Wrong Guitar source'},timings:{drums:{offset:.1},guitar:{offset:99}},references:{drums:{charter:'Drum charter'},guitar:{charter:'Wrong charter'}}};
  await app.radios.chartTarget.find(r=>r.value==='drums').emit('change');await app.upload();await until(()=>!n.saveCurrentButton.disabled);
  const saved=[...app.savedSongs.values()][0];assert.deepEqual(plain({chart:saved.charts.guitar,source:saved.quality.sources.guitar,timing:saved.quality.chartTimings.guitar}),before);
- assert.equal(saved.quality.sources.drums,'Drum source');assert.equal(saved.quality.communityReferences.drums.charter,'Drum charter');assert.equal(saved.quality.communityReferences.guitar,undefined);
+ assert.equal(saved.quality.sources.drums,'Estimate from uploaded drums audio');assert.equal(saved.quality.communityReferences.drums,undefined);assert.equal(saved.quality.communityReferences.guitar,undefined);
 });
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} selected Guitar and Bass use mixed-audio checks independently`,async()=>{
  const app=setup({mobile,chartFixture:part=>charts[part]}),n=app.nodes;

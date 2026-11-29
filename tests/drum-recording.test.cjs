@@ -1,7 +1,7 @@
 // Optional regression against the user-supplied recording. Audio stays outside the repo.
 // These are inspected onset/voice landmarks, not an exhaustive reference transcription.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {analyze}=require('../dist/autochart.js');
+const {analyze}=require('../public/autochart.js');
 const reference=process.env.RIFFBOUND_REFERENCE_PCM;
 test('recorded acoustic kit preserves inspected snare, kick and cymbal landmarks',{skip:!reference},t=>{
   const data=fs.readFileSync(reference),samples=new Float32Array(data.buffer,data.byteOffset,data.byteLength/4);

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const E=require('../dist/engine.js'),D=require('../dist/chart-difficulties.js'),M=require('../dist/midi-chart.js'),X=require('../dist/chart-exchange.js'),L=require('../dist/song-library.js'),F=require('./helpers/community-fixture.cjs');
+const E=require('../public/engine.js'),D=require('../public/chart-difficulties.js'),M=require('../public/midi-chart.js'),X=require('../public/chart-exchange.js'),L=require('../public/song-library.js'),F=require('./helpers/community-fixture.cjs');
 const path=require.resolve('./upload-flow.test.cjs'),prefix=fs.readFileSync(path,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',prefix+'\nreturn {setup,until};')(createRequire(path));
 const voice=n=>n.drumVoice;
 

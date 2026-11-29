@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),F=require('./fixtures/expert-recall.cjs');
+const A=require('../public/autochart.js'),F=require('./fixtures/expert-recall.cjs');
 function exact(result,f,instrument){
  const notes=result.charts[instrument].expert;
  assert.equal(notes.length,f.truth.length,'Every labeled strike, no extra note heads');

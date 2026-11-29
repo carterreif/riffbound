@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const C=require('../dist/community-charts.js'),R=require('../dist/recording-alignment.js'),X=require('../dist/chart-exchange.js'),L=require('../dist/song-library.js'),Reuse=require('../dist/authored-chart-reuse.js'),F=require('./helpers/community-fixture.cjs'),B=require('./helpers/bundled-audio.cjs'),{container}=require('./helpers/reference-container.cjs');
+const C=require('../public/community-charts.js'),R=require('../public/recording-alignment.js'),X=require('../public/chart-exchange.js'),L=require('../public/song-library.js'),Reuse=require('../public/authored-chart-reuse.js'),F=require('./helpers/community-fixture.cjs'),B=require('./helpers/bundled-audio.cjs'),{container}=require('./helpers/reference-container.cjs');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const plain=v=>JSON.parse(JSON.stringify(v));
 function noise(seed=1){let s=seed;return Float32Array.from({length:40*22050},()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return(s/2**32-.5)*.3;});}

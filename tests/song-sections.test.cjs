@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const S=require('../dist/song-sections.js'),X=require('../dist/chart-exchange.js'),M=require('../dist/midi-chart.js'),L=require('../dist/song-library.js'),C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs');
+const S=require('../public/song-sections.js'),X=require('../public/chart-exchange.js'),M=require('../public/midi-chart.js'),L=require('../public/song-library.js'),C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs');
 const path=require.resolve('./upload-flow.test.cjs'),prefix=fs.readFileSync(path,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',prefix+'\nreturn {setup,until};')(createRequire(path));
 const text=`[Song]\n{\nName = "Sections"\nResolution = 192\nOffset = 0.25\n}\n[SyncTrack]\n{\n0 = B 120000\n768 = B 60000\n}\n[Events]\n{\n0 = E "section Intro"\n384 = E "section Verse 1"\n768 = E "prc_chorus_1"\n1152 = E "section Verse 2"\n1536 = E "section Guitar Solo"\n}\n[ExpertSingle]\n{\n384 = N 0 0\n768 = N 1 0\n1152 = N 2 0\n1536 = N 3 0\n}\n`;
 const chartNotes=[{time:1,lane:0,duration:0},{time:4,lane:1,duration:0},{time:7,lane:2,duration:0},{time:10,lane:3,duration:0}];

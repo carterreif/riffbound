@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js');
-const {audibleTime}=require('../dist/audio-clock.js');
+const {analyze}=require('../public/autochart.js');
+const {audibleTime}=require('../public/audio-clock.js');
 
 function separateAttacks({guitar=true,drums=true}={}){
   const sampleRate=22050,samples=new Float32Array(sampleRate*16),attacks={guitar:[],drums:[]};let seed=33;

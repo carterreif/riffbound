@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {analyze}=require('../dist/autochart.js');
+const {analyze}=require('../public/autochart.js');
 const {fixture}=require('./fixtures/bass-masked-drums.cjs');
 const {measureChart}=require('./chart-metrics.cjs');
 

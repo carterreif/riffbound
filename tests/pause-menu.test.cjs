@@ -1,7 +1,12 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module'),S=require('../dist/song-sections.js');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module'),S=require('../public/song-sections.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),prefix=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',prefix+'\nreturn {setup,until};')(createRequire(adapter));
 const notes=[{time:1,lane:0,duration:0},{time:4.5,lane:0,duration:0},{time:6,lane:1,duration:0},{time:9,lane:2,duration:0}];
-async function ready({part='guitar',...options}={}){const app=setup({chartFixture:notes,chartResultExtras:{quality:{chartTimings:{[part]:{sections:[{name:'Intro',time:0},{name:'Verse 1',time:4},{name:'Chorus',time:8}]}}}},...options,browserOverrides:{RiffSongSections:S,...options.browserOverrides}});await app.radios.difficulty[3].emit('change');await app.radios.chartTarget.find(r=>r.value===part).emit('change');await app.upload();await until(()=>!app.nodes.saveCurrentButton.disabled);return app;}
+async function ready({part='guitar',...options}={}){
+ // Load saved section markers rather than supplying an imported tempo map to
+ // automatic audio analysis, which deliberately discards worker timing metadata.
+ const id='b'.repeat(64),record={id,title:'Pause test',instrument:part,musicEnd:16,bpm:120,beat:.5,offset:0,charts:{[part]:require('../public/chart-difficulties.js').build(notes,part,.5)},quality:{chartTimings:{[part]:{sections:[{name:'Intro',time:0},{name:'Verse 1',time:4},{name:'Chorus',time:8}]}}},audioBlob:new Blob([Uint8Array.from([1,2,3,4])],{type:'audio/wav'})};
+ const app=setup({...options,savedSongs:new Map([[id,record]]),browserOverrides:{RiffSongSections:S,...options.browserOverrides}});await until(()=>app.nodes.setlistEntries.children.some(row=>row.dataset.songId===id));await app.nodes.setlistEntries.children.find(row=>row.dataset.songId===id).click();await app.radios.difficulty[3].emit('change');return app;
+}
 async function start(app){await app.nodes.playButton.click();await until(()=>app.sources.length===1);return app.sources[0];}
 async function selectVerse(app){const n=app.nodes;n.practiceSection.value=n.practiceSection.children.find(o=>o.textContent.startsWith('Verse 1')).value;await n.practiceSection.emit('change');}
 for(const part of ['guitar','drums','bass','vocals'])for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} ${part} pause actions resume, choose practice, restart, change difficulty and quit without rewriting the song`,async()=>{
@@ -35,7 +40,7 @@ test('cached pages without the pause controls retain the old pause/resume path',
 });
 
 for(const level of ['easy','medium','hard','expert'])test(`full-song difficulty change to ${level} restarts from the beginning and reports the new difficulty`,async()=>{
- const app=await ready(),n=app.nodes,first=await start(app);app.tick(first.when+5);await n.pauseButton.click();await n.pauseDifficultyToggle.click();n.pauseDifficulty.value=level;await n.pauseApplyDifficulty.click();await until(()=>app.sources.length===2);const next=app.sources[1];assert.equal(first.stopped,true);assert.equal(next.offset,0);assert.equal(next.duration,undefined);assert.equal(next.playbackRate.value,1);assert.equal(n.score.textContent,'000,000');app.tick(next.when+18);assert.equal(n.resultDialog.open,true);assert.match(n.resultNotes.textContent,new RegExp('Guitar · '+level[0].toUpperCase()+level.slice(1)));assert.equal(app.decodes,1);
+ const app=await ready(),n=app.nodes,first=await start(app);app.tick(first.when+5);await n.pauseButton.click();await n.pauseDifficultyToggle.click();n.pauseDifficulty.value=level;await n.pauseApplyDifficulty.click();await until(()=>app.sources.length===2);const next=app.sources[1];assert.equal(first.stopped,true);assert.equal(next.offset,0);assert.equal(next.duration,16);assert.equal(next.playbackRate.value,1);assert.equal(n.score.textContent,'000,000');app.tick(next.when+18);assert.equal(n.resultDialog.open,true);assert.match(n.resultNotes.textContent,new RegExp('Guitar · '+level[0].toUpperCase()+level.slice(1)));assert.equal(app.decodes,1);
 });
 
 

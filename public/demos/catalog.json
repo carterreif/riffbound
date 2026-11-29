@@ -1,0 +1,142 @@
+[
+  {
+    "id": "121ebd467d396541a2719231b1d685515e8c91884aca574cdcac1fa673a2e2d8",
+    "title": "Frantic — Drums",
+    "artist": "Metallica",
+    "instrument": "drums",
+    "musicEnd": 313.19356009070293,
+    "charts": {
+      "drums": {}
+    },
+    "metadata": "demos/frantic-drums-v2.json",
+    "audio": "demos/frantic-drums-v2.mp3",
+    "audioBytes": 7518293,
+    "publicDemo": true
+  },
+  {
+    "id": "830321c2c7061f91dd68ac82241d516aa698c3258fcf19c20d0b0ba3ac4bd10d",
+    "title": "In Bloom — Drums",
+    "artist": "Nirvana",
+    "instrument": "drums",
+    "musicEnd": 272.66185941043085,
+    "charts": {
+      "drums": {}
+    },
+    "metadata": "demos/in-bloom-drums-v4.json",
+    "audio": "demos/in-bloom-drums-v4.mp3",
+    "audioBytes": 6545284,
+    "publicDemo": true
+  },
+  {
+    "id": "164838e75a16245672e194d6e04afbc0cabd0a108a16acb3fd24733ee67e0915",
+    "title": "Roam — Drums",
+    "artist": "Metallica",
+    "instrument": "drums",
+    "musicEnd": 433.62603174603174,
+    "charts": {
+      "drums": {}
+    },
+    "metadata": "demos/roam-drums-v3.json",
+    "audio": "demos/roam-drums-v3.mp3",
+    "audioBytes": 10408481,
+    "publicDemo": true
+  },
+  {
+    "id": "e362656d33937661a0ebf2c213290b61a17905ec50acd46cbcddf3a4a2d47d7b",
+    "title": "Consoler of the Lonely",
+    "artist": "The Raconteurs",
+    "instrument": "drums",
+    "musicEnd": 217.2879365079365,
+    "charts": {
+      "guitar": {},
+      "drums": {},
+      "vocals": {}
+    },
+    "metadata": "demos/consoler-of-the-lonely-v1.json",
+    "audio": "demos/consoler-of-the-lonely-v1.mp3",
+    "audioBytes": 4347865,
+    "publicDemo": true
+  },
+  {
+    "id": "3004c62773f6c30597c3a7ca7dd00c02184e9c5889914395281a4c017aa7b2ec",
+    "title": "Hold Up",
+    "artist": "The Raconteurs",
+    "instrument": "drums",
+    "musicEnd": 204.01201814058956,
+    "charts": {
+      "guitar": {},
+      "drums": {},
+      "bass": {},
+      "vocals": {}
+    },
+    "metadata": "demos/hold-up-v1.json",
+    "audio": "demos/hold-up-v1.mp3",
+    "audioBytes": 4081938,
+    "publicDemo": true
+  },
+  {
+    "id": "2f47e5e8c6fb331423fc3a5f0fc5c50181be692aea30b1cd23d1cea073676521",
+    "title": "New Low",
+    "artist": "Middle Class Rut",
+    "instrument": "drums",
+    "musicEnd": 257.88802721088433,
+    "charts": {
+      "guitar": {},
+      "drums": {},
+      "vocals": {}
+    },
+    "metadata": "demos/new-low-v1.json",
+    "audio": "demos/new-low-v1.mp3",
+    "audioBytes": 5159751,
+    "publicDemo": true
+  },
+  {
+    "id": "1cc22994143e1a4b62da01c5a159b2548f83154841396ddfc927bf8b9454cdb9",
+    "title": "When I'm Gone",
+    "artist": "3 Doors Down",
+    "instrument": "drums",
+    "musicEnd": 279.3066666666667,
+    "charts": {
+      "guitar": {},
+      "drums": {},
+      "vocals": {}
+    },
+    "metadata": "demos/when-im-gone-v1.json",
+    "audio": "demos/when-im-gone-v1.mp3",
+    "audioBytes": 5588159,
+    "publicDemo": true
+  },
+  {
+    "id": "5fb32f4abbc1b658c162791a925b492de9677951f7c3727c4d7b0c73c572c7ba",
+    "title": "Rock & Roll Band",
+    "artist": "Boston",
+    "instrument": "drums",
+    "musicEnd": 182.75024943310657,
+    "charts": {
+      "guitar": {},
+      "drums": {},
+      "bass": {},
+      "vocals": {}
+    },
+    "metadata": "demos/rock-and-roll-band-v1.json",
+    "audio": "demos/rock-and-roll-band-v1.mp3",
+    "audioBytes": 3656665,
+    "publicDemo": true
+  },
+  {
+    "id": "cb0723f1fc064530bc7353f6a460691dbbcc966a7ee669c143fa6a073675b944",
+    "title": "Ready to Fall",
+    "artist": "Rise Against",
+    "instrument": "drums",
+    "musicEnd": 233.53020408163266,
+    "charts": {
+      "guitar": {},
+      "drums": {},
+      "vocals": {}
+    },
+    "metadata": "demos/ready-to-fall-v1.json",
+    "audio": "demos/ready-to-fall-v1.mp3",
+    "audioBytes": 4672306,
+    "publicDemo": true
+  }
+]

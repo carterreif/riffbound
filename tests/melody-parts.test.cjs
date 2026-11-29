@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),E=require('../dist/engine.js'),F=require('./fixtures/melody-parts.cjs');
+const A=require('../public/autochart.js'),E=require('../public/engine.js'),F=require('./fixtures/melody-parts.cjs');
 for(const instrument of ['bass','vocals'])for(const vibrato of [0,.35])test(`${instrument} finds independently synthesized pitches, repeats and rests, vibrato ${vibrato}`,()=>{
   const fixture=F.melody(instrument,{vibrato}),result=A.analyze({...fixture,instrument});
   const notes=result.charts[instrument].expert;

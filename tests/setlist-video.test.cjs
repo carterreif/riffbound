@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const B=require('../dist/background-video.js'),{storage}=require('./helpers/song-storage.cjs');
+const B=require('../public/background-video.js'),{storage}=require('./helpers/song-storage.cjs');
 function adapter(path,names){const file=require.resolve(path),prefix=fs.readFileSync(file,'utf8').split('\ntest(')[0];return new Function('require',prefix+'\nreturn {'+names+'};')(createRequire(file));}
 const {fixture}=adapter('./background-video.test.cjs','fixture');
 const {backupApp,setup,until}=adapter('./upload-flow.test.cjs','backupApp,setup,until');
@@ -44,7 +44,7 @@ test('failed chart storage prevents a success message or saving an unlisted vide
   const app=setup({chartFixture:[{lane:0,time:1,duration:0}],storageFailure:true,browserOverrides:{RiffBackground:api}});await app.upload();await until(()=>app.nodes.saveStatus.textContent.includes('Could not save'));await f.player.choose(clip(10));await app.nodes.backgroundSaveSetlist.click();assert.equal(saves,0);assert.match(app.nodes.backgroundStatus.textContent,/Save the song to your setlist first/);assert.equal(app.savedSongs.size,0);
 });
 test('browser background API saves unblurred form timing and restores the paired preview after a fresh page',async()=>{
-  const vm=require('node:vm'),disk=storage({rejectBlobs:true}),source=fs.readFileSync(require.resolve('../dist/background-video.js'),'utf8');
+  const vm=require('node:vm'),disk=storage({rejectBlobs:true}),source=fs.readFileSync(require.resolve('../public/background-video.js'),'utf8');
   function page(){
     const f=fixture(),nodes={backgroundVideo:f.video};
     for(const id of ['backgroundPreview','backgroundDialog','backgroundFile','backgroundMode','backgroundOffset','backgroundDim','backgroundRemove','backgroundDimValue','backgroundFilename','backgroundStatus','backgroundPreviewTiming','backgroundTimingHint','backgroundSaveSetlist','backgroundExportVideo'])nodes[id]={value:'',style:{},files:[],listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);},async emit(type){for(const fn of this.listeners[type]||[])await fn();},pause(){},load(){},removeAttribute(name){delete this[name];}};

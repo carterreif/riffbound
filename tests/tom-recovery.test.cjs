@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js'),{measureChart}=require('./chart-metrics.cjs');
+const {analyze}=require('../public/autochart.js'),{measureChart}=require('./chart-metrics.cjs');
 const {fill,ringing}=require('./fixtures/tom-recovery.cjs');
 
 for(const options of [

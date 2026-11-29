@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const S=require('../dist/sheet-music.js'),L=require('../dist/song-library.js'),{fixture,note}=require('./helpers/score-fixture.cjs');
+const S=require('../public/sheet-music.js'),L=require('../public/song-library.js'),{fixture,note}=require('./helpers/score-fixture.cjs');
 const identity={title:'Fixture Song',artist:'Fixture Artist'},parts=['guitar','drums','bass','vocals'];
 const file=text=>Object.assign(new Blob([text],{type:'application/vnd.recordare.musicxml+xml'}),{name:'Fixture.musicxml'});
 function network({score=fixture(),blocked=false,mismatch=false}={}){const requests=[];return {requests,fetcher:async url=>{requests.push(url);if(blocked)return new Response('',{status:403});if(url.includes('advancedsearch'))return Response.json({response:{docs:[{identifier:'fixture-score',title:mismatch?'Other Song':identity.title,creator:identity.artist}]}});if(url.includes('/metadata/'))return Response.json({metadata:{},files:[{name:'score.musicxml',size:score.length}]});return new Response(score);}};}

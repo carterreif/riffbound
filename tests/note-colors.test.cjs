@@ -1,10 +1,10 @@
 // Ground-truth voices/pitches: verify identity separately from onset timing.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {analyze}=require('../dist/autochart.js');
-const E=require('../dist/engine.js');
+const {analyze}=require('../public/autochart.js');
+const E=require('../public/engine.js');
 const sampleRate=22050;
 function demoKit(){
-  const game=fs.readFileSync(require.resolve('../dist/game.js'),'utf8');
+  const game=fs.readFileSync(require.resolve('../public/game.js'),'utf8');
   const start=game.indexOf('    const sr=ac.sampleRate'),end=game.indexOf('    const midi=n=>',start);
   assert.ok(start>0&&end>start);
   return new Function('ac','E',game.slice(start,end)+'return drumSamples;')({sampleRate,createBuffer:(_,n)=>({getChannelData:()=>new Float32Array(n)})},E);

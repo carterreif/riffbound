@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),F=require('./fixtures/pitch-colors.cjs');
+const A=require('../public/autochart.js'),F=require('./fixtures/pitch-colors.cjs');
 for(const instrument of ['guitar','bass','vocals'])for(const uneven of [false,true])test(`${instrument}: rare and unevenly spaced pitches keep five distinct audio colors (${uneven})`,()=>{
  const f=F.fixture(instrument,{uneven}),r=A.analyze({...f,instrument}),notes=r.charts[instrument].expert;
  assert.equal(notes.length,f.expected.length,'Every real strike, no added color heads');
@@ -27,7 +27,7 @@ for(const instrument of ['guitar','bass','vocals'])test(`${instrument}: color as
 });
 
 test('portable backups retain independent pitch colors for all tonal instruments',async()=>{
- const L=require('../dist/song-library.js'),charts={},audioReviews={};
+ const L=require('../public/song-library.js'),charts={},audioReviews={};
  for(const instrument of ['guitar','bass','vocals']){
   const r=A.analyze({...F.fixture(instrument,{uneven:true}),instrument});
   charts[instrument]=r.charts[instrument];audioReviews[instrument]=r.quality.audioReviews[instrument];

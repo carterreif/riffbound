@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const B=require('../dist/background-video.js');
+const B=require('../public/background-video.js');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(store,options={}){
   const entries=new Map(),handlers={},events=new Proxy({},{get:(_,type)=>()=>{for(const fn of [...(handlers[type]||[])])fn();}}),classes=new Set(),revoked=[],messages=[];let serial=0,plays=0;
@@ -99,16 +99,20 @@ test('a late successful storage write cannot hide the actual codec error',async(
 });
 test('real picker wiring captures the file before disabling, retains its name, and opens the chooser preview',async()=>{
   const vm=require('node:vm'),nodes={},classes=new Set();
-  for(const id of ['backgroundVideo','backgroundPreview','backgroundDialog','backgroundFile','backgroundMode','backgroundOffset','backgroundDim','backgroundRemove','backgroundDimValue','backgroundFilename','backgroundStatus','backgroundPreviewTiming','backgroundTimingHint']){
+  for(const id of ['backgroundVideo','backgroundPreview','backgroundDialog','backgroundFile','backgroundMode','backgroundOffset','backgroundDim','backgroundRemove','backgroundDimValue','backgroundFilename','backgroundStatus','backgroundPreviewTiming','backgroundTimingHint','liveVideoOffset','liveVideoBack','liveVideoForward','liveVideoTimingStatus']){
     nodes[id]={value:'',style:{},files:[],listeners:{},hidden:true,addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);},async emit(type){for(const fn of this.listeners[type]||[])await fn();},pause(){this.paused=true;},load(){},removeAttribute(name){delete this[name];}};
   }
   const picker=nodes.backgroundFile;let disabled=false;Object.defineProperty(picker,'disabled',{get:()=>disabled,set:value=>{disabled=value;if(value)picker.files=[];}});
   nodes.backgroundVideo.closest=()=>({classList:{toggle:(c,on)=>on?classes.add(c):classes.delete(c),remove:c=>classes.delete(c)}});
   const window={document:{getElementById:id=>nodes[id]},URL:{createObjectURL:()=> 'blob:selected-video',revokeObjectURL:()=>{}}};
-  vm.runInNewContext(fs.readFileSync(require.resolve('../dist/background-video.js'),'utf8'),{window});await window.RiffBackground.selectSong('a');
+  vm.runInNewContext(fs.readFileSync(require.resolve('../public/background-video.js'),'utf8'),{window});await window.RiffBackground.selectSong('a');
   picker.files=[{name:'My footage.mp4',type:'video/mp4',size:123}];picker.value='C:\\fakepath\\My footage.mp4';await picker.emit('change');
   assert.equal(nodes.backgroundFilename.textContent,'My footage.mp4');assert.equal(picker.value,'C:\\fakepath\\My footage.mp4');assert.equal(nodes.backgroundMode.value,'video');assert.equal(nodes.backgroundPreview.src,'blob:selected-video');assert.equal(nodes.backgroundPreview.hidden,false);assert.ok(classes.has('video-background'));
   assert.equal(nodes.backgroundPreviewTiming.disabled,false);
+  await nodes.liveVideoForward.emit('click');assert.equal(nodes.backgroundOffset.value,.1);assert.equal(nodes.liveVideoOffset.value,.1);
+  await nodes.liveVideoBack.emit('click');assert.equal(nodes.backgroundOffset.value,0);
+  nodes.liveVideoOffset.value='-1.2';await nodes.liveVideoOffset.emit('change');assert.equal(nodes.backgroundOffset.value,-1.2);
+  assert.equal((await window.RiffBackground.attachment('a')).offset,-1.2);
   nodes.backgroundOffset.value='7.5';await nodes.backgroundOffset.emit('input');assert.equal(nodes.backgroundPreview.currentTime,undefined,'Wait for video metadata before seeking the preview');
   nodes.backgroundPreview.readyState=1;nodes.backgroundPreview.duration=100;await nodes.backgroundPreview.emit('loadedmetadata');assert.equal(nodes.backgroundPreview.currentTime,7.5);assert.match(nodes.backgroundTimingHint.textContent,/7.5 seconds.*first note/);
   const paired=await window.RiffBackground.attachment('a');assert.equal(paired.offset,7.5,'Export commits the current timing without requiring a blur event');assert.equal(paired.name,'My footage.mp4');
@@ -187,4 +191,32 @@ test('uploaded song video follows preview seek and practice loop speed including
   n.previewPosition.value='5';await n.previewButton.click();await until(()=>app.sources.length>0);const preview=app.sources.at(-1);app.tick(preview.when+1);assert.ok(Math.abs(calls.at(-1).time-4)<.001);await n.mobileBackButton.click();
   n.practiceRepeat.checked=true;n.loopStart.value='2';n.loopEnd.value='8';n.practiceRate.value='.5';await n.practiceLaunch.click();await until(()=>app.sources.length>1);const practice=app.sources.at(-1);app.tick(practice.when-1);assert.equal(calls.at(-1).playing,false);assert.equal(calls.at(-1).time,0);
   app.tick(practice.when+2);assert.equal(calls.at(-1).rate,.5);assert.ok(Math.abs(calls.at(-1).time-1)<.001);app.tick(practice.when+13);assert.ok(Math.abs(calls.at(-1).time-.5)<.001);await n.mobileBackButton.click();
+});
+
+test('original Riffbound venues persist per song, switch cleanly and pause attached video',async()=>{
+ const f=fixture();await f.player.selectSong('venues');await f.player.choose(f.file);f.events.loadedmetadata();
+ for(const mode of ['neon','warehouse','sunset','arena']){
+  await f.player.settings({mode});assert.equal(f.player.mode,mode);assert.equal(f.video.paused,true);assert.equal(f.video.hidden,true);assert.ok(f.classes.has('stage-'+mode));
+  for(const other of ['neon','warehouse','sunset','arena'].filter(x=>x!==mode))assert.equal(f.classes.has('stage-'+other),false);
+  await f.player.selectSong('other');await f.player.selectSong('venues');assert.equal(f.player.mode,mode);
+ }
+ await f.player.settings({mode:'stage'});assert.equal(f.classes.has('stage-arena'),false);assert.equal(f.player.hasVideo,true,'venue choices keep the attached video');
+});
+test('optional live timing panel appears only during timing preview and closes without stopping the song',async()=>{
+ const f=fixture();await f.player.selectSong('fixture');await f.player.choose(f.file);f.video.readyState=2;f.events.loadedmetadata();
+ const bg={selectSong:()=>{},pause:()=>f.player.pause(),prepare:o=>f.player.prepare(o),sync:o=>f.player.sync(o),commitTiming:()=>Promise.resolve(),get mode(){return f.player.mode;}};
+ const app=setup({chartFixture:[{lane:0,time:3,duration:0},{lane:1,time:5,duration:0}],preferences:{communityLookup:false},browserOverrides:{RiffBackground:bg}}),n=app.nodes;
+ await app.upload('Live timing fixture.wav');await until(()=>!n.saveCurrentButton.disabled);
+ n.backgroundLiveTiming.checked=true;await n.backgroundPreviewTiming.click();await until(()=>app.sources.length===1);
+ assert.equal(n.liveVideoTiming.hidden,false);
+ await n.liveVideoTimingClose.click();assert.equal(n.liveVideoTiming.hidden,true);assert.equal(n.previewButton.textContent,'■ Stop preview');
+});
+test('video position moves the picture without pausing and persists per song',async()=>{
+ const f=fixture();await f.player.selectSong('position');await f.player.choose(f.file);f.events.loadedmetadata();
+ f.player.sync({time:2,playing:true});await flush();assert.equal(f.video.paused,false);
+ await f.player.position({x:12,y:-8},false);assert.equal(f.video.style.transform,'translate(12%, -8%)');assert.equal(f.video.paused,false);
+ await f.player.position({x:12,y:-8});assert.equal(f.entries.get('position').x,12);assert.equal(f.entries.get('position').y,-8);
+ await f.player.selectSong('other');assert.equal(f.video.style.transform,'translate(0%, 0%)');
+ await f.player.selectSong('position');assert.equal(f.video.style.transform,'translate(12%, -8%)');
+ await f.player.position();assert.equal(f.video.style.transform,'translate(0%, 0%)');
 });

@@ -1,8 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js');
-const E=require('../dist/engine.js');
-const M=require('../dist/performance-motion.js');
+const {analyze}=require('../public/autochart.js');
+const E=require('../public/engine.js');
+const M=require('../public/performance-motion.js');
 
 function recording(shift=0){
   const sampleRate=22050,duration=24,samples=new Float32Array(sampleRate*duration),attacks=[];let seed=19;

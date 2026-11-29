@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('../dist/recording-alignment.js');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../public/recording-alignment.js');
 function noise(seconds=40,seed=1){let s=seed;return Float32Array.from({length:Math.round(seconds*22050)},()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return (s/2**32-.5)*.3;});}
 function shift(samples,seconds,{polarity=1,duration=samples.length/22050}={}){const result=new Float32Array(Math.round(duration*22050)),delta=Math.round(seconds*22050);for(let i=0;i<samples.length;i++){const at=i+delta;if(at>=0&&at<result.length)result[at]=samples[i]*polarity;}return result;}
 const noWait={yieldTask:async()=>{}};

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs');
+const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs');
 const guitar=F.midi([{name:'PART GUITAR',notes:[{tick:960,code:96}]}]);
 const drums=F.midi([{name:'PART DRUMS',notes:[{tick:960,code:97},{tick:1080,code:98},{tick:1200,code:99},{tick:1320,code:100},{tick:1440,code:96}]}]);
 const metadata={name:F.row.name,artist:F.row.artist,pro_drums:'True'},drumRow={...F.row,md5:'b'.repeat(32),five_lane_drums:false,pro_drums:true,notesData:{drumType:1,noteCounts:[{instrument:'drums',difficulty:'expert',count:5}]}};
@@ -41,7 +41,7 @@ test('the Chorus check preserves separate Orange and Green on Guitar Hero drum c
  const row={...F.row,icon:'ghm'},n=F.network({rows:[row]}),r=await C.lookup({...query,fetcher:n.fetcher});assert.equal(r.drumCheck.status,'imported');assert.equal(r.drumLayout,'five');assert.ok(r.charts.drums.expert.some(note=>note.lane===3));assert.ok(r.charts.drums.expert.some(note=>note.lane===4));assert.equal(r.references.drums.game,'Guitar Hero: Metallica');
 });
 test('the known direct community pack retains its path and is not mislabeled as an Encore result',async()=>{
- const Packs=require('../dist/community-packs.js'),original=Packs.download;
+ const Packs=require('../public/community-packs.js'),original=Packs.download;
  try{
   Packs.download=async()=>({data:drums,file:{name:'notes.mid'},metadata:{...metadata,name:'Stinkfist',artist:'Tool'}});
   const r=await C.lookup({title:'Stinkfist',artist:'Tool',parts:['drums'],chartOnly:true,checkDrums:true,fetcher:()=>assert.fail('Known direct pack need not wait for an unrelated catalog request')});assert.ok(r.charts.drums);assert.equal(r.drumCheck.provider,'Community pack');assert.match(r.drumCheck.message,/Community pack: authored Drum chart loaded/);

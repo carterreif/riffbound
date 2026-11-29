@@ -1,0 +1,3 @@
+'use strict';
+const fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
+(async()=>{for(const item of JSON.parse(await fs.readFile(path.join(__dirname,'vendor','manifest.json'),'utf8'))){const response=await fetch(item.url);if(!response.ok)throw Error('Upstream download failed: '+response.status);const bytes=Buffer.from(await response.arrayBuffer());if(createHash('sha256').update(bytes).digest('hex')!==item.sha256)throw Error('Hash mismatch: '+item.name);await fs.writeFile(path.join(__dirname,'vendor',item.name),bytes);console.log('Verified '+item.name);}})().catch(e=>{console.error(e.message);process.exitCode=1;});

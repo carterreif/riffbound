@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze,buildFocusedCharts}=require('../dist/autochart.js');
+const {analyze,buildFocusedCharts}=require('../public/autochart.js');
 const {measureChart}=require('./chart-metrics.cjs');
 const sampleRate=22050;
 function hatPattern(){

@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),C=require('../dist/community-charts.js'),A=require('../dist/recording-alignment.js'),X=require('../dist/chart-exchange.js'),F=require('./helpers/community-fixture.cjs'),{container}=require('./helpers/reference-container.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../public/community-charts.js'),A=require('../public/recording-alignment.js'),X=require('../public/chart-exchange.js'),F=require('./helpers/community-fixture.cjs'),{container}=require('./helpers/reference-container.cjs');
 const PARTS=['guitar','drums','bass','vocals'];
 function noise(seconds=40,seed=1){let s=seed;return Float32Array.from({length:Math.round(seconds*22050)},()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return (s/2**32-.5)*.3;});}
 const wave=noise(),padding=3,padded=new Float32Array(wave.length+22050*padding);padded.set(wave,22050*padding);

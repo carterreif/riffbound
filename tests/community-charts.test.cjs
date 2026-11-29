@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),C=require('../dist/community-charts.js'),M=require('../dist/midi-chart.js'),X=require('../dist/chart-exchange.js'),F=require('./helpers/community-fixture.cjs'),{storage}=require('./helpers/song-storage.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../public/community-charts.js'),M=require('../public/midi-chart.js'),X=require('../public/chart-exchange.js'),F=require('./helpers/community-fixture.cjs'),{storage}=require('./helpers/song-storage.cjs');
 const query={filename:'Fixture Artist - Fixture Song.wav',duration:16,parts:['guitar','bass','drums','vocals']};
 test('title/artist matching is exact, recording length is required, and ambiguous versions are rejected',()=>{
  const id=C.identify(query.filename);assert.deepEqual(id,{title:'Fixture Song',artist:'Fixture Artist'});assert.equal(C.match([F.row],id,16,query.parts).row.md5,F.row.md5);

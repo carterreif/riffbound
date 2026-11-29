@@ -14,7 +14,7 @@ parser.add_argument('--output', required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 review = json.loads((root / 'tools/inbloom-score-review.json').read_text())
-source = (root / 'dist/reference-charts.js').read_text()
+source = (root / 'public/reference-charts.js').read_text()
 chart = json.loads(re.search(r'  const chart=(.*);', source).group(1))
 assert review['audioId'] == chart['audioId']
 assert review['duration'] == chart['duration']

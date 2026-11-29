@@ -1,9 +1,9 @@
 // Exercise the real UI handlers with deterministic audio/DOM adapters; no live browser required.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{webcrypto}=require('node:crypto');
-const E=require('../dist/engine.js');
-const html=fs.readFileSync(require.resolve('../dist/index.html'),'utf8');
-const game=fs.readFileSync(require.resolve('../dist/game.js'),'utf8');
-const workerCode=fs.readFileSync(require.resolve('../dist/autochart.js'),'utf8');
+const E=require('../public/engine.js');
+const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8');
+const game=fs.readFileSync(require.resolve('../public/game.js'),'utf8');
+const workerCode=fs.readFileSync(require.resolve('../public/autochart.js'),'utf8');
 function setup({separationResult=null,separationFailure=null,mobile=false,chartFixture=null,chartResultExtras={},chartFailures={},workerResult=null,preferences={},savedSongs=new Map(),storageFailure=false,libraryOverrides={},audioSamples=null,uploadBytes=null,resumeStorage=new Map(),browserOverrides={},urlApi=URL,referenceDecoder=null,missingControls=[],localValues=null}={}){
   const lines=[],translations=[],noop=()=>{},gradient={addColorStop:noop},context=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,lineTo:(x,y)=>lines.push([x,y]),translate:(x,y)=>translations.push([x,y])},{get:(o,k)=>o[k]??noop});
   class Element{
@@ -15,6 +15,8 @@ function setup({separationResult=null,separationFailure=null,mobile=false,chartF
   }
   class Input extends Element{}class Button extends Element{}
   const nodes={};for(const match of html.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"[^>]*>/g)){const [tag,type,id]=match;const node=new (type==='input'?Input:type==='button'?Button:Element)(id);node.value=tag.match(/\bvalue="([^"]+)"/)?.[1]||'';node.hidden=/\shidden(?:\s|>)/.test(tag);nodes[id]=node;}
+  // General chart fixtures opt out of model inference; isolation tests enable it explicitly.
+  nodes.addIsolateInstruments.checked=false;
   nodes.chartScope.value='single';nodes.partGuitar.checked=true;nodes.partDrums.checked=true;nodes.partBass.checked=false;nodes.partVocals.checked=false;
   nodes.chartOverview.width=600;nodes.chartOverview.height=72;
   nodes.drumLabels.children=Array.from({length:5},()=>new Element());nodes.driveBars.children=Array.from({length:8},()=>new Element());
@@ -24,11 +26,11 @@ function setup({separationResult=null,separationFailure=null,mobile=false,chartF
   const sampleRate=22050,samples=audioSamples||new Float32Array(sampleRate*16);let seed=91;
   if(!audioSamples)for(let time=.5;time<15.5;time+=.25)for(let i=0;i<sampleRate*.12;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const t=i/sampleRate;samples[Math.round(time*sampleRate)+i]+=(Math.sin(2*Math.PI*(220+time*13)*t)*.4+(seed/2147483648-1)*.15)*Math.exp(-t*40);}
   const buffer={sampleRate,numberOfChannels:1,length:samples.length,duration:samples.length/sampleRate,getChannelData:()=>samples};
-  const sources=[],writes=[],requests=[],requestIds=[],requestModes=[];let decodes=0,audio=null,deferDecode=null,raf=null;
+  const sources=[],gains=[],writes=[],requests=[],requestIds=[],requestModes=[],requestSamples=[],requestPolicies=[];let decodes=0,audio=null,deferDecode=null,raf=null;
   const makeNode=()=>({connect:noop,disconnect:noop,start:noop,stop:noop,playbackRate:{value:1},frequency:{value:0},gain:{value:0,setValueAtTime:noop,exponentialRampToValueAtTime:noop,setTargetAtTime:noop}});
   class AudioContext{
     constructor(){audio=this;this.currentTime=0;this.sampleRate=sampleRate;this.destination={};this.state='suspended';}
-    createGain(){return makeNode();}createOscillator(){return makeNode();}
+    createGain(){const node=makeNode();node.gain.setTargetAtTime=value=>{node.gain.target=value;};gains.push(node);return node;}createOscillator(){return makeNode();}
     createBuffer(channels,length,rate){const data=Array.from({length:channels},()=>new Float32Array(length));return {sampleRate:rate,length,duration:length/rate,numberOfChannels:channels,getChannelData:index=>data[index]};}
     createBufferSource(){const node=makeNode();node.start=(when,offset,duration)=>{node.when=when;node.offset=offset;node.duration=duration;};node.stop=()=>node.stopped=true;sources.push(node);return node;}
     async decodeAudioData(bytes){decodes++;const firstByte=new Uint8Array(bytes)[0],reference=referenceDecoder?.(new Uint8Array(bytes));structuredClone(bytes,{transfer:[bytes]});if(reference)return reference;if(firstByte===0)throw Error('codec');if(deferDecode)return new Promise(resolve=>{deferDecode.resolve=()=>resolve(buffer);});return buffer;}
@@ -36,19 +38,19 @@ function setup({separationResult=null,separationFailure=null,mobile=false,chartF
   }
   class OfflineAudioContext{createBufferSource(){return makeNode();}createChannelSplitter(){return makeNode();}async startRendering(){return buffer;}}
   class Worker{
-    constructor(path){this.path=path;if(path==='stem-separation-worker.js'){this.dead=false;return;}assert.equal(path,'autochart.js');this.dead=false;if(chartFixture)return;const sandbox={Math,Float32Array,postMessage:data=>{if(!this.dead)this.onmessage?.({data});}};sandbox.self=sandbox;vm.createContext(sandbox);sandbox.importScripts=path=>{assert.ok(['drum-separation.js','hero-reference.js','track-two-reference.js','roam-reference.js','reference-charts.js','chart-difficulties.js'].includes(path));vm.runInContext(fs.readFileSync(require.resolve('../dist/'+path),'utf8'),sandbox);};vm.runInContext(workerCode,sandbox);this.sandbox=sandbox;}
-    postMessage(data){if(this.path==='stem-separation-worker.js'){setImmediate(()=>{if(this.dead)return;if(separationFailure)this.onmessage({data:{type:'error',message:separationFailure}});else this.onmessage({data:{type:'complete',...separationResult(data)}});});return;}requests.push(data.instrument);requestIds.push(data.audioId);requestModes.push(data.wholeSong===true);setImmediate(()=>{if(this.dead)return;if(workerResult){this.onmessage({data:{type:'complete',result:workerResult(data.instrument)}});return;}if(chartFailures[data.instrument]){this.onmessage({data:{type:'error',message:chartFailures[data.instrument]}});return;}const fixture=typeof chartFixture==='function'?chartFixture(data.instrument):chartFixture;if(chartFixture)this.onmessage({data:{type:'complete',result:{...(typeof chartResultExtras==='function'?chartResultExtras(data.instrument):chartResultExtras),charts:{[data.instrument]:Array.isArray(fixture)?{easy:fixture,normal:fixture,expert:fixture}:fixture},waveform:[0,.5,1,.5],bpm:120,beat:.5}}});else this.sandbox.onmessage({data});});}terminate(){this.dead=true;}
+    constructor(path){this.path=path;if(path==='stem-separation-worker.js'){this.dead=false;return;}assert.equal(path,'autochart.js');this.dead=false;if(chartFixture)return;const sandbox={Math,Float32Array,postMessage:data=>{if(!this.dead)this.onmessage?.({data});}};sandbox.self=sandbox;vm.createContext(sandbox);sandbox.importScripts=path=>{assert.ok(['drum-separation.js','hero-reference.js','track-two-reference.js','roam-reference.js','reference-charts.js','chart-difficulties.js'].includes(path));vm.runInContext(fs.readFileSync(require.resolve('../public/'+path),'utf8'),sandbox);};vm.runInContext(workerCode,sandbox);this.sandbox=sandbox;}
+    postMessage(data){if(this.path==='stem-separation-worker.js'){setImmediate(()=>{if(this.dead)return;if(separationFailure)this.onmessage({data:{type:'error',message:separationFailure}});else this.onmessage({data:{type:'complete',...separationResult(data)}});});return;}requests.push(data.instrument);requestPolicies.push(data.sourcePolicy);requestSamples.push(data.samples[0]);requestIds.push(data.audioId);requestModes.push(data.wholeSong===true);setImmediate(()=>{if(this.dead)return;if(workerResult){this.onmessage({data:{type:'complete',result:workerResult(data.instrument)}});return;}if(chartFailures[data.instrument]){this.onmessage({data:{type:'error',message:chartFailures[data.instrument]}});return;}const fixture=typeof chartFixture==='function'?chartFixture(data.instrument):chartFixture;if(chartFixture)this.onmessage({data:{type:'complete',result:{...(typeof chartResultExtras==='function'?chartResultExtras(data.instrument):chartResultExtras),charts:{[data.instrument]:Array.isArray(fixture)?{easy:fixture,normal:fixture,expert:fixture}:fixture},waveform:[0,.5,1,.5],bpm:120,beat:.5}}});else this.sandbox.onmessage({data});});}terminate(){this.dead=true;}
   }
-  const libraryCode=require('../dist/song-library.js'),library={...libraryCode,list:async()=>[...savedSongs.values()],get:async id=>savedSongs.get(id),save:async song=>{if(storageFailure)throw Error('Quota exceeded');savedSongs.set(song.id,{...libraryCode.metadata(song),audioBlob:song.audioBlob});},remove:async id=>savedSongs.delete(id),...libraryOverrides};
-  const window={RiffSongAudio:require('../dist/song-audio.js'),RiffPartCharts:require('../dist/part-charts.js'),RiffAuthoredReuse:require('../dist/authored-chart-reuse.js'),RiffReferenceCharts:require('../dist/reference-charts.js'),RiffReferenceUpdates:require('../dist/reference-updates.js'),RiffEngine:E,RiffChartExchange:require('../dist/chart-exchange.js'),RiffMidiChart:require('../dist/midi-chart.js'),RiffChartTiming:require('../dist/chart-timing.js'),RiffPlayback:require('../dist/playback-tools.js'),RiffLibrary:library,RiffMotion:require('../dist/performance-motion.js'),RiffAudioClock:require('../dist/audio-clock.js'),RiffStage:{create:()=>({resize:noop,draw:noop})},AudioContext,OfflineAudioContext,Worker,matchMedia:q=>({matches:mobile&&!q.includes('reduced-motion')}),devicePixelRatio:1,location:{origin:'https://riffbound.example'},addEventListener:noop,removeEventListener:noop,...browserOverrides};
+  const libraryCode=require('../public/song-library.js'),library={...libraryCode,list:async()=>[...savedSongs.values()],get:async id=>savedSongs.get(id),save:async song=>{if(storageFailure)throw Error('Quota exceeded');savedSongs.set(song.id,{...libraryCode.metadata(song),audioBlob:song.audioBlob});},remove:async id=>savedSongs.delete(id),...libraryOverrides};
+  const window={RiffSongAudio:require('../public/song-audio.js'),RiffPartCharts:require('../public/part-charts.js'),RiffAuthoredReuse:require('../public/authored-chart-reuse.js'),RiffReferenceCharts:require('../public/reference-charts.js'),RiffReferenceUpdates:require('../public/reference-updates.js'),RiffEngine:E,RiffChartExchange:require('../public/chart-exchange.js'),RiffMidiChart:require('../public/midi-chart.js'),RiffChartTiming:require('../public/chart-timing.js'),RiffPlayback:require('../public/playback-tools.js'),RiffLibrary:library,RiffMotion:require('../public/performance-motion.js'),RiffAudioClock:require('../public/audio-clock.js'),RiffStage:{create:()=>({resize:noop,draw:noop})},AudioContext,OfflineAudioContext,Worker,matchMedia:q=>({matches:mobile&&!q.includes('reduced-motion')}),devicePixelRatio:1,location:{origin:'https://riffbound.example'},addEventListener:noop,removeEventListener:noop,...browserOverrides};
   let resize=()=>{};
   let calibrationTimer=null;
   const sandbox={window,document,sessionStorage:{getItem:key=>resumeStorage.get(key)||null,setItem:(key,value)=>resumeStorage.set(key,value),removeItem:key=>resumeStorage.delete(key)},Worker,Blob,URL:urlApi,TextEncoder,AbortController,performance:{now:()=>(audio?.currentTime||0)*1000},crypto:webcrypto,Float32Array,Uint8Array,HTMLInputElement:Input,HTMLButtonElement:Button,ResizeObserver:class{constructor(fn){resize=fn;}observe(){}},getComputedStyle:()=>({height:'58px',columnGap:'4px'}),localStorage:{getItem:key=>key==='riffbound-preferences-v1'?JSON.stringify(preferences):localValues?.get(key)||null,setItem:(...args)=>{writes.push(args);localValues?.set(...args);}},requestAnimationFrame:fn=>{raf=fn;},setTimeout:(fn,delay)=>{if(delay===6750){calibrationTimer=fn;return -1;}return setTimeout(fn,delay);},clearTimeout};
-  vm.createContext(sandbox);if(window.RiffControllerInput)vm.runInContext(fs.readFileSync(require.resolve('../dist/controller-setup.js'),'utf8'),sandbox);vm.runInContext(game,sandbox);
+  vm.createContext(sandbox);if(window.RiffControllerInput)vm.runInContext(fs.readFileSync(require.resolve('../public/controller-setup.js'),'utf8'),sandbox);vm.runInContext(game,sandbox);
   const upload=async(name='My original.wav',flag=1)=>{nodes.songFile.files=[{name,size:uploadBytes?.length||100,arrayBuffer:async()=>new Uint8Array(uploadBytes||[flag,1,2,3]).buffer}];await nodes.songFile.emit('change');};
   const tick=t=>{if(audio)audio.currentTime=t;raf(t*1000);};
   const key=async(type,code,options={})=>Promise.all((document.listeners[type]||[]).map(fn=>fn({code,repeat:false,target:document.body,preventDefault:noop,...options})));
-  return {updateSafety:window.RiffUpdateSafety,resumeStorage,nodes,radios,frets,smalls,sources,writes,requests,requestIds,requestModes,savedSongs,runCalibrationTimer:()=>calibrationTimer?.(),body:document.body,lines,translations,key,resize:()=>resize(),get decodes(){return decodes;},upload,tick,get audio(){return audio;},defer:()=>{deferDecode={};return deferDecode;},clearDefer:()=>{deferDecode=null;}};
+  return {updateSafety:window.RiffUpdateSafety,resumeStorage,nodes,radios,frets,smalls,sources,gains,writes,requests,requestIds,requestModes,requestSamples,requestPolicies,savedSongs,runCalibrationTimer:()=>calibrationTimer?.(),body:document.body,lines,translations,key,resize:()=>resize(),get decodes(){return decodes;},upload,tick,get audio(){return audio;},defer:()=>{deferDecode={};return deferDecode;},clearDefer:()=>{deferDecode=null;}};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 async function until(predicate){
@@ -76,7 +78,7 @@ test('backup export: blocked automatic download leaves a usable link with exact 
   assert.equal(n.backupDialog.open,true);assert.equal(n.backupDownload.download,'Franticmetdrumsonly.riffpack');assert.equal(n.backupDownload.clicked,true);
   assert.equal(n.backupSaveAs.hidden,true);assert.match(n.backupStatus.textContent,/Download requested/);
   assert.doesNotMatch(n.libraryStatus.textContent,/Backup exported|Backup saved/);assert.deepEqual(urls.revoked,[]);
-  const L=require('../dist/song-library.js'),restored=await L.unpack(urls.blobs.get(n.backupDownload.href)),saved=[...app.savedSongs.values()][0];
+  const L=require('../public/song-library.js'),restored=await L.unpack(urls.blobs.get(n.backupDownload.href)),saved=[...app.savedSongs.values()][0];
   assert.deepEqual(restored.charts,L.validate(saved).charts);assert.deepEqual(Buffer.from(await restored.audioBlob.arrayBuffer()),Buffer.from(await saved.audioBlob.arrayBuffer()));
   n.backupDialog.close();assert.equal(urls.blobs.has(n.backupDownload.href),true,'Closing the panel must not invalidate a download in progress');
   await n.backupDownload.click();assert.equal(urls.blobs.has(n.backupDownload.href),true,'The fallback can be clicked again');
@@ -118,10 +120,10 @@ test('backup export: a saved-row picker blocked after storage read can be retrie
 });
 test('backup export: original large WAV reaches the fallback with every audio byte preserved',{skip:!process.env.RIFFBOUND_EXPORT_WAV},async t=>{
   const bytes=fs.readFileSync(process.env.RIFFBOUND_EXPORT_WAV),{app,urls,n}=await backupApp({uploadBytes:bytes});
-  await n.exportCurrentButton.click();const restored=await require('../dist/song-library.js').unpack(urls.blobs.get(n.backupDownload.href));
+  await n.exportCurrentButton.click();const restored=await require('../public/song-library.js').unpack(urls.blobs.get(n.backupDownload.href));
   const digest=value=>require('node:crypto').createHash('sha256').update(value).digest('hex');
   assert.equal(restored.audioBlob.size,bytes.length);assert.equal(digest(Buffer.from(await restored.audioBlob.arrayBuffer())),digest(bytes));
-  assert.deepEqual(restored.charts,require('../dist/song-library.js').validate([...app.savedSongs.values()][0]).charts);
+  assert.deepEqual(restored.charts,require('../public/song-library.js').validate([...app.savedSongs.values()][0]).charts);
   assert.match(n.backupStatus.textContent,/Download requested/);assert.doesNotMatch(n.backupStatus.textContent,/Backup saved/);
   t.diagnostic(`${bytes.length} original audio bytes survive the UI backup export; file delivery still depends on browser permissions.`);
 });
@@ -449,18 +451,18 @@ test('practice uses one looping audio source, scales time with speed, and never 
 });
 
 function publishedDemos(){
-  const catalog=require('../dist/demo-catalog.js'),requests=[];
-  const api=require('../dist/public-demos.js').create(catalog,{crypto:webcrypto,fetcher:async url=>{requests.push(url);return new Response(fs.readFileSync(require('node:path').join(__dirname,'../dist',url)));}});
+  const catalog=require('../public/demo-catalog.js'),requests=[];
+  const api=require('../public/public-demos.js').create(catalog,{crypto:webcrypto,fetcher:async url=>{requests.push(url);return new Response(fs.readFileSync(require('node:path').join(__dirname,'../public',url)));}});
   return {api,catalog,requests};
 }
 for(const mobile of [false,true])test(`public demos: ${mobile?'mobile':'desktop'} setlist plays reviewed charts, preserves personal songs and adds new uploads`,async()=>{
   const p=publishedDemos(),last=p.catalog.at(-1),notes=[{id:0,lane:0,time:1,duration:0}],own={id:'a'.repeat(64),title:'Keep my song',instrument:'drums',filename:'personal.wav',musicEnd:last.musicEnd,bpm:120,beat:.5,charts:{drums:{easy:notes,medium:notes,hard:notes,expert:notes}},waveform:[.5],audioBlob:new Blob(['original audio'])};
-  const savedSongs=new Map([[own.id,own]]),snapshot=JSON.stringify(own.charts),app=setup({mobile,chartFixture:notes,savedSongs,audioSamples:new Float32Array(Math.round(last.musicEnd*22050)),browserOverrides:{RiffPublicDemos:p.api}}),n=app.nodes;
-  await until(()=>n.setlistEntries.children.length===5);assert.equal(p.requests.length,0);
+  const savedSongs=new Map([[own.id,own]]),snapshot=JSON.stringify(own.charts),app=setup({mobile,preferences:{communityLookup:false},chartFixture:notes,savedSongs,audioSamples:new Float32Array(Math.round(last.musicEnd*22050)),browserOverrides:{RiffPublicDemos:p.api}}),n=app.nodes;
+  await until(()=>n.setlistEntries.children.length===p.catalog.length+2);assert.equal(p.requests.length,0);
   for(const entry of p.catalog){
     // The deterministic decoder has the matching timeline for each selected demo.
     const current=entry===last?app:setup({mobile,chartFixture:notes,savedSongs,audioSamples:new Float32Array(Math.round(entry.musicEnd*22050)),browserOverrides:{RiffPublicDemos:p.api}}),ui=current.nodes;
-    await until(()=>ui.setlistEntries.children.length===5);const row=ui.setlistEntries.children.find(b=>b.dataset.songId===entry.id);assert.match(row.children[1].textContent,/Public demo/);await row.click();
+    await until(()=>ui.setlistEntries.children.length===p.catalog.length+2);const row=ui.setlistEntries.children.find(b=>b.dataset.songId===entry.id);assert.match(row.children[1].textContent,/Public demo/);await row.click();
     assert.equal(ui.trackTitle.textContent,entry.title);assert.equal(ui.trackKind.textContent,'PUBLIC DEMO');assert.match(ui.saveStatus.textContent,/Public demo ready/);assert.equal(savedSongs.size,1);
     const record=await p.api.get(entry.id);
     for(const level of ['easy','medium','hard','expert']){await current.radios.difficulty.find(r=>r.value===level).emit('change');assert.match(ui.chartSummary.textContent,new RegExp(record.charts.drums[level].length+' notes'));}
@@ -469,8 +471,8 @@ for(const mobile of [false,true])test(`public demos: ${mobile?'mobile':'desktop'
   }
   assert.equal(JSON.stringify(savedSongs.get(own.id).charts),snapshot);assert.equal(app.updateSafety.canReload(),true);assert.equal(app.updateSafety.prepareReload(),true);
   const fresh=setup({mobile,chartFixture:notes,savedSongs,audioSamples:new Float32Array(Math.round(last.musicEnd*22050)),resumeStorage:app.resumeStorage,browserOverrides:{RiffPublicDemos:p.api}});await until(()=>fresh.nodes.trackTitle.textContent===last.title);assert.equal(fresh.requests.length,0);assert.equal(fresh.sources.length,0);
-  await n.saveCurrentButton.click();await until(()=>savedSongs.size===2);assert.equal(n.setlistEntries.children.length,5,'Saving a demo copy must not duplicate its row');
-  await app.upload('New personal song.wav',2);await until(()=>savedSongs.size===3&&n.setlistEntries.children.length===6);assert.equal(JSON.stringify(savedSongs.get(own.id).charts),snapshot);assert.equal(app.requests.length,1);assert.equal(p.api.list().length,3,'Personal uploads must never enter the published catalog');
+  await n.saveCurrentButton.click();await until(()=>savedSongs.size===2);assert.equal(n.setlistEntries.children.length,p.catalog.length+2,'Saving a demo copy must not duplicate its row');
+  await app.upload('New personal song.wav',2);await until(()=>savedSongs.size===3&&n.setlistEntries.children.length===p.catalog.length+3);assert.equal(JSON.stringify(savedSongs.get(own.id).charts),snapshot);assert.equal(app.requests.length,1);assert.equal(p.api.list().length,p.catalog.length,'Personal uploads must never enter the published catalog');
 });
 test('public demos: play without device song storage, and a failed download leaves the current track intact',async()=>{
   const p=publishedDemos(),entry=p.catalog[2],app=setup({audioSamples:new Float32Array(Math.round(entry.musicEnd*22050)),browserOverrides:{RiffPublicDemos:p.api},libraryOverrides:{get:async()=>{throw Error('Storage unavailable');},list:async()=>{throw Error('Storage unavailable');}}});
@@ -524,7 +526,7 @@ test('saved songs reopen after a fresh page without repeating automatic charting
 });
 
 test('uploaded audio survives decoder buffer detachment, saving, backup, and reopening',async()=>{
-  const savedSongs=new Map(),app=setup({savedSongs,chartFixture:[{lane:0,time:1,duration:0}]}),L=require('../dist/song-library.js');
+  const savedSongs=new Map(),app=setup({savedSongs,chartFixture:[{lane:0,time:1,duration:0}]}),L=require('../public/song-library.js');
   await app.radios.chartTarget[1].emit('change');await app.upload('InbloomNirvanadrumsonly.wav');await settle();
   assert.match(app.nodes.saveStatus.textContent,/Added to your setlist/,app.nodes.chartStatus.textContent);
   let saved=[...savedSongs.values()][0];assert.equal(saved.audioBlob.size,4);
@@ -550,7 +552,7 @@ test('chart rebuilds cannot overwrite original audio or song identity from a wor
 });
 
 test('missing audio reconnects only to matching original bytes and preserves both existing charts',async()=>{
-  const L=require('../dist/song-library.js'),savedSongs=new Map();let first=true;
+  const L=require('../public/song-library.js'),savedSongs=new Map();let first=true;
   const app=setup({savedSongs,chartFixture:[{lane:1,time:1,duration:0}],libraryOverrides:{save:async record=>{
     // Simulate an open legacy song whose retained audio has become empty.
     if(first){first=false;Object.defineProperty(record.audioBlob,'size',{value:0});}
@@ -586,7 +588,7 @@ test('save failures stay visible in Manage songs and retry adds the open song to
   const app=setup({savedSongs,chartFixture:[{lane:0,time:1,duration:0}],libraryOverrides:{save:async song=>{
     if(++attempts<=2)throw Error('Encountered full disk while opening backing store for indexedDB.open.');
     await new Promise(resolve=>{finishSave=resolve;});
-    savedSongs.set(song.id,{...require('../dist/song-library.js').metadata(song),audioBlob:song.audioBlob});
+    savedSongs.set(song.id,{...require('../public/song-library.js').metadata(song),audioBlob:song.audioBlob});
   }}}),n=app.nodes;
   await app.upload('Keep this song.wav');await settle();await n.libraryButton.click();await settle();
   assert.equal(n.librarySaveStatus.hidden,false);assert.match(n.librarySaveStatus.textContent,/Current song: Keep this song/);
@@ -650,7 +652,7 @@ test('setlist keeps both instrument charts in one song and removes saved entries
 
 test('setlist adds imported backups without charting again',async()=>{
   const source=setup({chartFixture:[{lane:0,time:1,duration:0}]});await source.upload('Backed up.wav');await settle();
-  const file=require('../dist/song-library.js').pack([...source.savedSongs.values()][0]);
+  const file=require('../public/song-library.js').pack([...source.savedSongs.values()][0]);
   const app=setup({chartFixture:[]});app.nodes.backupFile.files=[file];await app.nodes.backupFile.emit('change');
   assert.equal(app.nodes.setlistEntries.children.length,2);assert.equal(app.nodes.setlistEntries.children[1].children[0].textContent,'Backed up');assert.equal(app.requests.length,0);assert.equal(app.savedSongs.size,1);
 });
@@ -749,8 +751,8 @@ test('separate-parts selection builds only checked targets and retains other sav
   assert.deepEqual(app.requests,['guitar','bass','vocals']);assert.equal(app.decodes,1);
   assert.deepEqual([...app.savedSongs.values()][0].charts.guitar,original);
   await app.radios.instrument[3].emit('change');assert.equal(n.modeGroup.hidden,true);assert.equal(n.touchStrum.hidden,true);
-  assert.match(n.chartMapping.textContent,/without microphone/);
-  const result=await require('../dist/song-library.js').unpack(require('../dist/song-library.js').pack([...app.savedSongs.values()][0]));
+  assert.match(n.chartMapping.textContent,/pitch pads or microphone singing/i);
+  const result=await require('../public/song-library.js').unpack(require('../public/song-library.js').pack([...app.savedSongs.values()][0]));
   assert.ok(result.charts.guitar&&result.charts.bass&&result.charts.vocals);assert.equal(result.charts.drums,undefined);
 });
 test('whole-song partial failure saves successful parts and names the unavailable part',async()=>{
@@ -779,7 +781,7 @@ test('new Bass and Vocals selectors run their actual audio analyzers and keep di
 test('vocal touch pads score held melody notes even after Bass strum mode',async()=>{
   const app=setup({mobile:true,chartFixture:fourPartFixture}),n=app.nodes;
   await app.radios.instrument[2].emit('change');await app.radios.mode[1].emit('change');await app.upload();
-  await app.radios.instrument[3].emit('change');assert.equal(n.modeGroup.hidden,true);assert.equal(n.touchStrum.hidden,true);assert.match(n.modeHint.textContent,/without a microphone/);
+  await app.radios.instrument[3].emit('change');assert.equal(n.modeGroup.hidden,true);assert.equal(n.touchStrum.hidden,true);assert.match(n.modeHint.textContent,/Sing with microphone/);
   await n.playButton.click();await until(()=>n.playText.textContent==='RESTART TRACK');const start=app.sources.at(-1).when;
   app.tick(start+1);await app.frets[3].emit('pointerdown',{pointerId:8});app.tick(start+1.6);assert.ok(Number(n.score.textContent.replaceAll(',',''))>100);
   await app.frets[3].emit('pointerup',{pointerId:8});await n.mobileBackButton.click();
@@ -788,7 +790,7 @@ test('vocal touch pads score held melody notes even after Bass strum mode',async
 test('reuploading the same audio for another part preserves all charts in the current backup',async()=>{
   const app=setup({chartFixture:fourPartFixture});app.nodes.chartScope.value='whole';await app.upload();await until(()=>app.savedSongs.size===1);
   app.nodes.chartScope.value='single';await app.radios.instrument[2].emit('change');await app.upload();await until(()=>app.nodes.saveStatus.textContent.includes('Added'));
-  const saved=[...app.savedSongs.values()][0],L=require('../dist/song-library.js'),packed=await L.unpack(L.pack(saved));
+  const saved=[...app.savedSongs.values()][0],L=require('../public/song-library.js'),packed=await L.unpack(L.pack(saved));
   assert.equal(Object.keys(packed.charts).length,4);assert.equal(app.requests.at(-1),'bass');
 });
 test('a mixed full-band audio upload runs all four real analyzers and can preview each result',async()=>{
@@ -815,7 +817,7 @@ for(const mobile of [false,true])test(`whole-song mix focus: ${mobile?'mobile':'
   const untouched=JSON.stringify({drums:first.charts.drums,guitar:first.charts.guitar,vocals:first.charts.vocals});
   await n.rechartButton.click();await until(()=>!n.saveCurrentButton.disabled);
   let saved=[...app.savedSongs.values()][0];assert.equal(app.requestModes.at(-1),true);assert.equal(app.requests.at(-1),'bass');assert.equal(JSON.stringify({drums:saved.charts.drums,guitar:saved.charts.guitar,vocals:saved.charts.vocals}),untouched);
-  const L=require('../dist/song-library.js'),packed=await L.unpack(L.pack(saved));assert.deepEqual(packed.quality.mixAnalysis,JSON.parse(JSON.stringify(saved.quality.mixAnalysis)));assert.deepEqual(Buffer.from(await packed.audioBlob.arrayBuffer()),Buffer.from([1,1,2,3]));
+  const L=require('../public/song-library.js'),packed=await L.unpack(L.pack(saved));assert.deepEqual(packed.quality.mixAnalysis,JSON.parse(JSON.stringify(saved.quality.mixAnalysis)));assert.deepEqual(Buffer.from(await packed.audioBlob.arrayBuffer()),Buffer.from([1,1,2,3]));
   const reopened=setup({mobile,audioSamples:fixture.samples,savedSongs:app.savedSongs});await until(()=>reopened.nodes.setlistEntries.children.length===2);await reopened.nodes.setlistEntries.children[1].click();await reopened.radios.instrument[3].emit('change');await until(()=>!reopened.nodes.saveCurrentButton.disabled);assert.equal(reopened.requests.length,0);
   await reopened.nodes.rechartButton.click();await until(()=>!reopened.nodes.saveCurrentButton.disabled);assert.deepEqual(reopened.requestModes,[true]);assert.ok([...reopened.savedSongs.values()][0].quality.mixAnalysis.bass);
   n.chartScope.value='single';await n.chartScope.emit('change');await app.upload('Full mix.wav');await until(()=>!n.saveCurrentButton.disabled);
@@ -875,7 +877,7 @@ test('opening an old three-level setlist song supplies Hard without a new upload
 
 
 test('rebuilding a saved song retains the full new Expert master and saves all reduced levels',async()=>{
-  const A=require('../dist/autochart.js');
+  const A=require('../public/autochart.js');
   let rebuilt=false;
   const events=Array.from({length:24},(_,i)=>({time:1+Math.floor(i/2)*.4+(i%2)*.006,lane:i%6,strength:i%2?.0001:1}));
   const chartFixture=()=>rebuilt?A.buildFocusedCharts(events,'drums',.5,8,new Float32Array(800),.01).drums.expert:[{time:1,lane:0,duration:0}];
@@ -891,7 +893,7 @@ test('rebuilding a saved song retains the full new Expert master and saves all r
   const fresh=setup({savedSongs:app.savedSongs});await until(()=>fresh.nodes.setlistEntries.children.length===2);
   await fresh.nodes.setlistEntries.children[1].click();await fresh.radios.difficulty[3].emit('change');
   assert.match(fresh.nodes.chartSummary.textContent,/Expert.*24 notes/);assert.equal(fresh.requests.length,0);
-  const restored=await require('../dist/song-library.js').unpack(require('../dist/song-library.js').pack(saved));
+  const restored=await require('../public/song-library.js').unpack(require('../public/song-library.js').pack(saved));
   for(const level of E.Difficulties.LEVELS)assert.deepEqual(restored.charts.drums[level].map(n=>[n.time,n.lane]),charts[level].map(n=>[n.time,n.lane]));
 });
 
@@ -956,7 +958,7 @@ test('invalid audio pairing and changed review settings never overwrite the curr
 test('authored five-fret Easy remains playable and export files contain real chart/audio data',async()=>{
   const app=setup(),n=app.nodes;await reviewAuthored(app,authoredText('192 = N 4 0','EasySingle'));n.chartAudioFile.files=[chartAudio()];await n.loadChartButton.click();await app.radios.difficulty[0].emit('change');
   assert.equal(app.frets[4].disabled,false);await n.playButton.click();await until(()=>n.playText.textContent==='RESTART TRACK');const start=app.sources.at(-1).when;app.tick(start+.5);await app.key('keydown','KeyL');app.tick(start+.6);assert.equal(n.streak.textContent,1);await n.mobileBackButton.click();
-  await n.chartFilesButton.click();await n.exportChartButton.click();const link=app.body.children.at(-1);assert.equal(link.download,'notes.chart');const chart=await (await fetch(link.href)).text();assert.match(chart,/\[EasySingle\]/);assert.equal(require('../dist/chart-exchange.js').parse(chart).charts.guitar.easy[0].lane,4);
+  await n.chartFilesButton.click();await n.exportChartButton.click();const link=app.body.children.at(-1);assert.equal(link.download,'notes.chart');const chart=await (await fetch(link.href)).text();assert.match(chart,/\[EasySingle\]/);assert.equal(require('../public/chart-exchange.js').parse(chart).charts.guitar.easy[0].lane,4);
   await n.exportChartIniButton.click();assert.match(await (await fetch(app.body.children.at(-1).href)).text(),/five_lane_drums = True/);
   await n.exportChartAudioButton.click();assert.deepEqual(new Uint8Array(await (await fetch(app.body.children.at(-1).href)).arrayBuffer()),new Uint8Array([7,1,2,3]));
 });
@@ -1000,7 +1002,7 @@ test('opening an older In Bloom on mobile automatically saves corrected Expert/H
   const savedSongs=new Map([[id,original]]),app=setup({mobile:true,savedSongs,audioSamples:new Float32Array(Math.round(musicEnd*22050))});
   await until(()=>app.nodes.setlistEntries.children.length===2);await app.nodes.setlistEntries.children[1].click();
   const saved=savedSongs.get(id);assert.equal(saved.quality.scoreRevision,4);assert.equal(saved.charts.drums.expert.length,1401);assert.equal(saved.charts.drums.hard.length,1349);
-  assert.deepEqual(saved.charts.drums.easy,require('../dist/song-library.js').validate(original).charts.drums.easy);
+  assert.deepEqual(saved.charts.drums.easy,require('../public/song-library.js').validate(original).charts.drums.easy);
   assert.equal(saved.audioBlob,audioBlob);assert.equal(app.requests.length,0);assert.equal(app.updateSafety.canReload(),true);
   await app.nodes.setlistEntries.children[1].click();assert.equal(savedSongs.get(id),saved,'Current revision does not write again');
 });
@@ -1089,7 +1091,7 @@ test('Add song still needs audio when no uploaded recording is open',async()=>{
 });
 
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} Add song without a file charts the open recording and preserves Guitar and audio`,async()=>{
-  const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network({rows:[{...F.row,icon:'ghm'}]}),storage=require('./helpers/song-storage.cjs').storage({rejectBlobs:true});
+  const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network({rows:[{...F.row,icon:'ghm'}]}),storage=require('./helpers/song-storage.cjs').storage({rejectBlobs:true});
   const app=setup({mobile,chartFixture:addedLevels,preferences:{communityLookup:false},libraryOverrides:storage.library,browserOverrides:{RiffCommunityCharts:{identify:C.identify,lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
   await app.upload('Fixture Artist - Fixture Song.wav');await until(()=>!n.saveCurrentButton.disabled);
   const before=(await storage.library.list())[0],original=await storage.library.get(before.id),decodes=app.decodes;
@@ -1156,7 +1158,7 @@ test('setlist shows failed persistence and Retry save commits audio without rech
 
 // Real catalog client + real SNG/MIDI import exercised through both upload UIs.
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} upload fetches four authored parts, preserves supplied Easy frets and original audio through setlist reopen`,async()=>{
-  const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network();
+  const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network();
   const app=setup({mobile,chartFixture:[{lane:0,time:1,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
   if(mobile){await n.addSongButton.click();n.addSongPart.value='whole';n.addLookupTitle.value='Fixture Song';n.addLookupArtist.value='Fixture Artist';n.addSongFile.files=[{name:'Original.wav',size:4,arrayBuffer:async()=>new Uint8Array([9,8,7,6]).buffer}];await n.confirmAddSong.click();}
   else{n.chartScope.value='whole';await n.chartScope.emit('change');await app.upload('Fixture Artist - Fixture Song.wav');}
@@ -1168,7 +1170,7 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} upload fetch
   assert.match(n.chartDetails.textContent,/Community chart by/);assert.equal(JSON.stringify([...app.savedSongs.values()][0].charts),before);assert.equal(net.requests.length,5,'Reopening saved songs must not fetch or replace their charts');
 });
 test('community partial-match charts only missing parts from whole audio and keeps previous imported parts on same-file reupload',async()=>{
-  const D=require('../dist/chart-difficulties.js'),notes=[{id:0,lane:4,time:1,duration:0}],charts={guitar:D.build(notes,'guitar',.5)},lookup={charts,imports:{guitar:{filename:'Community notes.chart',layout:'five',levels:['expert'],derived:['hard','medium','easy']}},sources:{guitar:'Community'},bpm:120,beat:.5,reference:{charter:'Tester'},message:'Authored guitar fetched.'};
+  const D=require('../public/chart-difficulties.js'),notes=[{id:0,lane:4,time:1,duration:0}],charts={guitar:D.build(notes,'guitar',.5)},lookup={charts,imports:{guitar:{filename:'Community notes.chart',layout:'five',levels:['expert'],derived:['hard','medium','easy']}},sources:{guitar:'Community'},bpm:120,beat:.5,reference:{charter:'Tester'},message:'Authored guitar fetched.'};
   const app=setup({chartFixture:[{lane:0,time:2,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:async q=>q.parts.includes('guitar')?lookup:{charts:{},imports:{},sources:{},message:'No matching part.'}}}}),n=app.nodes;
   n.chartScope.value='whole';await app.upload('same.wav');await until(()=>app.savedSongs.size===1&&!n.saveCurrentButton.disabled);
   assert.deepEqual(app.requests,['drums','bass','vocals']);let r=[...app.savedSongs.values()][0];assert.ok(r.quality.imports.guitar);const imported=JSON.stringify(r.charts.guitar);
@@ -1176,7 +1178,7 @@ test('community partial-match charts only missing parts from whole audio and kee
   r=[...app.savedSongs.values()][0];assert.ok(r.quality.imports.guitar,'Reupload of another part must keep imported provenance');assert.equal(JSON.stringify(r.charts.guitar),imported);
 });
 test('offline catalog and opt-out leave new uploads playable and save audio estimates',async()=>{
-  const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network({blocked:true});
+  const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network({blocked:true});
   const app=setup({chartFixture:[{lane:0,time:1,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
   await app.upload('Fixture Artist - Fixture Song.wav');await until(()=>app.savedSongs.size===1&&!n.saveCurrentButton.disabled);assert.match(n.chartStatus.textContent,/Could not fetch|HTTP 403/);assert.deepEqual(app.requests,['guitar']);
   n.addCommunityLookup.checked=false;await n.addCommunityLookup.emit('change');assert.equal(JSON.parse(app.writes.filter(([key])=>key==='riffbound-preferences-v1').at(-1)[1]).communityLookup,false);const calls=net.requests.length;await app.upload('Fixture Artist - Fixture Song.wav',2);await until(()=>app.savedSongs.size===2&&!n.saveCurrentButton.disabled);assert.equal(net.requests.length,calls);assert.match(n.chartStatus.textContent,/lookup is off/);
@@ -1187,7 +1189,7 @@ test('cancel during online lookup aborts it and cannot replace the current song'
 });
 
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} imported chart timing shifts all levels for one part, persists, reopens and resets without refetch`,async()=>{
- const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network();
+ const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network();
  const app=setup({mobile,chartFixture:[{time:1,lane:0,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
  n.chartScope.value='whole';await n.chartScope.emit('change');await app.upload('Fixture Artist - Fixture Song.wav');await until(()=>app.savedSongs.size===1&&!n.saveCurrentButton.disabled);
  const original=[...app.savedSongs.values()][0],before=JSON.parse(JSON.stringify(original.charts));assert.match(n.chartDifficultySummary.textContent,/derived from Expert/);
@@ -1218,7 +1220,7 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} matching son
 });
 
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} future uploads try alternate community charts and save each instrument's source without refetch on reopen`,async()=>{
- const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),second={...F.row,md5:'b'.repeat(32),charter:'Alternate Charter'};
+ const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),second={...F.row,md5:'b'.repeat(32),charter:'Alternate Charter'};
  const first=F.sng(F.midi([{name:'PART GUITAR',notes:[{tick:960,code:99,length:480},{tick:960,code:63,length:240}]}]));
  const net=F.network({rows:[F.row,second],containers:{[F.row.md5]:first,[second.md5]:F.sng()}}),app=setup({mobile,chartFixture:[{time:1,lane:0,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
  if(mobile){await n.addSongButton.click();n.addSongPart.value='whole';n.addLookupTitle.value='Fixture Song';n.addLookupArtist.value='Fixture Artist';n.addSongFile.files=[{name:'Original.wav',size:4,arrayBuffer:async()=>new Uint8Array([9,8,7,6]).buffer}];await n.confirmAddSong.click();}
@@ -1230,14 +1232,14 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} future uploa
 });
 
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} adding missing Drums finds its own community track and preserves saved guitar timing and audio`,async()=>{
- const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network(),app=setup({mobile,chartFixture:[{lane:4,time:3,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
+ const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network(),app=setup({mobile,chartFixture:[{lane:4,time:3,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
  await app.upload('Fixture Artist - Fixture Song.wav');await until(()=>!n.saveCurrentButton.disabled);
  n.songChartShift.value='100';await n.applySongChartShift.click();const before=[...app.savedSongs.values()][0],guitar=JSON.stringify(before.charts.guitar),audio=await before.audioBlob.arrayBuffer();
  n.addLookupTitle.value='Unrelated title';n.addLookupArtist.value='Unrelated artist';await app.radios.instrument.find(x=>x.value==='drums').emit('change');await until(()=>!n.saveCurrentButton.disabled);
  const saved=[...app.savedSongs.values()][0];assert.deepEqual(app.requests,[]);assert.equal(JSON.stringify(saved.charts.guitar),guitar);assert.equal(saved.quality.chartAdjustments.guitar,100);assert.deepEqual(saved.charts.drums.expert.map(x=>x.lane),[0,5,1,2,3,4]);assert.equal(saved.quality.communityReferences.drums.md5,F.row.md5);assert.deepEqual(await saved.audioBlob.arrayBuffer(),audio);assert.equal(net.requests.length,10);assert.equal(JSON.parse(net.requests[5].options.body).search,'Fixture Artist Fixture Song','Saved song identity takes precedence over stale upload fields');
 });
 for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} authored-only retry keeps existing drums on no match, then replaces only drums when a supported chart is available`,async()=>{
- const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),guitarOnly={...F.row,notesData:{noteCounts:[{instrument:'guitar',difficulty:'expert',count:10}]}},missing=F.network({rows:[guitarOnly]}),found=F.network();let available=false;
+ const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),guitarOnly={...F.row,notesData:{noteCounts:[{instrument:'guitar',difficulty:'expert',count:10}]}},missing=F.network({rows:[guitarOnly]}),found=F.network();let available=false;
  const app=setup({mobile,chartFixture:[{lane:0,time:3,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:available?found.fetcher:missing.fetcher})}}}),n=app.nodes;
  n.addLookupTitle.value='Fixture Song';n.addLookupArtist.value='Fixture Artist';n.chartScope.value='whole';await app.upload('Track 6.wav');await until(()=>!n.saveCurrentButton.disabled);await app.radios.instrument.find(x=>x.value==='drums').emit('change');await until(()=>!n.findAuthoredChart.disabled);
  const original=[...app.savedSongs.values()][0],before=JSON.stringify(original.charts),workers=app.requests.length;n.addLookupTitle.value='';n.addLookupArtist.value='';await n.findAuthoredChart.click();assert.equal(JSON.stringify([...app.savedSongs.values()][0].charts),before);assert.equal(app.requests.length,workers);assert.match(n.chartStatus.textContent,/current chart is kept/);assert.doesNotMatch(n.chartStatus.textContent,/chart ready|Used audio charting/);
@@ -1245,7 +1247,7 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} authored-onl
  const fresh=setup({mobile,savedSongs:app.savedSongs,chartFixture:[]});await until(()=>fresh.nodes.setlistEntries.children.length===2);await fresh.nodes.setlistEntries.children[1].click();await fresh.radios.instrument.find(x=>x.value==='drums').emit('change');assert.match(fresh.nodes.chartDetails.textContent,/Community chart by Fixture Charter/);assert.deepEqual(fresh.requests,[]);
 });
 test('building selected parts looks up drums first while explicit audio rebuild remains local',async()=>{
- const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network(),app=setup({chartFixture:[{lane:0,time:3,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
+ const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network(),app=setup({chartFixture:[{lane:0,time:3,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
  await app.upload('Fixture Artist - Fixture Song.wav');await until(()=>!n.saveCurrentButton.disabled);const before=JSON.stringify([...app.savedSongs.values()][0].charts.guitar);
  n.chartScope.value='separate';n.partGuitar.checked=false;n.partDrums.checked=true;n.partBass.checked=false;n.partVocals.checked=false;await n.buildPartsButton.click();await until(()=>!n.saveCurrentButton.disabled);
  assert.deepEqual(app.requests,[]);assert.equal(net.requests.length,10);const saved=[...app.savedSongs.values()][0];assert.equal(JSON.stringify(saved.charts.guitar),before);assert.ok(saved.quality.imports.drums);
@@ -1254,4 +1256,15 @@ test('building selected parts looks up drums first while explicit audio rebuild 
 test('canceling an authored-only retry cannot replace current drum notes or audio',async()=>{
  let waiting=false;const app=setup({chartFixture:[{lane:0,time:3,duration:0}],preferences:{communityLookup:false},browserOverrides:{RiffCommunityCharts:{lookup:q=>{if(!q.enabled)return Promise.resolve({charts:{},imports:{},sources:{},identity:{title:'Hero Of The Day',artist:'Metallica'},message:'Lookup off.'});waiting=true;return new Promise((resolve,reject)=>q.signal.addEventListener('abort',()=>reject(Error('Canceled')),{once:true}));}}}}),n=app.nodes;
  await app.radios.instrument.find(x=>x.value==='drums').emit('change');await app.upload('Hero Of The Day (Track 6).wav');await until(()=>!n.saveCurrentButton.disabled);const before=JSON.stringify([...app.savedSongs.values()][0].charts),pending=n.findAuthoredChart.click();await until(()=>waiting);await n.cancelUpload.click();await pending;assert.equal(JSON.stringify([...app.savedSongs.values()][0].charts),before);assert.match(n.chartStatus.textContent,/canceled/i);assert.equal(n.playButton.disabled,false);assert.equal(n.findAuthoredChart.disabled,false);
+});
+
+test('typed identity can search the open recording without replacing its audio or re-estimating notes on no match',async()=>{
+ const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),net=F.network({rows:[]});
+ const app=setup({chartFixture:[{lane:0,time:3,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}}),n=app.nodes;
+ await app.upload('Wastedyearstake2.wav');await until(()=>!n.saveCurrentButton.disabled);
+ const original=[...app.savedSongs.values()][0],notes=JSON.stringify(original.charts),workers=app.requests.length;
+ await n.addSongButton.click();n.addLookupTitle.value='Fixture Song';n.addLookupArtist.value='Fixture Artist';await n.addLookupArtist.emit('input');
+ assert.equal(n.findForOpenSong.hidden,false);assert.equal(n.findForOpenSong.disabled,false);
+ await n.findForOpenSong.click();await until(()=>!n.saveCurrentButton.disabled);
+ const saved=[...app.savedSongs.values()][0];assert.equal(app.savedSongs.size,1);assert.equal(saved.id,original.id);assert.equal(saved.filename,original.filename);assert.equal(await saved.audioBlob.text(),await original.audioBlob.text());assert.equal(JSON.stringify(saved.charts),notes);assert.equal(app.requests.length,workers);assert.equal(saved.title,'Fixture Song');assert.equal(saved.quality.lookupIdentity.artist,'Fixture Artist');assert.equal(n.trackArtist.textContent,'Fixture Artist');assert.match(n.chartStatus.textContent,/current chart is kept/);
 });

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(require.resolve('../dist/update.js'),'utf8');
+const source=fs.readFileSync(require.resolve('../public/update.js'),'utf8');
 function setup({online=true,ok=true,type='text/javascript',url='https://game.example/update.js',body='RIFFBOUND_UPDATE_REPAIR',failure=null,hold=false,page='https://game.example/update.html'}={}){
  const nodes={};for(const id of ['repairUpdates','repairDone','repairStatus','openUpdatedGame'])nodes[id]={disabled:false,hidden:id==='repairDone',addEventListener(type,fn){this[type]=fn;}};
  const deleted=[],unregistered=[],requests=[],library=new Map([['song','audio-and-chart'],['settings','highway-and-controller']]);

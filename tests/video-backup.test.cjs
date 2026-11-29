@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module'),{createHash}=require('node:crypto');
-const L=require('../dist/song-library.js');
+const L=require('../public/song-library.js');
 function adapter(path,names){const file=require.resolve(path),prefix=fs.readFileSync(file,'utf8').split('\ntest(')[0];return new Function('require',prefix+'\nreturn {'+names+'};')(createRequire(file));}
 const {fixture}=adapter('./background-video.test.cjs','fixture');
 const {backupApp,setup,until}=adapter('./upload-flow.test.cjs','backupApp,setup,until');

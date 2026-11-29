@@ -1,7 +1,7 @@
 // Fault-injected IndexedDB lifecycle: fresh handles share persistent stores.
 // error events precede abort/rollback; close events may arrive much later.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(require.resolve('../dist/song-library.js'),'utf8');
+const source=fs.readFileSync(require.resolve('../public/song-library.js'),'utf8');
 function storage(){
   const stores=new Map(),connections=[],opens=[],commits=[];
   let broken=false,writeFault=null,finishAbort=null,blockNext=false;
@@ -39,7 +39,7 @@ function storage(){
     queueMicrotask(()=>{if(blockNext){blockNext=false;r.onblocked?.();}else r.finish();});return r;
   }};
   const window={indexedDB,crypto:require('node:crypto').webcrypto};
-  window.RiffDifficulties=require('../dist/chart-difficulties.js');
+  window.RiffDifficulties=require('../public/chart-difficulties.js');
   vm.runInNewContext(source,{window,TextEncoder,TextDecoder,Uint8Array,DataView,Blob,Date,Promise});
   return {library:window.RiffLibrary,connections,opens,commits,breakAll:value=>{broken=value;},failWrite:error=>{writeFault=error;},block:()=>{blockNext=true;},get finishAbort(){return finishAbort;}};
 }

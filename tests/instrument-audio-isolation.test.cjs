@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('../dist/autochart.js'),F=require('./fixtures/melody-parts.cjs'),I=require('./fixtures/independent-timing.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../public/autochart.js'),F=require('./fixtures/melody-parts.cjs'),I=require('./fixtures/independent-timing.cjs');
 for(const part of ['bass','vocals'])test(`${part}-only harmonic attacks cannot supply Drum hits`,()=>{
  assert.throws(()=>A.analyze({...F.melody(part),instrument:'drums',wholeSong:true}),/Not enough clear/);
 });

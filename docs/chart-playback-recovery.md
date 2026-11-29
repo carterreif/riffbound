@@ -1,0 +1,13 @@
+# Chart-only playback recovery (v222)
+
+The supplied Master of Puppets video shows a saved chart-only song. The notes loaded, but the recording did not, so ordinary Play Track correctly could not start. The page misleadingly said the song was ready to play and left audio recovery inside Manage songs.
+
+The main action above Your setlist now becomes **Get audio & play** when the saved chart has one supported package source. It opens that exact package's metadata/audio, checks the song identity, rebuilds the matching recording, saves it with the existing notes, and starts scored playback only after audio succeeds. It does not search for another chart, fetch the note payload again, or run automatic note detection. Failed or canceled downloads keep the saved chart and cannot start silent scored play. The persisted error appears next to the action. Charts without a downloadable source offer **Add audio to play**, which opens Manage songs; attaching a matching local recording remains available.
+
+Normal Play Track remains gated on audio. Reopened chart-only songs and the automatic highway preview now say audio is missing. Successful audio recovery removes the old chart-only entry only after the playable replacement is saved. Older cached pages without the new hint controls still work.
+
+Initial package imports and retries decode stems with a one-frame 22,050 Hz offline context. Decoding does not render an offline timeline, so reserving a second full-length stereo track is unnecessary. Mixing, recording-length checks, note timestamps and playback timing are unchanged.
+
+Live investigation retrieved the Guitar Hero: Metallica / Neversoft package `55fafe1a7b03a4db8d8a690f53f37438` for Master of Puppets. Its eight music stems downloaded and decoded; the production mixer and chart validator accepted 519.409751 seconds of stereo audio (45,811,984 bytes). A fresh public-site browser import also loaded the audio, enabled Play Track and advanced into a live session. This confirms that the package is available; the user's original browser download/decoder error was not included in the video, so its specific cause is unknown. No downloaded music assets are included in this update.
+
+Regression coverage exercises desktop/mobile recovery into actual playback, unchanged notes, metadata-only package reopening, saved-state reopening, failed downloads, identity changes, cancellation, repeated clicks, audio attachment and cached HTML compatibility. The existing chart-only, bundled audio, title-search and automatic-update checks are retained. Local preview infrastructure was unavailable because another project already occupied its managed server; browser checks used the existing public site.

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const code=fs.readFileSync(require.resolve('../dist/backup-save.js'),'utf8'),token='12345678-1234-1234-1234-123456789abc',origin='https://riffbound.example';
+const code=fs.readFileSync(require.resolve('../public/backup-save.js'),'utf8'),token='12345678-1234-1234-1234-123456789abc',origin='https://riffbound.example';
 function setup({picker,opener=true}={}){
   const nodes=Object.fromEntries(['fileInfo','saveStatus','saveAs','download'].map(id=>[id,{hidden:id==='download',disabled:id==='saveAs',listeners:{},addEventListener(type,fn){this.listeners[type]=fn;},click(){this.clicked=true;return this.listeners.click?.();}}]));
   const listeners={},messages=[],timers=new Map(),urls=new Map(),sender={postMessage:(data,to)=>messages.push({data,to})};let serial=0;
@@ -36,7 +36,7 @@ test('standalone backup: no opener, invalid payload, and failed transfer show re
   const missing=setup();for(const fn of missing.timers.values())fn();assert.match(missing.nodes.saveStatus.textContent,/No backup arrived/);
 });
 test('standalone backup: original Frantic audio survives the local window transfer',{skip:!process.env.RIFFBOUND_EXPORT_WAV},async()=>{
-  const L=require('../dist/song-library.js'),bytes=fs.readFileSync(process.env.RIFFBOUND_EXPORT_WAV),hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex');
+  const L=require('../public/song-library.js'),bytes=fs.readFileSync(process.env.RIFFBOUND_EXPORT_WAV),hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex');
   const record={id:hash(bytes),title:'Frantic',instrument:'drums',musicEnd:313.19356,bpm:161,beat:60/161,charts:{drums:{expert:[{time:3.59,lane:0,duration:0}],easy:[],medium:[],hard:[]}},waveform:[.5],audioBlob:new Blob([bytes],{type:'audio/wav'})};
   const s=setup(),blob=L.pack(record);s.deliver(structuredClone(blob));const restored=await L.unpack(s.urls.get(s.nodes.download.href));
   assert.equal(hash(Buffer.from(await restored.audioBlob.arrayBuffer())),record.id);assert.equal(restored.audioBlob.size,bytes.length);assert.deepEqual(restored.charts,L.validate(record).charts);

@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const request=(query='title=Original&artist=Test+Band&duration=180')=>new Request('https://riffbound.net/api/song-lyrics?'+query);
+const row={id:42,trackName:'Original',artistName:'Test Band',duration:180,syncedLyrics:'[00:02]Original demo words',plainLyrics:'Original demo words'};
+test('lyrics lookup makes one bounded first-party request and verifies title, artist and recording length',async()=>{
+ const {lyricsResponse}=await import('../lib/song-lyrics.mjs');let calls=0;const response=await lyricsResponse(request(),async(url,options)=>{calls++;assert.equal(new URL(url).origin,'https://lrclib.net');assert.equal(new URL(url).searchParams.get('artist_name'),'Test Band');assert.equal(options.redirect,'manual');return Response.json(row);});assert.equal(calls,1);assert.equal(response.status,200);const data=await response.json();assert.equal(data.sourceUrl,'https://lrclib.net/api/get/42');assert.equal(data.syncedLyrics,row.syncedLyrics);
+});
+test('wrong recordings, oversized results, HTML errors and missing artist cannot replace the lyric guide',async()=>{
+ const {lyricsResponse}=await import('../lib/song-lyrics.mjs');for(const bad of [{...row,artistName:'Another band'},{...row,duration:190},{...row,syncedLyrics:'x'.repeat(24001)}])assert.equal((await lyricsResponse(request(),async()=>Response.json(bad))).status,502);assert.equal((await lyricsResponse(request(),async()=>new Response('<html>error</html>'))).status,502);assert.equal((await lyricsResponse(request('title=Original&duration=180'),async()=>{throw Error('must not fetch');})).status,400);
+});
+test('not-found and rate-limited lyrics requests offer a manual path and honor Retry-After',async()=>{
+ const {lyricsResponse}=await import('../lib/song-lyrics.mjs');const missing=await lyricsResponse(request(),async()=>new Response('',{status:404}));assert.equal(missing.status,404);assert.match((await missing.json()).error,/Paste/);const limited=await lyricsResponse(request(),async()=>new Response('',{status:429,headers:{'Retry-After':'120'}}));assert.equal(limited.status,429);assert.equal(limited.headers.get('Retry-After'),'120');
+});
+test('edge-compatible manual redirect handling never follows another host',async()=>{const {lyricsResponse}=await import('../lib/song-lyrics.mjs');let calls=0;const response=await lyricsResponse(request(),async(_url,options)=>{calls++;assert.equal(options.redirect,'manual');return new Response('',{status:302,headers:{Location:'https://another-host.test/lyrics'}});});assert.equal(calls,1);assert.equal(response.status,502);});

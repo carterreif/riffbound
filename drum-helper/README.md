@@ -1,0 +1,8 @@
+# Riffbound Drum Helper 0.1.0
+Windows 10/11 x64 preview. Install, open its desktop shortcut, then in browser Riffbound → Controllers / Drums click Connect Windows helper and approve the native pairing prompt. Use browser Start / Stop drum support. Right-click the helper tray icon to quit, disconnect paired browsers, or optionally start at sign-in. The helper does not open the full Windows game. Do not also run the mapper from the Windows game at the same time.
+
+Requires the already installed RB4InstrumentMapper and ViGEmBus driver, plus an Xbox Wireless Adapter for Windows paired with the kit. Drivers are not installed or reinstalled by this companion. On first browser connection Edge may ask for local-network access; this is access to your own PC. Xbox Series X Edge is not supported. Real Windows/Edge and kit testing is still required.
+
+The server binds only 127.0.0.1:37841. Only exact HTTPS Riffbound origins are accepted, with Host validation. Start/stop/status require a random per-origin token approved with a native prompt. Pairing is in-memory and revoked on exit. No command arguments, files, remote URLs or install actions can be requested by the website. The helper does not collect pad audio. The browser reads the resulting virtual gamepad. Local processes are outside this web-origin security boundary.
+
+Build with the pinned Electron/electron-builder versions from ../desktop/package-lock.json; run electron-builder --win nsis --x64 --projectDir drum-helper. The helper needs no application npm dependencies. Run node --test drum-helper/test/*.test.cjs for transport security checks.

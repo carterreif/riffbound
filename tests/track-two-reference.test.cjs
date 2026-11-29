@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),{createRequire}=require('node:module');
-const T=require('../dist/track-two-reference.js'),R=require('../dist/reference-charts.js'),U=require('../dist/reference-updates.js'),A=require('../dist/autochart.js'),L=require('../dist/song-library.js'),E=require('../dist/engine.js');
+const T=require('../public/track-two-reference.js'),R=require('../public/reference-charts.js'),U=require('../public/reference-updates.js'),A=require('../public/autochart.js'),L=require('../public/song-library.js'),E=require('../public/engine.js');
 const id='199a00fc424021a9e6a7841b15c1242b9e03f32e625214d43ea300009f62094e',duration=328.1240816326531;
 const reference=()=>R.match(id,duration),charts=()=>A.buildMatchedCharts(reference(),duration).drums;
 test('Track 2 requires exact recording bytes and duration; review remains labeled estimated',()=>{
@@ -21,7 +21,7 @@ test('four difficulties keep accepted times, colors, dynamics and independent pa
  for(const [level,notes] of Object.entries(c)){const session=new E.Session(level,'tap','drums',{notes,musicEnd:duration});for(const n of notes){session.update(n.time,new Set());session.tap(n.lane,n.time);}session.update(duration,new Set());assert.equal(session.hits,notes.length);assert.equal(session.misses,0);}
 });
 test('Track 2 is loaded by page, analysis worker and offline cache',()=>{
- const html=fs.readFileSync(require.resolve('../dist/index.html'),'utf8'),worker=fs.readFileSync(require.resolve('../dist/reference-charts.js'),'utf8'),offline=fs.readFileSync(require.resolve('../dist/offline-assets.js'),'utf8');
+ const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8'),worker=fs.readFileSync(require.resolve('../public/reference-charts.js'),'utf8'),offline=fs.readFileSync(require.resolve('../public/offline-assets.js'),'utf8');
  assert.ok(html.indexOf('src="track-two-reference.js"')<html.indexOf('src="reference-charts.js"'));assert.match(worker,/importScripts\('track-two-reference\.js'\)/);assert.match(offline,/'track-two-reference\.js'/);
 });
 const supplied=process.env.RIFFBOUND_TRACK_TWO_BACKUP;

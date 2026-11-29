@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),F=require('./fixtures/guitar-chords.cjs'),E=require('../dist/engine.js');
+const A=require('../public/autochart.js'),F=require('./fixtures/guitar-chords.cjs'),E=require('../public/engine.js');
 for(const options of [{},{quiet:true},{offset:.137,percussion:true}])test(`Guitar guide: independent new notes remain under a ringing earlier tone ${JSON.stringify(options)}`,()=>{
   const f=F.overlapping(options),r=A.analyze({...f,instrument:'guitar'}),notes=r.charts.guitar.expert;
   assert.equal(notes.length,f.truth.length,'Keep exactly the played tones, with no inherited-ring or drum heads');

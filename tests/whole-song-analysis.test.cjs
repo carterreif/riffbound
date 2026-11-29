@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),F=require('./fixtures/melody-parts.cjs');
+const A=require('../public/autochart.js'),F=require('./fixtures/melody-parts.cjs');
 // Match the independently generated pitch AND onset one-to-one. More heads
 // or a playable four-part result alone cannot establish better transcription.
 function score(notes,truth){

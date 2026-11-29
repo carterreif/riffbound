@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const C=require('../dist/community-charts.js'),A=require('../dist/song-audio.js'),F=require('./helpers/community-fixture.cjs'),B=require('./helpers/bundled-audio.cjs'),L=require('../dist/song-library.js');
+const C=require('../public/community-charts.js'),A=require('../public/song-audio.js'),F=require('./helpers/community-fixture.cjs'),B=require('./helpers/bundled-audio.cjs'),L=require('../public/song-library.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const row={...F.row,icon:'ghm'},q={title:F.row.name,artist:F.row.artist,parts:['drums'],chartOnly:true,includeAudio:true};
 async function found(net){return C.lookup({...q,fetcher:net.fetcher});}

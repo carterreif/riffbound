@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),L=require('../dist/song-library.js');
+const A=require('../public/autochart.js'),L=require('../public/song-library.js');
 const {fixture}=require('./fixtures/quiet-attacks.cjs'),{ringing}=require('./fixtures/tom-recovery.cjs'),{measureChart}=require('./chart-metrics.cjs');
 
 for(const spacing of [.23,.25])for(const lane of [2,4,5])test(`buried voice ${lane}, ${spacing}s: recover every soft repeat without added colors`,()=>{

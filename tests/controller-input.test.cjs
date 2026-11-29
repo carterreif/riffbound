@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const API=require('../dist/controller-input.js'),E=require('../dist/engine.js');
+const API=require('../public/controller-input.js'),E=require('../public/engine.js');
 function rig(options={}){
   const data=options.data||new Map(),events=[],signals=[],learned=[],inputs=new Map();let pads=[];
   const storage=options.storage||{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
@@ -9,10 +9,10 @@ function rig(options={}){
   return {hub,events,signals,learned,data,inputs,midi,pad,setPads:p=>pads=p,connect:()=>{const p=pad();pads=[p];hub.poll(0);hub.setBlocked(false);hub.poll(1);return p;},button:(p,i,down)=>p.buttons[i]={pressed:down,value:down?1:0}};
 }
 const downs=r=>r.events.filter(e=>e[1]).map(e=>e[0]);
-test('World Tour Xbox 360 preset separates every drum color, orange cymbal and kick; raw/MIDI/four-lane devices are gated',()=>{
+test('World Tour Xbox 360 preset separates every drum color, orange cymbal and kick; both layouts work and raw/MIDI devices are gated',()=>{
  const r=rig(),p=r.connect();assert.equal(r.hub.usePreset('gamepad:0','drums-five','ghwt-xbox360'),true);r.hub.poll(2);
  const expected=['lane0','lane1','lane2','lane3','lane4','kick'];for(const b of [1,3,2,5,0,4]){r.button(p,b,true);r.hub.poll(3);r.button(p,b,false);r.hub.poll(4);}assert.deepEqual(downs(r),expected);
- r.events.length=0;for(const b of [1,3,2,5,0,4])r.button(p,b,true);r.hub.poll(5);assert.deepEqual(downs(r),expected);assert.equal(r.hub.usePreset('gamepad:0','drums-four','ghwt-xbox360'),false);
+ r.events.length=0;for(const b of [1,3,2,5,0,4])r.button(p,b,true);r.hub.poll(5);assert.deepEqual(downs(r),expected);assert.equal(r.hub.usePreset('gamepad:0','drums-four','ghwt-xbox360'),true);
  const previous=JSON.stringify(r.hub.mapping('gamepad:0'));r.hub.devices.get('gamepad:0').standard=false;assert.equal(r.hub.usePreset('gamepad:0','drums-five','ghwt-xbox360'),false);assert.equal(JSON.stringify(r.hub.mapping('gamepad:0')),previous);assert.equal(API.preset('midi','drums-five','ghwt-xbox360'),null);
 });
 test('discovery is passive, standard mappings are built in, button edges do not repeat and disconnect releases holds',()=>{
@@ -140,4 +140,77 @@ test('EAD maps rim, hi-hat, tom, crash and ride alternates by role, ignoring non
  for(const note of [37,40,44,46,45,47,50,52,53,55,57,59,43,35])r.hub.midiMessage('midi:ead',[0x99,note,70]);assert.deepEqual(downs(r),['lane0','lane0','lane1','lane1','lane2','lane2','lane2','lane3','lane3','lane3','lane3','lane3','lane4','kick']);
  const count=downs(r).length;for(const data of [[0xb9,4,80],[0xa9,49,90],[0x89,49,80],[0x99,49,0]])r.hub.midiMessage('midi:ead',data);assert.equal(downs(r).length,count);
  assert.equal(API.preset('gamepad','drums-five','ead20-drums'),null);assert.equal(API.preset('midi','frets','ead10-drums'),null);
+});
+
+test('named kit and guitar models load complete presets and persist by connected device',()=>{
+ for(const choice of ['ghwt-drums','ghwor-drums','ghwt-guitar','ghwor-guitar','gh-xplorer']){
+  const r=rig();r.connect();assert.equal(r.hub.selectProfile('gamepad:0',choice),true);
+  const guitar=API.baseProfile(choice)==='guitar',context=guitar?'frets':'drums-five',map=r.hub.mapping('gamepad:0',context);
+  for(const action of [...Array.from({length:5},(_,i)=>'lane'+i),guitar?'strum':'kick'])assert.ok(map[action]?.length,choice+' '+action);
+  const reload=rig({data:r.data});reload.connect();assert.equal(reload.hub.profileInfo('gamepad:0').profile,choice);assert.deepEqual(reload.hub.mapping('gamepad:0',context),map);
+ }
+ const midi={kind:'midi',name:'Electronic kit'};assert.ok(API.profileChoices(midi).includes('electronic-drums'));assert.deepEqual(API.builtin(midi,'drums-five','electronic-drums'),API.preset('midi','drums-five'));
+ assert.equal(API.profileChoices({kind:'gamepad',standard:false,name:'Unknown raw kit'}).includes('ghwt-drums'),false);
+});
+
+test('PS2, PS3 and Wii selections use normalized input presets or retain raw adapter assignments',()=>{
+ for(const choice of Object.keys(API.CONSOLE_PROFILES)){
+  const r=rig(),p=r.connect();assert.equal(r.hub.selectProfile('gamepad:0',choice),true);const context=choice.endsWith('guitar')?'frets':'drums-five';assert.ok(r.hub.mapping('gamepad:0',context).lane0.length);
+  r.hub.devices.get('gamepad:0').standard=false;assert.deepEqual(r.hub.mapping('gamepad:0',context),{});r.hub.assign('gamepad:0',context,'lane0',['b:7']);assert.deepEqual(r.hub.mapping('gamepad:0',context).lane0,[['b:7']]);
+ }
+});
+
+test('dedicated RB4 pads and kick stay separate in both layouts',()=>{
+ for(const context of ['drums-four','drums-five']){const device={kind:'gamepad',standard:true,name:'Rock Band 4 Drums'},map=API.builtin(device,context,'rb4-drums');assert.deepEqual(map.kick,[['b:4']]);assert.deepEqual(map.lane0,[['b:1']]);assert.deepEqual(map[context==='drums-four'?'lane3':'lane4'],[['b:0']]);assert.equal(context==='drums-four'||!map.lane3,true);}
+ assert.deepEqual(API.builtin({kind:'gamepad',standard:false},'drums-four','rb4-drums'),{});
+});
+test('Yamaha, Roland, Alesis and compatible GH MIDI profiles identify drum colors without audio learning',()=>{
+ for(const profile of API.MIDI_KIT_PROFILES)for(const context of ['drums-four','drums-five']){const map=API.builtin({kind:'midi',name:'Kit'},context,profile);for(const action of ['lane0','lane1','lane2','lane3','kick',...(context==='drums-five'?['lane4']:[])])assert.ok(map[action]?.length,profile+' '+action);assert.deepEqual(API.builtin({kind:'gamepad',standard:true},context,profile),{});}
+ const rol=API.builtin({kind:'midi'},'drums-five','roland-midi');assert.deepEqual(API.matches(rol,new Set(['n:9:26','n:*:26'])),['lane1']);assert.deepEqual(API.matches(rol,new Set(['n:9:45','n:*:45'])),['lane2']);
+ const ale=API.builtin({kind:'midi'},'drums-five','alesis-midi');assert.deepEqual(API.matches(ale,new Set(['n:9:58','n:*:58'])),['lane4']);assert.deepEqual(API.matches(ale,new Set(['n:9:21','n:*:21'])),['lane1']);
+ for(const [name,expected] of [['Yamaha DTX','yamaha-midi'],['Roland TD-07','roland-midi'],['Alesis Crimson','alesis-midi'],['EAD50','ead50-drums']])assert.equal(API.detectProfile({kind:'midi',name}),expected);
+ for(const profile of ['stage-tour-drums','stage-tour-drums-wired']){assert.match(API.PROFILES[profile],/Coming Soon/);assert.deepEqual(API.builtin({kind:'gamepad',standard:true},'drums-four',profile),{});}
+});
+
+test('Windows browser RB4 setup requires an explicit standard device and preserves custom controls',()=>{
+ const r=rig(),p=r.connect(),other=r.pad(1,'Ordinary Xbox controller');r.setPads([p,other]);r.hub.poll(2);
+ r.hub.assign('gamepad:0','drums-four','lane0',['b:10']);const saved=r.hub.mapping('gamepad:0','drums-four').lane0;r.hub.setEnabled(false);
+ assert.equal(API.useRb4BrowserDevice(r.hub,'missing'),false);
+ assert.equal(API.useRb4BrowserDevice(r.hub,'gamepad:0'),true);
+ assert.equal(r.hub.enabled,true);assert.equal(r.hub.profileInfo('gamepad:0','drums-four').effectiveProfile,'rb4-drums');
+ assert.deepEqual(r.hub.mapping('gamepad:0','drums-four').lane0,saved);
+ assert.notEqual(r.hub.profileInfo('gamepad:1','drums-four').effectiveProfile,'rb4-drums');
+ const raw=rig(),rawPad=raw.pad();rawPad.mapping='';raw.setPads([rawPad]);raw.hub.poll(0);assert.equal(API.useRb4BrowserDevice(raw.hub,'gamepad:0'),false);
+});
+test('RB4 virtual controller sends four drum pads and kick independently and together',()=>{
+ const r=rig(),p=r.connect();assert.equal(API.useRb4BrowserDevice(r.hub,'gamepad:0'),true);
+ r.hub.setContext('drums-four');r.hub.poll(2);r.events.length=0;
+ for(const [button,action] of [[1,'lane0'],[3,'lane1'],[2,'lane2'],[0,'lane3'],[4,'kick']]){
+  r.button(p,button,true);r.hub.poll(10);assert.equal(downs(r).at(-1),action);r.button(p,button,false);r.hub.poll(11);
+ }
+ r.events.length=0;for(const button of [1,3,4])r.button(p,button,true);r.hub.poll(12);
+ assert.deepEqual(new Set(downs(r)),new Set(['lane0','lane1','kick']));
+});
+
+test('Wii Rock Band receivers auto-detect raw HID and keep pad flags and velocities out of drum lanes',()=>{
+ for(const standard of [false,true])for(const context of ['drums-four','drums-five']){
+  const r=rig(),p=r.pad(0,'Harmonix Drum Controller for Nintendo Wii (Vendor: 1bad Product: 3110)');p.mapping=standard?'standard':'';
+  r.setPads([p]);r.hub.setContext(context);r.hub.poll(0);r.hub.setBlocked(false);r.hub.poll(1);
+  assert.equal(r.hub.profileInfo('gamepad:0',context).effectiveProfile,'wii-rb-drums');
+  const buttons=standard?[1,3,2,0]:[2,3,0,1];let t=2;
+  for(const b of [...buttons,4,5]){r.button(p,b,true);r.button(p,10,true);r.hub.poll(t++);r.button(p,b,false);r.button(p,10,false);r.hub.poll(t++);}
+  assert.deepEqual(downs(r),['lane0','lane1','lane2',context==='drums-four'?'lane3':'lane4','kick','kick']);
+  r.events.length=0;r.button(p,10,true);r.button(p,11,true);p.axes=[1,-1];r.hub.poll(t++);assert.deepEqual(downs(r),[]);
+  assert.deepEqual(API.builtin({kind:'gamepad',standard,name:p.id},'frets','auto'),{});
+ }
+ assert.equal(API.detectProfile({kind:'gamepad',standard:false,name:'1bad-0005'}),'wii-rb-drums');
+ assert.equal(API.detectProfile({kind:'gamepad',standard:false,name:'1bad-3010 Guitar'}),'none');
+ assert.equal(API.detectProfile({kind:'gamepad',standard:true,name:'Xbox Controller'}),'standard');
+});
+test('Wii Rock Band preset is selectable for generic receivers and preserves custom assignments',()=>{
+ const r=rig(),p=r.pad(0,'Generic USB receiver');p.mapping='';r.setPads([p]);r.hub.poll(0);
+ assert.ok(API.profileChoices(r.hub.list()[0]).includes('wii-rb-drums'));
+ assert.ok(r.hub.selectProfile('gamepad:0','wii-rb-drums'));
+ r.hub.assign('gamepad:0','drums-four','lane0',['b:7']);r.hub.selectProfile('gamepad:0','wii-rb-drums');
+ assert.ok(r.hub.mapping('gamepad:0','drums-four').lane0.some(b=>b[0]==='b:7'));
 });

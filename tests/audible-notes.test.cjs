@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),F=require('./fixtures/audible-notes.cjs');
+const A=require('../public/autochart.js'),F=require('./fixtures/audible-notes.cjs');
 const {measureChart}=require('./chart-metrics.cjs');
 for(const instrument of ['guitar','bass','vocals'])for(const rate of [1.5,2,3]){
  test(`${instrument}: held notes with ${rate} Hz volume modulation do not generate extra strikes`,()=>{

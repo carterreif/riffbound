@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module'),C=require('../dist/community-charts.js'),A=require('../dist/recording-alignment.js'),L=require('../dist/song-library.js'),F=require('./helpers/community-fixture.cjs'),{container}=require('./helpers/reference-container.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module'),C=require('../public/community-charts.js'),A=require('../public/recording-alignment.js'),L=require('../public/song-library.js'),F=require('./helpers/community-fixture.cjs'),{container}=require('./helpers/reference-container.cjs');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const PARTS=['guitar','drums','bass','vocals'];let seed=13;
 const plain=value=>JSON.parse(JSON.stringify(value));

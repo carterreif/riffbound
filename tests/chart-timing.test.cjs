@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const T=require('../dist/chart-timing.js'),X=require('../dist/chart-exchange.js'),L=require('../dist/song-library.js');
+const T=require('../public/chart-timing.js'),X=require('../public/chart-exchange.js'),L=require('../public/song-library.js');
 const levels={expert:[{time:1,lane:4,duration:.4,id:1},{time:1,lane:1,duration:.2,id:2}],hard:[{time:1,lane:4,duration:.4,id:1}],medium:[{time:2,lane:2,duration:0}],easy:[{time:3,lane:0,duration:0}]};
 test('uniform timing changes preserve chords, colors, holds and all difficulties, and reset exactly',()=>{
  const moved=T.shift(levels,100,10);for(const level of Object.keys(levels))for(let i=0;i<levels[level].length;i++){const n=levels[level][i],actual=moved[level][i];assert.deepEqual(actual,{...n,time:n.time+.1});}

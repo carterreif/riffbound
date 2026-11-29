@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze,reviewDrumColors}=require('../dist/autochart.js');
+const {analyze,reviewDrumColors}=require('../public/autochart.js');
 const {fixture}=require('./fixtures/open-hat-identity.cjs');
 const {measureChart}=require('./chart-metrics.cjs');
 function check(f,r){

@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="description" content="Play Guitar, Drums, Bass or vocal pitch pads with an animated rock band in Riffbound. Hit the notes, build a streak, and unleash Overdrive on a live concert stage.">
+  <title>Riffbound — Play the riff</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0c10'/%3E%3Cpath d='M35 6 13 37h17l-3 21 24-33H33z' fill='%23eaff5a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app-icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Riffbound home"><svg viewBox="0 0 30 40" aria-hidden="true"><path d="M18 1 2 23h12l-2 16L29 15H17z"/></svg>RIFFBOUND<span class="brand-mark">®</span></a>
+      <div class="edition"><span class="live-dot"></span> FREE PLAY <span class="slash">/</span> VOL. 01</div>
+      <div class="top-actions"><button id="mobileBackButton" class="quiet mobile-back">Soundcheck</button><button id="helpButton" class="quiet" aria-label="How to play">? <span>How to play</span></button><button id="retryButton" class="quiet" aria-label="Retry track (R)" title="Retry track or practice section (R)" disabled>↻ <span>Retry</span></button><button id="pauseButton" class="quiet" aria-label="Pause track" disabled><span id="pauseIcon">Ⅱ</span> <span id="pauseText">Pause</span></button></div>
+    </header>
+
+    <main class="arena">
+      <aside class="setlist">
+        <div class="eyebrow"><span class="tiny-line"></span> ON THE SETLIST</div>
+        <div class="track-number">01 <span id="trackSource">/ ORIGINAL SESSION</span></div>
+        <h1 id="trackTitle">IRON<br><span>VOLTAGE</span></h1>
+        <p id="trackArtist" class="artist">The Riffbound Sessions</p>
+        <div class="track-tags"><span id="trackKind">HEAVY ROCK</span><span id="trackBpm">112 BPM</span><span id="trackLength">1:11</span></div>
+        <div id="songLyricsTools" class="song-lyrics-tools" hidden><button id="readLyricsButton" class="quiet" type="button" aria-haspopup="dialog">Read lyrics</button><p id="songLyricsStatus" class="secondary" role="status" aria-live="polite"></p></div>
+        <div class="game-tools" aria-label="Game tools"><button id="libraryButton" class="quiet">Manage songs</button><button id="chartFilesButton" class="quiet">Chart files</button><button id="controllerButton" class="quiet" aria-haspopup="dialog">Controllers / drums</button><button id="practiceButton" class="quiet">Practice</button><button id="timingButton" class="quiet">Timing</button><button id="offlineButton" class="quiet">Install / offline</button></div>
+        <button id="setlistPlayTrack" class="play-button setlist-play-track" type="button" aria-describedby="trackPlaybackHint"><span id="setlistPlayText">PLAY TRACK</span><span aria-hidden="true">▶</span></button>
+        <div id="trackAudioRecovery" class="track-audio-recovery" hidden><p id="trackPlaybackHint" role="status" aria-live="polite"></p><button id="trackAttachAudio" class="quiet" type="button">Attach matching audio instead</button></div>
+        <section class="song-setlist" aria-labelledby="setlistHeading">
+          <div class="song-setlist-heading"><h2 id="setlistHeading">YOUR SETLIST</h2><span id="setlistCount">1 track</span></div>
+          <button id="addSongButton" class="upload-button setlist-add" aria-haspopup="dialog">+ Add song</button>
+          <p id="setlistAddStatus" role="status" aria-live="polite"></p>
+          <div id="setlistUploadProgress" hidden><progress id="setlistChartProgress" max="100" value="0" aria-label="Charting your song"></progress><button id="setlistCancelUpload" class="text-button">Cancel charting</button></div>
+          <div id="setlistSaveActions" class="tool-actions" hidden><button id="setlistRetrySave" class="upload-button">Retry save</button><button id="setlistExportBackup" class="quiet">Export backup</button></div>
+          <input id="setlistSearch" class="setlist-search" type="search" placeholder="Find a song…" aria-label="Search your setlist" autocomplete="off">
+          <div id="setlistEntries" class="setlist-entries" aria-label="Choose a song"></div>
+          <p id="setlistStatus" role="status" aria-live="polite">Loading saved songs…</p>
+          <p class="setlist-hint">Public demos are available to everyone. Add song keeps your own uploads alongside them on this device. Select a song, then Play track.</p>
+        </section>
+        <section class="auto-chart" aria-label="Automatic song charting">
+          <div id="legacyUploadControls" hidden aria-hidden="true">
+          <div class="auto-chart-heading">AUTO CHART</div>
+          <label class="select-label" for="chartScope">1. WHAT SHOULD WE CHART?</label>
+          <select id="chartScope"><option value="single">One instrument</option><option value="whole">Whole song — all four charts</option><option value="original">Original song — chart all instruments from audio</option><option value="separate">Separate parts — choose several</option></select>
+          <fieldset id="partsGroup" hidden><legend>PARTS TO BUILD</legend><div class="choice-row parts-grid"><label><input id="partGuitar" type="checkbox" checked><span>Guitar</span></label><label><input id="partDrums" type="checkbox" checked><span>Drums</span></label><label><input id="partBass" type="checkbox"><span>Bass</span></label><label><input id="partVocals" type="checkbox"><span>Vocals</span></label></div></fieldset>
+          <p id="scopeHint" class="secondary">Choose an instrument for your next upload. With a song open at Soundcheck, this switches to its chart or builds the missing part.</p>
+          <fieldset id="chartTargetGroup"><legend id="chartTargetLegend">2. INSTRUMENT FOR YOUR NEXT UPLOAD</legend><div class="choice-row mode-row"><label><input type="radio" name="chartTarget" value="guitar" checked><span>Guitar</span></label><label><input type="radio" name="chartTarget" value="drums"><span>Drums</span></label><label><input type="radio" name="chartTarget" value="bass"><span>Bass</span></label><label><input type="radio" name="chartTarget" value="vocals"><span>Vocals</span></label></div></fieldset>
+          <input id="songFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff" hidden>
+          <button id="uploadButton" class="upload-button">3. Upload song for Guitar</button>
+          <p id="uploadHint">Upload a full song or isolated track. Build one part, selected parts, or all four charts.</p>
+          <p class="upload-limits">MP3, WAV, or other supported audio · up to 15 min / 80 MB. Processed and saved on this device.</p>
+          </div>
+          <div id="uploadProgress" hidden><progress id="chartProgress" max="100" value="0" aria-label="Automatic chart progress"></progress><button id="cancelUpload" class="text-button">Cancel</button></div>
+          <p id="chartStatus" role="status" aria-live="polite"></p><section id="fullBandSourcesPanel" hidden><p>Full-band source matches · downloads may require conversion to ZIP/SNG.</p><ul id="fullBandSourcesList"></ul></section>
+          <button id="chartMusicVideo" class="upload-button" hidden aria-haspopup="dialog">Add music video</button>
+          <p id="chartMusicVideoHint" class="secondary" hidden>Play a music video behind your chart. Choose a video once, preview its timing, then save it with this song.</p>
+          <div id="chartPreview" class="chart-preview" hidden>
+            <section id="playParts" class="play-parts" aria-labelledby="playPartsHeading" hidden>
+              <h3 id="playPartsHeading">Choose an instrument to play</h3>
+              <div class="play-part-grid" role="group" aria-label="Playable song charts">
+                <button id="playPartGuitar" type="button" aria-pressed="false">Guitar<small id="playPartGuitarCount"></small></button>
+                <button id="playPartDrums" type="button" aria-pressed="false">Drums<small id="playPartDrumsCount"></small></button>
+                <button id="playPartBass" type="button" aria-pressed="false">Bass<small id="playPartBassCount"></small></button>
+                <button id="playPartVocals" type="button" aria-pressed="false">Vocals<small id="playPartVocalsCount"></small></button>
+              </div>
+              <p id="playPartStatus" role="status" aria-live="polite"></p>
+            </section>
+            <div id="recordedPlaybackSettings" class="recorded-playback-settings" hidden>
+              <label class="recorded-playback-toggle"><input id="stopAtRecordedEnd" type="checkbox" checked aria-describedby="recordedPlaybackHint"><span>Stop at recorded take’s end</span></label>
+              <p id="recordedPlaybackHint" class="secondary" role="status" aria-live="polite">Uncheck to play the full song audio. Saved with this song on this device.</p>
+            </div>
+            <p id="chartSummary"></p>
+            <p id="chartDifficultySummary" class="secondary"></p>
+            <canvas id="chartOverview" width="600" height="72" aria-label="Generated chart overview"></canvas>
+            <p id="chartMapping"></p>
+            <p id="chartDetails"></p>
+            <details id="knownDrumChart" hidden><summary>Optional King Nothing drum chart import</summary>
+              <button id="loadKingNothingDrums" class="upload-button">Use King Nothing (Metallica) Drum chart</button>
+              <p class="secondary">For King Nothing only. Replaces Drums at Easy, Medium, Hard and Expert using the authored Drum track. Keeps your other charts and audio. Preview to check timing; the source recording has different padding.</p>
+              <a href="charts/king-nothing-drums.chart" download="King-Nothing-Drums.chart">Download drums-only chart</a>
+            </details>
+            <div id="songTimingTools">
+              <label for="songChartShift">Chart timing for this instrument: <span id="songChartShiftValue">0 ms</span></label>
+              <input id="songChartShift" type="number" min="-2000" max="2000" step="1" value="0" inputmode="numeric">
+              <p class="secondary">Negative moves notes earlier; positive moves them later. Applies to all four difficulties of this instrument. Audio stays unchanged.</p>
+              <div class="tool-actions"><button id="applySongChartShift" class="quiet">Apply timing</button><button id="resetSongChartShift" class="quiet">Reset chart timing</button><button id="reviewSongTiming" class="quiet">Check against audio</button><button id="applyTimingSuggestion" class="quiet" hidden>Try suggested timing</button></div>
+              <p class="secondary">Apply or reset during preview to hear the change at the same song position. Adjusts only this instrument.</p><p id="songTimingStatus" class="secondary" role="status"></p>
+            </div>
+            <button id="buildPartsButton" class="upload-button" hidden>Build selected parts for this song</button>
+            <details><summary>Optional existing-chart search</summary>
+            <button id="findAuthoredChart" class="upload-button">Find community chart for this instrument</button>
+            <p class="secondary">Searches the authored track for this instrument only. Drums never use guitar notes. If no usable chart is found, your current chart is kept. This search runs only when you choose it. Normal uploads and rebuilds use your audio.</p></details>
+            <div id="drumRepairTools" hidden><button id="repairDrumsButton" class="upload-button">Repair this drum chart</button><p class="secondary">Re-analyze this recording’s percussion to replace its drum difficulties. Instrument isolation follows your Add a song setting. No existing song chart is downloaded; preview the colors and timing after rebuilding.</p></div>
+            <button id="rechartButton" class="text-button">Rebuild this instrument from audio</button>
+            <label for="previewPosition">Preview from <span id="previewTime">0:00</span></label>
+            <input id="previewPosition" type="range" min="0" max="100" step="0.1" value="0">
+            <button id="editChartButton" class="upload-button" disabled>Edit chart · optional</button>
+            <button id="previewButton" class="upload-button">▶ Preview chart</button>
+            <p>Watch the notes play automatically. Preview does not save a score.</p>
+          </div>
+          <button id="demoButton" class="text-button" hidden>Back to Iron Voltage demo</button>
+        </section>
+        <div class="divider"></div>
+        <fieldset id="difficultyGroup"><legend>DIFFICULTY</legend><div class="choice-row difficulty-row">
+          <label><input type="radio" name="difficulty" value="easy"><span>Easy<small>3 FRETS</small></span></label>
+          <label><input type="radio" name="difficulty" value="medium" checked><span>Medium<small>4 FRETS</small></span></label>
+          <label><input type="radio" name="difficulty" value="hard"><span>Hard<small>5 FRETS</small></span></label>
+          <label><input type="radio" name="difficulty" value="expert"><span>Expert<small>ALL NOTES</small></span></label>
+        </div></fieldset>
+        <div id="drumLayoutSettings" hidden>
+          <label class="select-label" for="drumPlayLayout">DRUM LANES<select id="drumPlayLayout" aria-describedby="drumPlayLayoutHint"><option value="four">4 lanes — Red, Yellow, Blue, Green</option><option value="five">5 lanes — Red, Yellow, Blue, Orange, Green</option></select></label>
+          <p id="drumPlayLayoutHint" class="secondary">Choose before playing. Saved with this song.</p>
+        </div>
+        <div hidden aria-hidden="true">
+        <fieldset id="modeGroup"><legend>PLAY STYLE</legend><div class="choice-row mode-row">
+          <label><input type="radio" name="mode" value="tap" checked><span>Tap frets</span></label>
+          <label><input type="radio" name="mode" value="strum"><span>Hold + strum</span></label>
+        </div></fieldset>
+        <p id="modeHint" class="mode-hint">Press a fret key as its note hits the line.</p>
+        </div>
+        <p class="mobile-tip">Touch to play · Use several fingers for chords and drum hits. Rotate your phone for wider pads.</p>
+        <div class="highway-style-settings">
+          <label class="select-label" for="highwayStyle">HIGHWAY STYLE<select id="highwayStyle" aria-describedby="highwayStyleHint">
+            <option value="riffbound">Riffbound · Original</option>
+            <option value="gh1">Guitar Hero I · Vintage wood</option>
+            <option value="gh2">Guitar Hero II · Road-worn flames</option>
+            <option value="gh80s">Guitar Hero Encore: Rocks the 80s · Neon</option>
+            <option value="gh3">Guitar Hero III · Iron &amp; fire</option>
+            <option value="aerosmith">Guitar Hero: Aerosmith · Silver wings</option>
+            <option value="world-tour">Guitar Hero World Tour · Stage brass</option>
+            <option value="metallica">Guitar Hero: Metallica · Brushed steel</option>
+            <option value="smash-hits">Guitar Hero Smash Hits · Starburst</option>
+            <option value="gh5">Guitar Hero 5 · Studio grooves</option>
+            <option value="van-halen">Guitar Hero: Van Halen · Diagonal stripes</option>
+            <option value="band-hero">Band Hero · Spotlight diamonds</option>
+            <option value="warriors">Guitar Hero: Warriors of Rock · Carved runes</option>
+          </select></label>
+          <p id="highwayStyleHint" class="secondary" role="status">Applies to Guitar, Drums, Bass and Vocals. Original game-inspired art; saved on this browser.</p>
+        </div>
+        <section id="vocalMicSettings" class="vocal-mic-settings" aria-label="Vocal options" hidden>
+          <label>Vocal display<select id="vocalDisplay"><option value="highway">Highway + lyrics</option><option value="scrolling">Scrolling lyrics</option><option value="lyrics">Lyrics only</option></select></label>
+          <button id="syncVocalLyrics" class="quiet" type="button" aria-haspopup="dialog">Sync lyrics to singing</button>
+          <p id="vocalDisplayHint" class="secondary">Choose pitch notes, scrolling words, or larger lyrics without a highway. Short lines stay together in Lyrics only; the line to sing is highlighted. Saved on this device.</p>
+          <label>Vocal input<select id="vocalPlayInput"><option value="pads">Pitch pads / keys</option><option value="mic">Sing with microphone</option></select></label>
+          <button id="vocalMicSetupButton" class="quiet" type="button" aria-haspopup="dialog">Microphone setup · Controllers / drums</button>
+          <div id="vocalPlayMicPanel" hidden>
+            <label>Microphone setup<select id="vocalMicProfile"><option value="automatic">Automatic / any microphone</option><option value="gh-usb">Guitar Hero / Rock Band USB mic</option><option value="phone">Phone / tablet microphone</option></select></label>
+            <label>Audio input<select id="vocalMicDevice"><option value="">Default microphone</option></select></label>
+            <label>Song playback<select id="vocalMicPlayback"><option value="headphones">Headphones</option><option value="speakers">Phone / external speaker</option></select></label>
+            <label>Singing sensitivity<select id="vocalMicSensitivity"><option value="automatic">Automatic · recommended</option><option value="normal">Normal</option><option value="soft">Soft voice / quiet USB mic</option><option value="very-soft">Very soft voice</option></select></label>
+            <p class="secondary">If the meter moves but no sung note appears, try Soft voice / quiet USB mic. Changes apply immediately. Use headphones to keep backing vocals out of your input.</p>
+            <label class="check-option"><input id="vocalMicDuck" type="checkbox" checked>Lower backing volume while singing on speakers</label>
+            <label class="check-option"><input id="vocalMicMonitor" type="checkbox" aria-describedby="vocalMicMonitorHint">Hear my voice with the song · headphones</label>
+            <label for="vocalMicMonitorVolume">My voice volume<input id="vocalMicMonitorVolume" type="range" min="0" max="100" step="5" value="60"></label>
+            <p id="vocalMicMonitorHint" class="secondary">Optional live voice playback through headphones. Starts off; pauses with the song. Browser playback can add a small delay.</p>
+            <div class="tool-actions"><button id="vocalMicConnect" class="upload-button" type="button">Connect microphone</button><button id="vocalMicDisconnect" class="quiet" type="button" disabled>Disconnect</button></div>
+            <meter id="vocalMicLevel" min="0" max="1" value="0" aria-label="Singing microphone signal"></meter><p id="vocalMicPitch" aria-live="off"></p>
+            <p id="vocalMicStatus" role="status" aria-live="polite">Connect a microphone, then Play track to sing.</p>
+            <p class="secondary">USB mics work when your device and browser expose them as an audio input. Phone mode prefers your built-in mic; the song uses your current audio output. Speaker mode requests echo reduction and can lower backing music. Keep speaker volume modest if the song is being heard as your voice. Wireless mics need their compatible receiver; phones may need a USB adapter. Sing the chart’s pitches; lyrics are a guide.</p>
+          </div>
+        </section>
+        <button id="backgroundButton" class="quiet background-button" aria-haspopup="dialog">Backgrounds / video</button>
+        <label class="highway-speed" for="highwaySpeed">Highway speed <span id="highwaySpeedValue">1.0×</span><input id="highwaySpeed" type="range" min="0.7" max="1.6" step="0.1" value="1"></label>
+        <button id="playButton" class="play-button" hidden><span class="play-triangle">▶</span><span id="playText">PLAY TRACK</span><span class="button-arrow">↗</span></button>
+        <p id="startHint" class="start-hint">Sound on. Headphones recommended.</p>
+        <div class="track-progress"><div class="time-row"><span id="elapsed">0:00</span><span id="section">READY TO ROCK</span><span id="remaining">1:11</span></div><div class="progress-rail"><div id="songProgress"></div></div></div>
+      </aside>
+
+      <section class="stage" aria-label="Five-lane rhythm game">
+        <div id="mainPreviewLabel" class="main-preview-label"><strong>PREVIEW</strong><span id="mainPreviewHint">Automatic demo · Press Play to start</span></div>
+        <div id="audioDrumRecordLive" class="audio-drum-record-live" hidden role="status"><span id="audioDrumRecordLiveText"></span> <button id="audioDrumRecordLiveStop" class="quiet">Stop recording</button></div>
+        <div id="audioDrumLive" class="audio-drum-live" hidden aria-label="Live drum input"><span id="audioDrumLiveText">Audio drums ready</span><meter id="audioDrumLiveLevel" min="0" max="1" value="0" aria-label="Drum input signal"></meter></div>
+        <div id="videoPositionDrag" class="video-position-drag" hidden aria-label="Drag to reposition background video">
+          <div class="video-position-tools"><span>Drag the video to position it</span><button id="videoPositionReset" type="button" class="quiet">Center video</button><button id="videoPositionDone" type="button" class="quiet">Done positioning</button></div>
+          <p id="videoPositionStatus" role="status" aria-live="polite"></p>
+        </div>
+        <div id="liveVideoTiming" class="live-video-timing" hidden aria-label="Adjust video timing during chart preview">
+          <div class="live-video-heading"><strong>VIDEO TIMING</strong><button id="liveVideoTimingClose" class="quiet" type="button" aria-label="Hide video timing controls">×</button></div>
+          <label for="liveVideoOffset">Video seconds at first note<input id="liveVideoOffset" type="number" min="-900" max="900" step="0.1" value="0"></label>
+          <div class="tool-actions"><button id="liveVideoBack" class="quiet" type="button">Back 0.1s</button><button id="liveVideoForward" class="quiet" type="button">Forward 0.1s</button></div>
+          <p>Adjust the video while the chart keeps playing. Negative values delay its start. Timing saves with this song.</p>
+          <p id="liveVideoTimingStatus" role="status" aria-live="polite"></p>
+        </div>
+        <video id="backgroundVideo" muted playsinline preload="auto" aria-hidden="true" hidden></video>
+        <canvas id="performance" aria-hidden="true"></canvas>
+        <div class="stage-top"><span id="stageStatus" class="stage-status">SOUNDCHECK</span><button id="mobilePlayButton" class="quiet mobile-play">Play yourself</button><fieldset id="instrumentGroup" class="instrument-picker"><legend class="visually-hidden">Instrument to play</legend><label><input type="radio" name="instrument" value="guitar" checked><span>Guitar</span></label><label><input type="radio" name="instrument" value="drums"><span>Drums</span></label><label><input type="radio" name="instrument" value="bass"><span>Bass</span></label><label><input type="radio" name="instrument" value="vocals"><span>Vocals</span></label></fieldset></div>
+        <canvas id="highway" aria-label="Notes scroll down five colored lanes toward the fret line. Use D, F, J, K, and L or the touch buttons below."></canvas>
+        <div id="announcement" class="announcement" aria-live="polite"><span id="announceSmall">YOUR STAGE IS WAITING</span><strong id="announceBig">LET IT RIP.</strong></div>
+        <div id="stageVocalLyrics" class="vocal-lyric-guide stage-vocal-lyrics" hidden><div class="vocal-lyric-heading"><strong id="stageVocalLyricsLabel">Lyrics</strong><button id="stageReadLyrics" type="button" class="quiet" aria-haspopup="dialog">Read all</button><button id="stageVocalLyricsToggle" type="button" class="quiet" aria-expanded="true">Hide lyrics</button></div><p id="stageVocalLyricsCue" class="vocal-lyrics-cue" hidden></p><div id="stageLyricsScroll" class="vocal-scroll-lyrics" tabindex="0" aria-label="Scrolling song lyrics" hidden></div><div id="stageLyricsPhrase" class="vocal-lyric-phrase" aria-label="Lyric phrase" hidden></div><p id="stageVocalLyricsCurrent"></p><p id="stageVocalLyricsNext" class="secondary"></p><details id="stageLyricTiming" class="stage-lyric-timing"><summary>Adjust lyric timing</summary><div class="tool-actions"><button id="stageLyricsEarlier" type="button" class="quiet">Lyrics earlier · 0.25s</button><button id="stageLyricsLater" type="button" class="quiet">Lyrics later · 0.25s</button><button id="stageLyricsTimingReset" type="button" class="quiet">Reset adjustment</button><button id="stageLyricsTimingSave" type="button" class="quiet">Save lyric timing</button></div><p id="stageLyricsTimingStatus" class="secondary" role="status" aria-live="polite"></p></details></div>
+        <div id="stageVocalInput" class="stage-vocal-input" hidden><meter id="stageVocalInputLevel" min="0" max="1" value="0" aria-label="Live singing signal"></meter><p id="stageVocalInputStatus" aria-live="off">Connect your singing microphone.</p></div>
+        <div id="judgment" class="judgment" aria-hidden="true"></div><p id="hitTiming" class="hit-timing" aria-hidden="true"></p>
+        <div id="streakCallout" class="streak-callout" aria-hidden="true"></div>
+        <div class="fret-controls" id="fretControls">
+          <button data-lane="0" class="fret green" aria-label="Green fret, D"><span>D</span></button>
+          <button data-lane="1" class="fret red" aria-label="Red fret, F"><span>F</span></button>
+          <button data-lane="2" class="fret yellow" aria-label="Yellow fret, J"><span>J</span></button>
+          <button data-lane="3" class="fret blue" aria-label="Blue fret, K"><span>K</span></button>
+          <button data-lane="4" class="fret orange" aria-label="Orange fret, L"><span>L</span></button>
+        </div>
+        <div id="drumLabels" class="drum-labels" hidden><span>Snare</span><span>Hi-hat</span><span>Tom</span><span>Cymbal</span><span>Floor tom</span></div>
+        <div id="hitLineLabel" class="hit-line-label">HIT THE NOTE AT THE FRET LINE</div>
+        <button id="touchStrum" class="touch-strum" hidden>STRUM <span class="key-hint">· ENTER</span></button>
+        <button id="kickButton" class="kick-button" hidden aria-label="Kick pedal, Space or Enter">KICK PEDAL <span class="key-hint">· SPACE / ENTER</span></button>
+      </section>
+
+      <aside class="scoreboard" aria-label="Live score">
+        <div class="score-label">TOTAL SCORE</div><div id="score" class="score-value">000,000</div>
+        <div class="score-divider"></div>
+        <div class="streak-wrap"><div><div class="score-label">NOTE STREAK</div><div id="streak" class="streak-value">0</div></div><div id="multiplierRing" class="multiplier-ring"><span id="multiplier">1<small>×</small></span></div></div>
+        <div class="accuracy-row"><span>ACCURACY</span><strong id="accuracy">—</strong></div>
+        <div class="accuracy-row"><span>BEST STREAK</span><strong id="bestStreak">0</strong></div>
+        <div class="crowd-block"><div class="meter-title"><span>CROWD ENERGY</span><span id="crowdLabel">STEADY</span></div><div class="crowd-rail"><div id="crowdFill"></div></div><div class="meter-ticks"><span>QUIET</span><span>LOUD</span></div></div>
+        <div class="overdrive-block"><div class="overdrive-title"><svg viewBox="0 0 30 40" aria-hidden="true"><path d="M18 1 2 23h12l-2 16L29 15H17z"/></svg> OVERDRIVE</div><div class="drive-bars" id="driveBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="driveHint">Hit notes to charge. Double your multiplier.</p><button id="driveButton" disabled><kbd id="driveKey">SPACE</kbd><span id="driveText">CHARGING · 0%</span></button></div>
+        <div class="personal-best"><span>YOUR LOCAL BEST</span><strong id="localBest">—</strong></div>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar"><div class="control-guide"><span><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> <span id="controlType">Frets</span></span><span id="strumGuide" hidden><kbd>↵</kbd> Strum</span><span id="kickGuide" hidden><kbd>SPACE / ↵</kbd> Kick</span><span><kbd id="overdriveKey">SPACE</kbd> Overdrive</span><span><kbd>ESC</kbd> Pause</span></div><label class="volume-control"><button id="muteButton" aria-label="Mute sound">♫</button><span>VOLUME</span><input id="volume" type="range" min="0" max="100" value="70" aria-label="Music volume"></label></footer>
+    <div id="statusMessage" class="status-message" role="status"></div>
+    <div id="saveStatus" class="save-status" role="status"></div>
+  </div>
+
+  <dialog id="lyricsDialog" class="game-dialog tools-dialog lyrics-dialog" aria-labelledby="lyricsHeading">
+    <button id="lyricsClose" class="close-dialog" type="button" aria-label="Close lyrics">×</button>
+    <div class="eyebrow">WORDS WITH YOUR SONG</div><h2 id="lyricsHeading">Read lyrics</h2>
+    <p id="lyricsSongName" class="secondary"></p>
+    <p id="lyricsReaderStatus" role="status" aria-live="polite"></p>
+    <div id="lyricsFullText" class="lyrics-full-text" tabindex="0" aria-label="Song lyrics"></div>
+    <p id="lyricsTimingHint" class="secondary"></p><button id="lyricsMatchRecording" class="quiet" type="button">Match lyrics to this recording</button><p id="lyricsMatchStatus" class="secondary" role="status" aria-live="polite"></p><a id="lyricsReaderSource" target="_blank" rel="noopener noreferrer" hidden>Lyrics source: LRCLIB</a>
+    <details id="lyricsTimingDetails" class="lyrics-timing-panel">
+      <summary>Sync lyrics to singing</summary>
+      <p>Set when the first line is sung. Timed lyrics keep their spacing; for plain words, play the audio and tap each line as the singer starts it.</p>
+      <div class="editor-controls"><label>First sung line (seconds)<input id="lyricSyncFirst" type="number" min="0" step="0.01" value="0"></label><button id="lyricSyncAlign" class="quiet" type="button">Set first line</button><button id="lyricSyncVocal" class="quiet" type="button">Use first vocal note</button></div>
+      <div class="editor-controls"><label>Preview from (seconds)<input id="lyricSyncSeek" type="number" min="0" step="0.01" value="0"></label><label>Preview speed<select id="lyricSyncRate"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label><button id="lyricSyncPlay" class="quiet" type="button">Play audio</button><button id="lyricSyncPause" class="quiet" type="button" disabled>Pause audio</button></div>
+      <p id="lyricSyncPosition" class="secondary">Position 0:00</p>
+      <p id="lyricSyncSinging" class="lyric-timing-singing">♪</p>
+      <div class="lyric-timing-line"><strong>Next line to time</strong><p id="lyricSyncLine"></p><p id="lyricSyncNext" class="secondary"></p></div>
+      <div class="editor-controls"><button id="lyricSyncMark" class="upload-button" type="button" disabled>Mark next line now</button><button id="lyricSyncUndo" class="quiet" type="button" disabled>Undo last time</button><button id="lyricSyncApply" class="quiet" type="button" disabled>Use these times</button></div>
+      <p id="lyricSyncStatus" class="secondary" role="status" aria-live="polite">Find or paste lyrics, then preview the audio to set their timing.</p>
+    </details>
+    <details id="lyricsEditDetails"><summary>Find, add or correct lyrics</summary>
+      <div class="editor-controls"><label>Song title<input id="lyricsLookupTitle" type="text" maxlength="200"></label><label>Artist<input id="lyricsLookupArtist" type="text" maxlength="200"></label><button id="lyricsFind" class="quiet" type="button">Find lyrics</button></div>
+      <p class="secondary">Lyrics are looked up by title, artist and recording length. For your own songs, paste one sung line per line, then use Sync lyrics to singing to add timing. Timed LRC text follows the song.</p>
+      <label for="lyricsEditText">Lyrics or timed LRC text</label><textarea id="lyricsEditText" rows="7" maxlength="24000" placeholder="Paste the words to your song"></textarea>
+      <label class="check-option"><input id="lyricsShowHighway" type="checkbox" checked>Show lyrics with the vocal highway</label>
+      <button id="lyricsSave" class="upload-button" type="button">Save lyrics with song</button><p id="lyricsEditStatus" role="status" aria-live="polite"></p>
+    </details>
+    <p class="secondary">Attached lyrics stay with this song in your setlist and Riffpack backups. Reading lyrics works with every instrument.</p>
+  </dialog>
+
+  <dialog id="backgroundDialog" class="game-dialog tools-dialog" aria-labelledby="backgroundHeading">
+    <button class="close-dialog" data-close="backgroundDialog" aria-label="Close backgrounds">×</button>
+    <div class="eyebrow">YOUR SONG. YOUR STAGE.</div><h2 id="backgroundHeading">Choose a background</h2>
+    <p id="backgroundSong" class="secondary"></p>
+    <label><input id="backgroundAutoplay" type="checkbox" aria-describedby="backgroundAutoplayHint"> Auto-play song video</label>
+    <p id="backgroundAutoplayHint" class="secondary">When on, this song’s saved video starts behind the chart when you press Play, at your saved first-note timing. Turn off to use the concert stage while keeping the video and timing. This choice saves with this song. You can turn it on before choosing a video. Turning it on searches for a matching video if none is attached. You can also find a video below or paste your own link.</p>
+    <button id="backgroundFindAttach" class="upload-button">Find &amp; attach music video</button>
+    <p class="secondary">Search by this song’s title and artist through TheAudioDB. A matching YouTube link saves with the song. Some songs have no listed video, and YouTube may restrict embedded playback.</p>
+    <p><a id="backgroundFindMusicVideo" class="text-button" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/">Find this song’s music video on YouTube ↗</a></p>
+    <p class="secondary">Choose a matching music video, then paste its link below. The video plays behind every instrument’s chart, muted so your charted song supplies the audio. Music video edits may need a timing adjustment.</p>
+    <label class="select-label" for="backgroundMode">Background<select id="backgroundMode"><option value="stage">Riffbound concert stage</option><option value="neon">Riffbound · Neon club</option><option value="warehouse">Riffbound · Industrial warehouse</option><option value="sunset">Riffbound · Sunset festival</option><option value="arena">Riffbound · Arena lights</option><option value="dark">Dark stage</option><option value="video">My video</option></select></label>
+    <label for="backgroundFile">Choose a video<input id="backgroundFile" type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv,.mkv,.avi,.mpg,.mpeg,.ts,.m2ts" aria-describedby="backgroundVideoHint backgroundFilename"></label>
+    <p id="backgroundVideoHint" class="secondary">Use your own Guitar Hero Metallica gameplay footage, music video or concert clip. H.264 MP4 / WebM is recommended. Videos up to 500 MB can save on this device; larger videos play for this session. The video stays local and muted; your song supplies the audio.</p>
+    <label for="backgroundLink">Or paste a video link<input id="backgroundLink" type="url" maxlength="4096" placeholder="YouTube link or https://example.com/gameplay.mp4" autocomplete="off" spellcheck="false" aria-describedby="backgroundLinkHint"></label>
+    <button id="backgroundUseLink" class="upload-button">Use video link</button>
+    <p id="backgroundLinkStatus" class="background-link-status" role="status" aria-live="polite"></p>
+    <p id="backgroundLinkHint" class="secondary">Use a YouTube link (youtu.be, watch, Shorts or embed) or a direct HTTPS MP4/WebM video link. Vimeo and other video-page links are not supported. Linked videos stay muted and follow the same chart timing. They need internet access; saving keeps the link, not the video file.</p>
+    <p id="backgroundFilename" class="secondary">No video selected for this song.</p>
+    <p id="backgroundYouTubeHint" class="secondary" hidden>YouTube selected. Use Preview timing with chart to check it. The selected starting frame is buffered before the song starts and held until the first note. Later YouTube buffering can still affect sync. YouTube must allow embedded playback and may show ads. Its available practice speeds vary by video. Upload a video file for the most precise timing and offline playback.</p>
+    <video id="backgroundPreview" controls muted playsinline preload="auto" aria-label="Selected background video preview" hidden></video>
+    <p class="secondary">File and direct-link videos preview here. For YouTube, use Preview timing with chart to see it behind the notes. The starting position follows the timing below.</p>
+    <label for="backgroundOffset">Video position at first chart note (seconds)<input id="backgroundOffset" type="number" min="-900" max="900" step="0.1" value="0" aria-describedby="backgroundOffsetHint"></label>
+    <p id="backgroundOffsetHint" class="secondary">The video stays paused until the first note reaches the colored hit line, in Preview chart and Play track. Enter 0 to start at the beginning of your video, or 10 to skip its first 10 seconds. A negative number delays video playback further. Pause, restart and practice follow the chart.</p>
+    <p id="backgroundTimingHint" class="secondary" role="status">Video starts at 0:00 when the first note reaches the hit line.</p>
+    <label class="check-option"><input id="backgroundDragPosition" type="checkbox"> Drag the video image behind the highway during preview</label>
+    <p class="secondary">Enable, then choose Preview timing with chart. Drag with your mouse or finger to move the picture; the highway stays fixed. Position saves with this song. Center video restores its original placement.</p>
+    <label class="check-option"><input id="backgroundLiveTiming" type="checkbox"> Adjust video timing while previewing with the chart</label>
+    <button id="backgroundPreviewTiming" class="upload-button" disabled>Preview timing with chart</button>
+    <p class="secondary">Replays the lead-in to the first note with your selected instrument, difficulty and video timing. No score is saved. Enable the timing controls above to move the video forward or back while the chart plays. Works with uploaded videos and supported links.</p>
+    <label class="highway-speed" for="backgroundDim">Video darkness <span id="backgroundDimValue">35%</span><input id="backgroundDim" type="range" min="0" max="80" step="5" value="35"></label>
+    <button id="backgroundSaveSetlist" class="upload-button" disabled>Save video to setlist</button>
+    <p class="secondary">Keep this video and its timing with the song in your setlist on this device. It loads again when you reopen the song. Uploaded files can play offline; linked videos require internet access. Videos up to 2 GB can be saved if there is enough free browser storage.</p>
+    <button id="backgroundExportVideo" class="upload-button" disabled>Save chart + video backup</button>
+    <p class="secondary">Save the selected video, timing, song audio and all charts together in one .riffpack file. Import it through Manage songs to restore them. Video limit: 2 GB. For linked videos, the backup includes the URL and timing instead of video bytes and needs internet access. Regular Export current song keeps the smaller chart-and-audio backup.</p>
+    <p class="secondary">Videos up to 500 MB also save automatically. For larger videos, choose Save video to setlist after selecting or importing them. Keep a combined backup too; clearing this game’s browser data removes saved songs and videos.</p>
+    <p id="backgroundStatus" role="status"></p><div class="tool-actions"><button id="backgroundRemove" class="quiet" disabled>Remove video</button><button class="upload-button" data-close="backgroundDialog">Done</button></div>
+  </dialog>
+
+  <dialog id="addSongDialog" class="game-dialog tools-dialog" aria-labelledby="addSongHeading">
+    <button class="close-dialog" data-close="addSongDialog" aria-label="Close add song">×</button>
+    <div class="eyebrow">GROW YOUR SETLIST</div><h2 id="addSongHeading">Add a song</h2>
+    <p>Enter a song title and artist to find an existing Guitar Hero / Clone Hero chart and matching audio, including Guitar Hero: Metallica. Audio upload is optional when searching. Each selected instrument loads its own chart. You can also upload audio and record your own notes by playing along, or generate charts from the recording.</p>
+    <label for="addSongFile"><span id="addSongAudioLabel">1. Song audio (optional)</span><input id="addSongFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.aiff" aria-describedby="addSongAudioHint addSongLimits"></label>
+    <p id="addSongAudioHint" class="secondary" role="status">No upload needed: enter the title and artist to find an existing chart and its matching audio when available.</p>
+    <label class="select-label" for="addSongPart">2. What would you like to play?<select id="addSongPart"><option value="guitar">Guitar</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="vocals">Vocals</option><option value="whole">Whole song — all four charts</option><option value="original">Original song — chart all instruments from audio</option></select></label>
+    <label class="select-label" for="addChartMethod">How would you like to chart it?<select id="addChartMethod" aria-describedby="addRecordNotesHint"><option value="automatic">Find or generate charts</option><option value="record">Record notes myself · play along</option></select></label>
+    <p id="addRecordNotesHint" class="secondary" hidden>Upload song audio and choose Drums, Guitar, Bass or Vocals. The song opens in Record notes on a blank highway. Play your pads, keys or mapped controller; Guitar and Bass support frets and strumming, and Vocals supports singing with a microphone or pitch keys. Stop to preview, then Add to setlist to keep your song, or Save edits to keep recording. Record each instrument in its own pass using the same song. Microphone and controller setup stay optional until you choose them.</p>
+    <div id="addDrumSoundsGroup" hidden>
+      <label class="check-option"><input id="addCopyDrumSounds" type="checkbox" aria-describedby="addDrumSoundsHint">Copy this song’s drum sounds · optional</label>
+      <p id="addDrumSoundsHint" class="secondary">Hear drum hits as you record. This option copies short song samples from your played note times, including during the first take; the matching built-in drum sounds immediately if a sample is unavailable. Stop improves the samples for preview and Play Track, then Add to setlist keeps them. Full band mixes may include other instruments; isolated drum audio gives cleaner samples. You can turn recording feedback off or adjust copied-sound volume in the editor. Works with keys, touch, MIDI and controllers; audio-recognized kits use their own sound. To use your own recording, choose Upload Drum Audio in the recording editor and assign a sample to each color.</p>
+    </div>
+    <div id="addChartSourceGroup">
+      <label class="select-label" for="addChartSource">When searching by title and artist<select id="addChartSource" aria-describedby="addChartSourceHint"><option value="authored" selected>Use existing Guitar Hero / Clone Hero charts</option><option value="audio">Find audio and create new charts</option></select></label>
+      <p id="addChartSourceHint" class="secondary">Existing charts are the default. Matching audio is included when the source provides it. Guitar Hero: Metallica and other supported game/community sources are checked. The second option estimates notes from found audio instead.</p>
+    </div>
+    <div id="addGuitarPlayStyle">
+      <label class="select-label" for="addGuitarMode">Play style<select id="addGuitarMode" aria-describedby="addGuitarModeHint"><option value="tap">Tap frets</option><option value="strum">Hold + strum</option></select></label>
+      <p id="addGuitarModeHint" class="mode-hint">Press a fret key as its note hits the line.</p>
+    </div>
+    <div id="addAudioChartOptions"><label class="community-option"><input id="addIsolateInstruments" type="checkbox" checked aria-describedby="addIsolateHint"> Isolate instruments before charting (experimental)</label>
+    <p id="addSearchPartsHint" class="secondary">Each part is analyzed separately: Guitar attacks and chords, Bass notes, Drum voices and kick, or Vocal pitch and phrases. An unclear part is reported rather than filled with another instrument’s chart.</p>
+    <p id="addIsolateHint" class="secondary">For mixed band recordings, an AI separation model isolates each requested instrument locally before note detection. First use downloads a 130 MiB model plus its runtime. Processing can take several minutes and needs substantial memory; desktop Chrome or Edge is recommended. Original audio stays unchanged for gameplay. Isolation and note charts are estimates. If isolation fails, your existing chart is kept. Turn this off for an already isolated recording or a lighter, less reliable mixed-audio estimate. Original song mode always isolates all four parts.</p></div>
+    <div class="song-identity"><label for="addLookupTitle">Song title (required for song search)<input id="addLookupTitle" type="text" maxlength="160" placeholder="Song title"></label><label for="addLookupArtist">Artist (required for song search)<input id="addLookupArtist" type="text" maxlength="160" placeholder="Artist"></label></div>
+    <p id="addSongLimits" class="secondary">MP3, WAV, M4A, OGG, FLAC and other audio your browser can open. 5 seconds–15 minutes, up to 80 MB per song. Audio and charts are saved on this device.</p>
+    <p class="secondary">Preview every generated part before playing. You can adjust timing and move, add or delete notes in the chart editor.</p>
+    <details id="addExistingChartOptions"><summary>Import a chart or score you already have</summary>
+      <p class="secondary">These optional files import existing notes instead of detecting them from your recording. Nothing is searched or downloaded automatically. Use Chart files for notes.mid or notes.chart.</p>
+      <label for="addScoreFile">MusicXML score (optional)<input id="addScoreFile" type="file" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml" aria-describedby="addScoreHint"></label>
+      <p id="addScoreHint" class="secondary">Choose an uncompressed MusicXML export up to 4 MB with its starting tempo and repeats written out. Preview the score against your audio; notation timing may differ.</p>
+      <label for="addCommunityPackage">ZIP / SNG package (optional)<input id="addCommunityPackage" type="file" aria-describedby="communityPackageHint"></label>
+      <p id="communityPackageHint" class="secondary">Imports the charts and audio from the single-song package you select. Choose the matching instrument above. Encrypted, RAR and 7z packages require a compatible export first.</p>
+    </details>
+    <div hidden aria-hidden="true">
+      <input id="addCommunityLookup" type="checkbox" disabled><span id="addCommunityLookupHint">Automatic chart lookup is off for audio charting.</span>
+      <input id="addSheetMusicLookup" type="checkbox" disabled><span id="addSheetMusicHint">Scores are imported only when explicitly selected.</span>
+      <input id="addFullBandLookup" type="checkbox" disabled>
+    </div>
+    <p id="addSongError" class="form-error" role="alert"></p>
+    <p class="secondary">Already have a song open? Leave the audio field and title fields empty to chart that recording, or use Save title / artist for open song to rename it without changing its notes.</p>
+    <div class="tool-actions"><button id="findForOpenSong" class="upload-button" hidden disabled>Save title / artist for open song</button><button id="confirmAddSong" class="upload-button" disabled>Chart &amp; add to setlist</button><button class="quiet" data-close="addSongDialog">Cancel</button></div>
+  </dialog>
+
+  <dialog id="libraryDialog" class="game-dialog tools-dialog"><button class="close-dialog" data-close="libraryDialog" aria-label="Close songs">×</button><div class="eyebrow">ON THIS DEVICE</div><h2>Manage songs</h2><p>Your audio and charts stay in this browser. Export a backup to move a song to another device or protect it from cleared browser storage.</p><div class="tool-actions"><button id="libraryAddSong" class="upload-button" aria-haspopup="dialog">+ Add song</button><button id="saveCurrentButton" class="upload-button">Save current song</button><button id="exportCurrentButton" class="quiet">Export current song</button><button id="importBackupButton" class="quiet">Import backup</button></div><div id="libraryEmptyActions" class="tool-actions" hidden><button id="libraryUploadDrums" class="upload-button">Upload drums</button><button id="libraryUploadGuitar" class="quiet">Upload guitar</button><button id="libraryUploadBass" class="quiet">Upload bass</button><button id="libraryUploadVocals" class="quiet">Upload vocals</button></div><input id="backupFile" type="file" accept=".riffpack,application/octet-stream" hidden><p id="librarySaveStatus" role="status" aria-live="polite" hidden></p><p id="audioAttachmentStatus" class="secondary" hidden></p><div id="audioRecovery" class="tool-actions" hidden><button id="retryBundledAudio" class="upload-button" hidden>Retry bundled audio</button><button id="reconnectAudioButton" class="upload-button">Reconnect original audio</button></div><input id="reconnectAudioFile" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" hidden><p id="libraryStatus" role="status"></p><div id="songList" class="song-list"></div><p class="secondary" id="gameVersion">Game version loading…</p></dialog>
+
+  <dialog id="backupDialog" class="game-dialog tools-dialog">
+    <button class="close-dialog" data-close="backupDialog" aria-label="Close backup export">×</button>
+    <div class="eyebrow">KEEP YOUR SONG</div><h2>Export backup</h2>
+    <p id="backupFileInfo"></p>
+    <p id="backupStatus" role="status" aria-live="polite">Choose where to save your backup.</p>
+    <div class="tool-actions"><a id="backupDownload" class="backup-download" download>Download backup</a><button id="backupSaveAs" class="quiet" hidden>Save backup as…</button><button id="backupNewWindow" class="quiet">Save in new window</button></div>
+    <p class="secondary">If no file appears, check your browser’s Downloads list and allow downloads for Riffbound. You can also right-click or long-press Download backup to save the file.</p>
+    <p class="secondary">If the save dialog is blocked, choose <b>Save in new window</b>. Your prepared backup follows you there; keep this game open until it arrives.</p>
+  </dialog>
+
+  <dialog id="chartFilesDialog" class="game-dialog tools-dialog">
+    <button class="close-dialog" data-close="chartFilesDialog" aria-label="Close chart files">×</button>
+    <div class="eyebrow">YOUR NOTES. YOUR ARRANGEMENT.</div><h2>Chart files</h2>
+    <p>Import a <b>.chart</b> or <b>notes.mid</b> file with its matching audio. Authored Guitar, Bass, Drums and pitched MIDI Vocals are supported. Supplied difficulty levels are kept.</p>
+    <label for="authoredChartFile">1. Choose a .chart or .mid file<input id="authoredChartFile" type="file" accept=".chart,.mid"></label>
+    <label for="chartIniFile">Optional: matching song.ini<input id="chartIniFile" type="file" accept=".ini"></label>
+    <p class="secondary">Use song.ini from the same Clone Hero chart folder to include its chart delay, drum layout and MIDI hold settings.</p>
+    <label class="select-label" for="chartAudioMode">2. Matching audio<select id="chartAudioMode"><option value="file">Choose an audio file</option><option value="current">Use the open song</option></select></label>
+    <label id="chartAudioLabel" for="chartAudioFile">Audio file<input id="chartAudioFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac"></label>
+    <p id="chartAudioHint" class="secondary"></p>
+    <label class="select-label" for="chartDrumLayout">Drum layout<select id="chartDrumLayout"><option value="auto">Detect from song.ini / chart markers</option><option value="five">5-lane — Guitar Hero / Riffbound</option><option value="pro">4-lane Pro — separate cymbal markers</option><option value="four">4-lane standard — approximate drum voices</option></select></label>
+    <label class="select-label" for="chartShift">Additional timing shift (milliseconds)<input id="chartShift" type="number" min="-30000" max="30000" step="1" value="0"></label>
+    <p class="secondary">Positive values move notes later in the audio. Tempo changes, the chart’s own offset and song.ini delay are included. Use the exact recording from that chart for the closest match.</p>
+    <div class="tool-actions"><button id="reviewChartButton" class="quiet">Review chart</button><button id="loadChartButton" class="upload-button" disabled>Load chart</button></div>
+    <p id="chartFileStatus" role="status" aria-live="polite">Choose a chart to see its instruments, difficulties and note counts.</p>
+    <p class="secondary">Supplied non-empty difficulties replace those levels for the matching audio. Other saved levels and instruments stay as they are. For a new part, missing levels are derived from the closest supplied arrangement and labeled generated.</p>
+    <p class="secondary">Fretted notes, chords, holds and individual drum hits are supported. Open frets, sustained drum rolls, unpitched vocals and six-fret charts are not imported. MIDI Vocals support pitch pads or microphone singing when pitched notes are supplied. HOPO/tap, accent and phrase markings use Riffbound’s normal gameplay.</p>
+    <div class="chart-export"><h3>Export the open song</h3><p id="chartExportHint" class="secondary">Export notes for editing. Keep the matching audio beside the chart; use Manage songs for a complete .riffpack backup.</p><div class="tool-actions"><button id="exportChartButton" class="quiet">Download notes.chart</button><button id="exportChartIniButton" class="quiet">Download song.ini</button><button id="exportChartAudioButton" class="quiet">Download audio</button></div></div>
+  </dialog>
+
+  <dialog id="pauseDialog" class="game-dialog pause-menu" aria-labelledby="pauseTitle" aria-describedby="pauseSummary">
+    <div class="eyebrow">TAKE A BREATHER</div><h2 id="pauseTitle">Paused</h2><p id="pauseSummary"></p>
+    <div class="pause-actions">
+      <button id="pauseVocalMicReconnect" class="upload-button" type="button" hidden>Reconnect microphone</button><button id="pauseResume" class="play-button" autofocus>Resume song</button>
+      <button id="pausePractice" class="upload-button">Practice a section</button>
+      <button id="pauseRestart" class="upload-button">Restart song</button>
+      <button id="pauseDifficultyToggle" class="upload-button" aria-expanded="false" aria-controls="pauseDifficultyPanel">Change difficulty</button>
+      <div id="pauseDifficultyPanel" hidden>
+        <label class="select-label" for="pauseDifficulty">Difficulty<select id="pauseDifficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
+        <p class="secondary">Changing difficulty restarts this song or practice section with a fresh score.</p>
+        <button id="pauseApplyDifficulty" class="play-button">RESTART WITH THIS DIFFICULTY</button>
+      </div>
+      <button id="pauseQuit" class="quiet">Quit to main menu</button>
+    </div><p id="pauseStatus" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="practiceDialog" class="game-dialog tools-dialog"><button class="close-dialog" data-close="practiceDialog" aria-label="Close practice">×</button><div class="eyebrow">REPEAT. IMPROVE.</div><h2>Practice a section</h2><p>Play a fill or solo and see your section result. Section bests stay separate from full-song scores. Use Retry or press R to restart the same section with a fresh count-in.</p><button id="practiceMissButton" class="upload-button" disabled>Use last missed section</button><label class="select-label" for="practiceSection">Which section do you want to play?<select id="practiceSection"><option value="custom">Custom range — use the times below</option></select></label><p id="practiceSectionHint" class="secondary"></p><div class="practice-range"><label for="loopStart">Start (seconds)<input id="loopStart" type="number" min="0" step="0.1" value="0"></label><label for="loopEnd">End (seconds)<input id="loopEnd" type="number" min="1" step="0.1" value="15"></label></div><div id="practiceSectionEditor" hidden><label for="practiceSectionName">Save this range as<input id="practiceSectionName" class="section-name" type="text" maxlength="120" placeholder="Verse 1, Chorus, Solo…" autocomplete="off"></label><div class="tool-actions"><button id="savePracticeSection" class="quiet">Save named section</button><button id="removePracticeSection" class="quiet" hidden>Remove saved section</button></div><p class="secondary">Named ranges save with this song in your setlist and .riffpack backups.</p></div><label class="select-label" for="practiceRate">Playback speed<select id="practiceRate"><option value="0.25">25%</option><option value="0.3">30%</option><option value="0.35">35%</option><option value="0.4">40%</option><option value="0.45">45%</option><option value="0.5">50%</option><option value="0.55">55%</option><option value="0.6">60%</option><option value="0.65">65%</option><option value="0.7">70%</option><option value="0.75" selected>75%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="0.95">95%</option><option value="1.0">100% — original</option></select></label><label class="check-option" for="practiceRepeat"><input id="practiceRepeat" type="checkbox"> Repeat continuously (skip results between passes)</label><p class="secondary">By default, the section ends with your percentage and score. Practice again repeats the same section and speed. Slower playback also lowers the audio pitch. Highway speed changes note spacing without changing the song.</p><p id="practiceStatus" role="status"></p><button id="practiceLaunch" class="play-button">START PRACTICE <span>↗</span></button></dialog>
+
+  <dialog id="timingDialog" class="game-dialog tools-dialog"><button class="close-dialog" data-close="timingDialog" aria-label="Close timing">×</button><div class="eyebrow">MATCH YOUR DEVICE</div><h2>Timing calibration</h2><p>Use the speakers or headphones you play with. Listen to the clicks, then tap in time with them. Keep tapping for the whole test.</p><button id="calibrationStart" class="upload-button">Start tap test</button><button id="calibrationTap" class="calibration-pad" disabled>TAP TO THE BEAT</button><p id="calibrationStatus" role="status">Twelve beats. The first two help you settle into the rhythm.</p><label for="timingOffset">Timing adjustment <strong id="timingOffsetValue">0 ms</strong></label><input id="timingOffset" type="range" min="-250" max="250" step="1" value="0"><p class="secondary">Positive values give your taps more time; negative values move the hit window earlier. This adjusts playback timing, not which drum a color represents.</p><label class="check-option" for="showHitTiming"><input id="showHitTiming" type="checkbox" checked> Show early/late feedback while playing</label><p class="secondary">Feedback shows successful hits relative to the chart after calibration. It does not change scoring or adjust timing automatically.</p><div class="tool-actions"><button id="calibrationSave" class="play-button">SAVE TIMING</button><button id="calibrationReset" class="quiet">Reset to 0 ms</button></div></dialog>
+
+  <dialog id="offlineDialog" class="game-dialog tools-dialog"><button class="close-dialog" data-close="offlineDialog" aria-label="Close offline settings">×</button><div class="eyebrow">TAKE THE STAGE WITH YOU</div><h2>Install &amp; play offline</h2><p>Game updates download automatically while online and apply when you are between songs with your work saved. Open a saved In Bloom or matching Roam drum track to receive its latest chart corrections. Songs stay on this device and can be opened offline.</p><button id="downloadGameButton" class="upload-button">Save game for offline play</button><p id="offlineVersion" class="secondary"></p><p id="offlineStatus" role="status"></p><button id="reloadGameButton" class="upload-button">Check for updates</button><p class="secondary">Update stuck? <a class="quiet" href="update.html">Repair updates · keeps saved songs ↗</a></p><button id="installAppButton" class="upload-button" hidden>Install Riffbound</button><p id="installInstructions">On iPhone, open this link in Safari, then Share → Add to Home Screen. On Android, use your browser’s Install or Add to Home Screen option.</p><p class="secondary">Keep a .riffpack backup of songs you want to keep. Clearing browser data removes local songs and the offline copy.</p></dialog>
+
+  <dialog id="helpDialog" class="game-dialog"><button class="close-dialog" data-close="helpDialog" aria-label="Close instructions">×</button><div class="eyebrow">SOUNDCHECK</div><h2>Find your rhythm.</h2><p>Colored notes travel down the highway. Play them when they reach the glowing fret line near the bottom.</p><p>Choose <b>Guitar, Drums, Bass or Vocals</b> beside the chart. Switching parts during play restarts the track with a fresh score. While paused, choose a part and press Play. Preview switches keep your position.</p><p>Choose <b>HIGHWAY STYLE</b> above Backgrounds / video for Guitar Hero game-inspired highways. The choice works with all instruments and drum layouts and saves on this browser.</p><p>For a drum kit, guitar controller, gamepad or MIDI device, open <b>Controllers / drums</b> at Soundcheck. Assign each pad and pedal, test the inputs, then return to play. Four- and five-lane drum mappings save separately.</p><ol class="instructions"><li><strong>Auto-chart your song</strong><span>Choose <b>Guitar, Drums, Bass or Vocals</b> above the upload button, then upload a full song or isolated track. <b>Whole song</b> builds all four charts; <b>Separate parts</b> builds the parts you check. Each part has its own preview and highway; the original song plays in every mode. Changing instruments rebuilds the song separately. Pick <b>Easy, Medium, Hard or Expert</b>, then choose <b>Preview chart</b> to watch the notes play automatically. Move <b>Preview from</b> to hear another part. Choose <b>Play track</b> or <b>Play yourself</b> when you are ready.</span></li><li><strong>Tap frets</strong><span>Press <b>D F J K L</b> for green, red, yellow, blue, and orange. On a phone, tap the colored fret buttons.</span></li><li><strong>Hold + strum</strong><span>Hold the matching fret keys, then press <b>Enter</b> at the right moment. Hold all the matching frets for chords.</span></li><li><strong>Play a vocal melody</strong><span>Vocal pitch runs from low to high across the five colors. Tap D F J K L or the matching pads and hold long notes. Choose Sing with microphone under Vocal input to sing the chart’s pitches. Guitar Hero USB and phone microphone presets are available. Lyrics can be shown with the highway; recognize words while recording in Edit chart. Other pitched instruments in a full recording can affect the estimate.</span></li><li><strong>Keep it ringing</strong><span>Hold a fret through a long note's tail for extra points. Build a streak to reach a 4× multiplier.</span></li><li><strong>Play the drums</strong><span><b>Clone Hero community charts</b> default to four lanes: <b>D red, F yellow, J blue, K green</b>, with no orange pad. Select <b>5 lanes</b> under Difficulty to convert to separate cymbal/tom lanes. Pro markers are used when available; standard four-pad conversion is estimated. <b>Guitar Hero drum charts</b> default to five lanes. Their lanes run left to right: <b>D — red snare</b>, <b>F — yellow closed/open hi-hat</b>, <b>J — blue tom</b>, <b>K — orange cymbal</b>, and <b>L — green floor tom</b>. The <b>orange pad / K</b> and <b>green pad / L</b> are separate. Play both pads for simultaneous orange and green notes. Press <b>Space or Enter</b> for wide purple kick bars. Alternate both keys for fast kicks, or use the wide touch pedal. Play other simultaneous notes together. On a phone, tap the matching ring or the kick pedal.</span></li><li><strong>Unleash Overdrive</strong><span>At 50% charge, press <b>Shift on drums</b>, <b>Space on Guitar, Bass or Vocals</b>, or the Overdrive button to double your multiplier. Escape or Pause opens Resume, Practice, Restart, Change difficulty and Quit. Changing difficulty restarts the song or practice section with a fresh score.</span></li></ol><p class="help-footnote">Easy uses fewer notes and simpler rhythms; Medium adds more notes; Hard adds denser fills and chords; Expert keeps every distinct detected note from the audio; Hard, Medium and Easy are reduced from that full chart. Rebuild an existing song’s instrument chart to apply updated audio charting. Guitar and Bass use three frets on Easy, four on Medium, and five on Hard/Expert. Drum lanes default to the source layout; choose four or five lanes for a saved song. Five-lane Orange and Green use separate inputs. Vocal melody keeps its five pitch colors. Space or Enter plays the drum kick; Shift activates drum Overdrive. This is free play: missed notes lower crowd energy, but the song keeps going. Practice can select the last missed section and play it at 25–100% speed in 5% steps. Retry restarts the current song or practice section. The keyboard shortcut defaults to R; change it or turn it off in Controllers / drums. Early/late feedback shows successful hit timing; turn it off in Timing if you prefer. The built-in track uses original synthesized music. Uploaded charts estimate instrument parts from the mixed audio; they are not exact transcriptions.</p><button class="play-button" data-close="helpDialog">GOT IT. LET'S ROCK. <span>↗</span></button></dialog>
+
+  <dialog id="resultDialog" class="game-dialog results"><div id="resultEyebrow" class="eyebrow">SESSION COMPLETE</div><h2 id="resultTitle">That's a wrap.</h2><div id="resultStars" class="result-stars" aria-label="Song rating"></div><div class="result-total" id="resultScore">0</div><div id="practiceResultPercentage" class="result-total" hidden>0%</div><div id="resultScoreLabel" class="score-label">FINAL SCORE</div><div class="result-grid"><div id="resultAccuracyStat"><strong id="resultAccuracy">0%</strong><span>NOTES HIT</span></div><div><strong id="resultStreak">0</strong><span>BEST STREAK</span></div><div><strong id="resultPerfect">0</strong><span>PERFECT HITS</span></div></div><p id="resultNotes"></p><p id="resultTiming" class="secondary"></p><p id="resultPracticeBest" class="secondary" hidden></p><button id="resultChooseSection" class="upload-button">Go back to section</button><button id="resultPracticeMiss" class="upload-button" hidden>Practice last missed section</button><div id="newBest" class="new-best" hidden>NEW PERSONAL BEST</div><button id="replayButton" class="play-button">PLAY AGAIN <span>↗</span></button><button id="backButton" class="back-button">Back to soundcheck</button></dialog>
+  <dialog id="controllerDialog" class="game-dialog tools-dialog controller-dialog" aria-labelledby="controllerHeading">
+    <button class="close-dialog" data-close="controllerDialog" aria-label="Close controller setup">×</button>
+    <div class="eyebrow">CONTROLLER SOUNDCHECK</div><h2 id="controllerHeading">Connect. Assign. Play.</h2>
+    <p>Connect your drum kit, guitar or gamepad to Windows, then press a button. Use your device’s USB cable, compatible wireless receiver, or USB-MIDI interface. Riffbound can read devices your browser detects; it cannot replace a missing hardware adapter.</p>
+    <section id="controllerVocalMic" class="controller-vocal-mic" aria-labelledby="controllerVocalMicHeading">
+      <h3 id="controllerVocalMicHeading">USB microphone · Vocals</h3>
+      <p>Plug in your USB microphone, then Connect microphone and allow microphone access. Riffbound looks for the USB mic; use Audio input to choose another input after permission. Guitar Hero, Rock Band and other USB mics work when your device exposes them as an audio input. Wireless mics need their matching receiver.</p>
+      <div class="controller-selects"><label for="controllerVocalMicProfile">Microphone setup<select id="controllerVocalMicProfile"><option value="gh-usb">USB microphone · Guitar Hero / Rock Band</option><option value="automatic">Automatic / any microphone</option><option value="phone">Phone / tablet microphone</option></select></label><label for="controllerVocalMicDevice">Audio input<select id="controllerVocalMicDevice"><option value="">Default microphone</option></select></label></div>
+      <div class="controller-selects"><label for="controllerVocalMicPlayback">Song playback<select id="controllerVocalMicPlayback"><option value="headphones">Headphones</option><option value="speakers">Phone / external speaker</option></select></label><label for="controllerVocalDisplay">Vocal display<select id="controllerVocalDisplay"><option value="highway">Highway + lyrics</option><option value="scrolling">Scrolling lyrics</option><option value="lyrics">Lyrics only</option></select></label></div>
+      <label for="controllerVocalMicSensitivity">Singing sensitivity<select id="controllerVocalMicSensitivity"><option value="automatic">Automatic · recommended</option><option value="normal">Normal</option><option value="soft">Soft voice / quiet USB mic</option><option value="very-soft">Very soft voice</option></select></label>
+      <p class="secondary">If the meter moves but no sung note appears, try Soft voice / quiet USB mic and hold a steady “ah”. Changes apply immediately. A detected note appears below as Voice detected.</p>
+      <label for="controllerVocalSong">Song to sing<select id="controllerVocalSong" aria-describedby="controllerVocalMicSong"><option value="">Choose a song with a Vocal chart</option></select></label>
+      <label class="check-option"><input id="controllerVocalMicDuck" type="checkbox" checked>Lower backing volume while singing on speakers</label>
+      <label class="check-option"><input id="controllerVocalMicMonitor" type="checkbox" aria-describedby="controllerVocalMicMonitorHint">Hear my voice with the song · headphones</label>
+      <label for="controllerVocalMicMonitorVolume">My voice volume<input id="controllerVocalMicMonitorVolume" type="range" min="0" max="100" step="5" value="60"></label>
+      <p id="controllerVocalMicMonitorHint" class="secondary">Optional live voice playback through headphones. Starts off; pauses with the song. Browser playback can add a small delay.</p>
+      <div class="tool-actions"><button id="controllerVocalMicConnect" class="upload-button" type="button">Connect microphone</button><button id="controllerVocalMicDisconnect" class="quiet" type="button" disabled>Disconnect microphone</button><button id="controllerVocalMicUse" class="upload-button" type="button" aria-describedby="controllerVocalMicSong" disabled>Use microphone for Vocals</button></div>
+      <meter id="controllerVocalMicLevel" min="0" max="1" value="0" aria-label="Vocal microphone signal"></meter><p id="controllerVocalMicPitch" aria-live="off"></p>
+      <p id="controllerVocalMicStatus" role="status" aria-live="polite">Microphone off. Connect to test your voice here.</p><p id="controllerVocalMicSong" class="secondary" role="status" aria-live="polite"></p>
+      <p class="secondary">USB mics appear under Audio input above. The signal meter moves when your voice is heard. Use microphone for Vocals returns to the song; press Play track to sing with its on-screen lyrics. USB mics use audio permission; the controller/MIDI checkbox below is for instrument controllers. Turn on Hear my voice to mix your live voice with the song through headphones.</p>
+      <p class="secondary">Sing the chart’s pitches in time to score. Saved lyrics follow the song’s timing. To capture new words you sing, use Edit chart → Record notes → Sing my own notes + lyrics and enable lyric recognition there.</p>
+    </section>
+    <label class="select-label" for="resetShortcut">Reset / restart key<select id="resetShortcut" aria-describedby="resetShortcutHelp resetShortcutStatus"><option value="KeyR">R (default)</option><option value="F2">F2</option><option value="Backspace">Backspace</option><option value="off">Off — disable keyboard reset</option></select></label>
+    <p id="resetShortcutHelp" class="secondary">Restarts the current song or practice section with a fresh score. Applies to every instrument and saves on this device. Retry and pause-menu Restart remain available when the key is off.</p>
+    <p id="resetShortcutStatus" class="secondary" role="status" aria-live="polite"></p>
+    <details id="reusableDrumKit"><summary>Reusable drum sound kit · all songs</summary>
+      <p>Upload one recording of your whole kit and take a sample for each color. Save it once to use it for Drums on any song, including while recording notes. While Use saved kit on every song is on, this kit supplies the drum sounds for Play Track, previews and recording. Older song samples are kept for when this kit is off. Missing kit colors use built-in drums. Audio drum recognition uses your real kit sound to avoid feedback.</p>
+      <div class="drum-color-guide" role="group" aria-label="Drum audio color assignments"><span style="--drum-color:#ff5269">Red · Snare</span><span style="--drum-color:#ffe45e">Yellow · Hi-hat</span><span style="--drum-color:#54baff">Blue · Tom</span><span style="--drum-color:#68e477">Green · Floor tom</span><span style="--drum-color:#ffac48">Orange · Cymbal</span><span style="--drum-color:#bd88ff">Purple · Kick</span></div>
+      <label class="check-option"><input id="drumKitEnabled" type="checkbox" disabled>Use saved kit on every song</label>
+      <p id="drumKitSaved" class="secondary">Loading your saved kit…</p>
+      <button id="drumKitReplace" class="quiet" type="button" hidden>Replace saved kit · choose new audio</button>
+      <label>Kit name<input id="drumKitName" type="text" maxlength="80" value="My reusable drum kit"></label>
+      <label>New audio action<select id="drumKitUploadMode" aria-describedby="drumKitReplacementHelp"><option value="replace">Replace whole kit</option><option value="update">Update individual colors · keep other sounds</option></select></label>
+      <p id="drumKitReplacementHelp" class="secondary">Replace whole kit starts a fresh sample draft after the new file opens. Assign the new sounds, preview them, then replace the saved kit. Cancel replacement restores your saved kit. Update individual colors keeps the other samples.</p>
+      <label>Upload Drum Audio · whole kit recording<input id="drumKitRecording" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" aria-describedby="drumKitTarget"></label>
+      <p id="drumKitSource" class="secondary">No new recording selected.</p>
+      <p id="drumKitDraftStatus" class="secondary" role="status" aria-live="polite"></p>
+      <p class="secondary">Up to 60 seconds / 20 MB. For automatic splitting, record one separate hit in this order: <b>Red Snare → Yellow Hi-hat → Blue Tom → Orange Cymbal → Green Floor tom → Kick</b>. Let each sound ring out before the next hit. The split follows this order; it does not guess drum colors. For an existing recording in a different order, choose a hit or sample range for each color below.</p>
+      <button id="drumKitSplit" class="upload-button" type="button" aria-describedby="drumKitSplitStatus" disabled>Split six hits in color order</button>
+      <p id="drumKitSplitStatus" class="secondary" role="status" aria-live="polite">Automatic splitting needs exactly six separate hits. For repeated hits or any other order, choose the correct sample for each color below.</p>
+      <canvas id="drumKitWaveform" width="900" height="100" role="img" aria-label="Upload a drum recording to choose sample ranges."></canvas>
+      <div class="editor-controls"><label>Color to assign<select id="drumKitPad"><option value="snare">Red · Snare</option><option value="hihat">Yellow · Hi-hat</option><option value="tom">Blue · Tom</option><option value="cymbal">Orange · Cymbal</option><option value="floor">Green · Floor tom</option><option value="kick">Purple · Kick</option></select></label><label>Possible hit<select id="drumKitHit"></select></label><label>Sample start (seconds)<input id="drumKitStart" type="number" min="0" max="60" step="0.001" value="0"></label><label>Sample end (seconds)<input id="drumKitEnd" type="number" min="0.025" max="60" step="0.001" value="1"></label></div>
+      <p id="drumKitTarget" class="drum-color-target" role="status" aria-live="polite" style="--drum-color:#ff5269">Selected drum: Red · Snare. This sample will play only for this drum color.</p>
+      <p class="secondary">Click the waveform to select a nearby hit, or adjust the start and end. Each sample can be 0.025–5 seconds. Preview before assigning. Four-lane Green uses the Floor tom sample; five-lane Orange and Green stay separate, with Kick independent.</p>
+      <div class="tool-actions"><button id="drumKitPreviewRange" class="quiet" type="button" disabled>Preview selected range</button><button id="drumKitAssign" class="upload-button" type="button" disabled>Assign range to selected color</button></div>
+      <div class="custom-drum-row" style="--drum-color:#ff5269"><strong>Red · Snare</strong><span id="drumKitVoice_snare" class="secondary">No sample assigned</span><div class="tool-actions"><button id="drumKitPreview_snare" class="quiet" type="button" disabled>Preview Snare</button><button id="drumKitRemove_snare" class="quiet" type="button" disabled>Remove Snare</button></div></div>
+      <div class="custom-drum-row" style="--drum-color:#ffe45e"><strong>Yellow · Hi-hat</strong><span id="drumKitVoice_hihat" class="secondary">No sample assigned</span><div class="tool-actions"><button id="drumKitPreview_hihat" class="quiet" type="button" disabled>Preview Hi-hat</button><button id="drumKitRemove_hihat" class="quiet" type="button" disabled>Remove Hi-hat</button></div></div>
+      <div class="custom-drum-row" style="--drum-color:#54baff"><strong>Blue · Tom</strong><span id="drumKitVoice_tom" class="secondary">No sample assigned</span><div class="tool-actions"><button id="drumKitPreview_tom" class="quiet" type="button" disabled>Preview Tom</button><button id="drumKitRemove_tom" class="quiet" type="button" disabled>Remove Tom</button></div></div>
+      <div class="custom-drum-row" style="--drum-color:#ffac48"><strong>Orange · Cymbal</strong><span id="drumKitVoice_cymbal" class="secondary">No sample assigned</span><div class="tool-actions"><button id="drumKitPreview_cymbal" class="quiet" type="button" disabled>Preview Cymbal</button><button id="drumKitRemove_cymbal" class="quiet" type="button" disabled>Remove Cymbal</button></div></div>
+      <div class="custom-drum-row" style="--drum-color:#68e477"><strong>Green · Floor tom</strong><span id="drumKitVoice_floor" class="secondary">No sample assigned</span><div class="tool-actions"><button id="drumKitPreview_floor" class="quiet" type="button" disabled>Preview Floor tom</button><button id="drumKitRemove_floor" class="quiet" type="button" disabled>Remove Floor tom</button></div></div>
+      <div class="custom-drum-row" style="--drum-color:#bd88ff"><strong>Purple · Kick</strong><span id="drumKitVoice_kick" class="secondary">No sample assigned</span><div class="tool-actions"><button id="drumKitPreview_kick" class="quiet" type="button" disabled>Preview Kick</button><button id="drumKitRemove_kick" class="quiet" type="button" disabled>Remove Kick</button></div></div>
+      <label>Reusable kit volume<input id="drumKitVolume" type="range" min="0" max="100" step="5" value="65"></label>
+      <div class="tool-actions"><button id="drumKitSave" class="upload-button" type="button" disabled>Save kit &amp; use on every song</button><button id="drumKitReset" class="quiet" type="button">Reset draft to saved kit</button></div>
+      <p id="drumKitStatus" class="secondary" role="status" aria-live="polite">Loading your reusable kit…</p>
+      <div class="tool-actions"><button id="drumKitExport" class="quiet" type="button" disabled>Export drum kit backup</button><a id="drumKitDownload" class="quiet" download="My-drum-kit.riffkit" hidden>Download drum kit backup</a></div>
+      <label>Import drum kit backup<input id="drumKitBackupFile" type="file" accept=".riffkit,application/json"></label>
+      <p class="secondary">The source recording is processed on this device. Only the selected samples are saved in your reusable kit. Existing song audio and charts stay unchanged. Export a .riffkit backup to move your kit to another device; song .riffpack backups keep their own song-specific uploads.</p>
+    </details>
+    <label class="controller-toggle"><input id="preSongDrumSounds" type="checkbox" checked> Pre-song drum sounds</label>
+    <p class="secondary">Press Play Track, then play your pads during the count-in or intro before the first drum note. Each pad and kick makes its own sound; warm-up hits do not count toward your score. Uses your game volume. Controller, MIDI, keyboard and touch pads are supported. Audio-recognized acoustic drums use their own kit sound.</p>
+    <p id="preSongDrumSoundsStatus" class="secondary" role="status" aria-live="polite"></p>
+    <label class="controller-toggle"><input id="controllerEnabled" type="checkbox" checked> Enable controllers and MIDI hits</label>
+    <div class="tool-actions"><button id="controllerEnableMidi" class="upload-button">Enable MIDI inputs</button></div>
+    <fieldset class="controller-ead audio-drum-panel" id="browserRb4Setup"><legend>Rock Band 4 drums · Windows browser</legend>
+      <p class="secondary">Play this browser version in Microsoft Edge on a Windows PC. Pair your Xbox One Rock Band 4 kit with an Xbox Wireless Adapter for Windows. Open the installed Riffbound Drum Helper, connect it below, then start drum support here. Keep the helper running in the Windows tray; the full Windows game can stay closed. Do not run a second mapper from the Windows game at the same time.</p>
+      <p class="secondary">Choose its virtual Xbox controller in Device to configure below, then apply the drum profile. A virtual kit may have a generic Xbox 360 controller name. Select the device that responds to your pads; ordinary controllers are not automatically treated as drums.</p>
+      <div class="tool-actions"><button id="drumHelperConnect" class="upload-button" type="button">Connect Windows helper</button><button id="drumHelperStart" class="quiet" type="button" disabled>Start drum support</button><button id="drumHelperStop" class="quiet" type="button" disabled>Stop drum support</button><button id="drumHelperDisconnect" class="quiet" type="button" disabled>Disconnect helper</button></div>
+      <p id="drumHelperStatus" class="secondary" role="status" aria-live="polite">Helper not connected. Open Riffbound Drum Helper on this Windows PC, then Connect and approve its pairing prompt. Edge may ask to allow local-network access to your own PC.</p>
+      <div class="tool-actions"><button id="browserRb4Check" class="quiet" type="button">Check browser connection</button><button id="browserRb4Apply" class="upload-button" type="button" disabled>Use selected device as RB4 drums</button></div>
+      <p id="browserRb4Status" class="secondary" role="status" aria-live="polite">Waiting for a controller exposed by the browser. Connect the Windows helper above to control the mapper. Browser controller detection is shown separately.</p>
+      <p id="browserRb4Hit" class="secondary" role="status">Pad test: waiting for a mapped drum hit…</p>
+      <details class="secondary"><summary>Setup and compatibility</summary><p>Use the mapper’s ViGEmBus output with accurate drums enabled. The installed Windows Preview uses those settings. The four-pad preset maps red, yellow, blue, green and kick; in a five-lane chart green stays green and orange needs a separate assigned input. Saved custom assignments take priority. Use Restore built-in layout only if you want to replace them.</p><p>Check browser connection refreshes the gamepad list; it does not pair hardware or install drivers. This Windows setup does not make RB4 pads available in Edge on Xbox Series X. Without the wireless adapter, the kit will not connect through this path.</p></details>
+    </fieldset>
+    <p id="controllerDeviceStatus" class="secondary" role="status"></p>
+    <div class="controller-selects"><label>Device to configure<select id="controllerDevice"></select></label><label>Mapping layout<select id="controllerContext"><option value="drums-four">Drums · 4 lanes (Clone Hero)</option><option value="drums-five">Drums · 5 lanes (Guitar Hero)</option><option value="frets">Guitar / Bass / vocal pitch pads</option></select></label></div>
+    <div class="controller-selects">
+      <label>What drum set are you using?<select id="controllerDrumModel" aria-describedby="controllerModelHelp"></select></label>
+      <label>What guitar controller are you using?<select id="controllerGuitarModel" aria-describedby="controllerModelHelp"></select></label>
+    </div>
+    <p id="controllerModelHelp" class="secondary">Select the connected device above, then choose its model to load the built-in setup. Guitar Hero Xbox 360 presets require browser-standard controller input; electronic kits use General MIDI notes. PS2, PS3 and Wii kits/guitars use their PC-compatible receiver or adapter. Standard input loads a preset; other layouts use Set up all controls once, then save automatically. Wii Rock Band wireless drums use their matching USB drum dongle on a PC; choose the Wii Rock Band drum profile and test all four pads and kick. Receivers and adapters must be connected first. EAD USB audio uses the soundcheck below. Saved custom assignments stay active until you choose Restore built-in layout.</p>
+    <label class="select-label">Built-in instrument setup<select id="controllerProfile"><option value="auto">Automatic</option></select></label>
+    <details class="secondary"><summary>Drum kit profiles and connection requirements</summary><p>Stage Tour PC Drums (Coming Soon) has separate wireless USB dongle and wired USB-C choices. Automatic hardware mappings are pending physical verification; guided assignments can be saved now for browser-detected input.</p><p>Rock Band 4 Drums has a dedicated four-pad/kick controller profile for normalized PC input. Console receivers or instrument-mapping software may be required; nonstandard layouts use guided setup. Cymbal expansions need their own Add input assignments.</p><p>Guitar Hero Warriors of Rock has its controller profile and a separate compatible MIDI OUT profile. For MIDI, connect the kit’s MIDI OUT to a USB-MIDI interface’s MIDI IN, enable MIDI inputs, then select the interface. A MIDI IN jack does not send pad hits to the PC.</p><p>Yamaha, Roland and Alesis profiles load preconfigured note assignments: Yamaha GM-compatible notes, Roland TD-07 defaults, and Alesis Crimson defaults. Other modules and changed note assignments may require Add input. MIDI notes are already identified drum hits; they do not require audio sound learning.</p><p>Yamaha EAD50 MIDI support uses Enable MIDI inputs when a compatible driver, port and trigger configuration expose MIDI notes. USB audio alone does not identify each drum as MIDI. Use Audio drum recognition for an audio-only connection.</p></details>
+    <details class="secondary"><summary>Stage Tour instruments and PC wireless dongles</summary><p>Plug in each instrument’s PC USB dongle and pair it using the manufacturer’s instructions. Press a fret or pad, select the detected device above, then choose Stage Tour guitar/bass or drum kit and run Set up all controls. Four-pad drums use the four-lane setup; optional cymbals and a second pedal can be added with Add input. Hardware-specific presets remain unverified until tested on the released devices.</p><p>Stage Tour microphones are audio devices, not gamepads. Use the USB microphone · Vocals section when your browser exposes the microphone as an audio input. Microphone singing scores pitched Vocal charts; the drum audio soundcheck is for drums.</p></details>
+    <p id="controllerMappingMode" class="secondary" role="status">Built-in setups load when a supported device connects.</p>
+    <fieldset class="controller-ead audio-drum-panel"><legend>Audio drum recognition · experimental</legend>
+      <p class="secondary">Play your acoustic kit through the EAD’s <b>USB TO HOST audio</b> input or a microphone, without separate MIDI triggers. First teach Riffbound the sound of each drum. Recognition runs on this device; microphone audio is not recorded during soundcheck or play. The optional troubleshooting recorder below starts only when you press Record kit test; nothing is uploaded automatically.</p>
+      <label class="select-label">Audio input<select id="audioDrumDevice"><option value="">System default audio input</option></select></label>
+      <div class="tool-actions"><button id="audioDrumConnect" class="upload-button">Connect audio</button><button id="audioDrumStop" class="quiet" disabled>Stop audio</button></div>
+      <p id="audioDrumStatus" class="audio-drum-connection-status" role="status" aria-live="polite">Audio is off. Choose Connect audio to request microphone access.</p>
+      <p class="secondary">If your browser blocks microphone access in this view, <a href="https://riffbound.aaronreifschneider.chatgpt.site" target="_blank" rel="noopener noreferrer">open Riffbound in its own tab ↗</a>. Allow microphone access from the address bar/site permissions. A disconnected EAD or missing microphone will show an error here.</p>
+      <p class="secondary">Allow microphone access when asked. Once names appear, select your EAD USB audio input and choose Reconnect selected audio. Route only your drums into that input: keep backing tracks and the EAD click out of its USB recording mix. Use headphones so song playback does not reach the microphone. Keep EAD effects low during soundcheck and play.</p>
+      <label class="controller-toggle"><input id="audioDrumSongBleed" type="checkbox"> Reduce song bleed into drum input</label>
+      <p class="secondary">If the game reports hits while your kit is untouched, enable this and reconnect audio. It asks the browser to remove playback from the captured input. Soundchecks for this mode are saved separately. Learn the kit with the song stopped, then test with song volume on and the kit untouched before playing.</p>
+      <p id="audioDrumSongBleedStatus" class="secondary" role="status">Song bleed reduction is off.</p>
+      <label for="audioDrumLevel">Input level</label><meter id="audioDrumLevel" min="0" max="1" value="0" aria-label="Live drum input level"></meter><p id="audioDrumLevelText" class="secondary">Microphone off</p>
+      <div class="controller-selects"><label>Drum sensitivity / noise gate<select id="audioDrumGate"><option value="0.001">Very sensitive · soft hits</option><option value="0.004">Quiet kit · sensitive</option><option value="0.012" selected>Normal</option><option value="0.035">Loud room · less sensitive</option></select></label><label>Extra input delay compensation (ms)<input id="audioDrumLatency" type="number" min="-100" max="200" step="5" value="0"></label></div>
+      <p class="controller-help">Learned Yellow hi-hat, Blue tom, Green floor tom and Orange cymbal and Kick get extra soft-hit sensitivity. Red snare keeps its normal sensitivity. Uncertain colors are still ignored.</p>
+      <button id="audioDrumDiagnostic" class="quiet" disabled>Download drum diagnostic</button>
+      <p id="audioDrumDiagnosticStatus" class="secondary" role="status">For missed colors: play Yellow, Blue and Green separately during a song, then pause, open this panel and download the diagnostic. It keeps up to 256 recent hit measurements in memory while audio is connected, including learned sound profiles and match scores. No audio recording or automatic upload. Download before reconnecting or relearning.</p>
+      <button id="audioDrumBoost" class="quiet" disabled>Boost drum sensitivity</button>
+      <p class="secondary">Boost drum sensitivity applies Quiet kit (controlled boost) immediately, without reconnecting, and saves it for this audio input. It uses a gate four times higher than the old boost to reduce automatic hits from room noise and ringing. Very sensitive remains a manual option for exceptionally quiet input and can cause extra hits. If extra hits continue, select Normal. Sensitivity controls which hits are heard; the learned sounds still determine their colors. Start with Normal. Choose a lower gate for missed quiet hits, or raise it for room noise. Detection compares fresh attacks with recent ringing/noise. Fast-hit detection uses shorter repeat gaps for rolls, with a longer rebound guard for low drums. Dense ringing and ambiguous attacks may still be ignored. Recognition timestamps compensate for processing delay; use extra delay only to correct your USB input latency. Positive values move recognized hits earlier.</p>
+      <div class="tool-actions"><button id="audioDrumLearn" class="upload-button" disabled>Start kit soundcheck</button><button id="audioDrumNext" class="upload-button" hidden>Learn next sound</button><button id="audioDrumCancel" class="quiet" hidden>Cancel soundcheck</button><button id="audioDrumForget" class="quiet" disabled>Clear learned sounds</button></div>
+<div id="audioDrumSounds" class="audio-drum-sounds"></div>
+      <p class="secondary">Follow each prompt: hit only that drum/cymbal three times, about one second apart. Soundcheck also learns ringing during the pauses after each strike. When relearning Yellow hi-hat, let each strike ring untouched for five seconds. Orange cymbal and Green floor tom listen for three seconds. Ready for next hit waits for that decay; after the third strike, learning finishes automatically after that listening period. For other sounds, let them ring out for at least one second before choosing Learn next sound. Use Test sound beside each learned drum to check it before playing. No music during soundcheck. Relearning Red snare, Yellow, Blue, Green and Kick also saves three separate strike samples to recognize natural playing variations. Use three separate strikes at your normal playing strength. All six sounds must be learned before play. Similar sounds show a warning but do not disable the kit; individual uncertain hits are ignored. You can relearn individual sounds below. Learned sound profiles save for this input in this browser. Reconnect and enable audio each visit.</p>
+      <button id="audioDrumFullKit" class="upload-button" disabled>Learn full-kit combinations</button>
+      <p class="secondary">For whole-kit play, learn the common overlaps after individual sounds. Follow seven groups of prompts: hit every named drum together once, let it ring, then choose Ready for next hit. Three hits per group. Use Learn next sound to continue. Keep the song stopped. Your individual drum sounds are kept; Cancel keeps completed groups. Test combinations before playing.</p>
+      <details class="audio-drum-combinations"><summary>Learn simultaneous drum hits</summary>
+        <p class="secondary">After learning individual sounds, teach the kit combinations you use. Strike every drum named together, three times about one second apart, with no song playing. Start with Red snare + Yellow hi-hat + Kick. Only learned combinations can produce multiple colors. Individual hits never use guessed two-drum mixtures. Test each combination before playing; sound recognition may still miss dense fills or uneven hits.</p>
+        <label class="select-label">Combination<select id="audioDrumCombination"></select></label>
+        <div class="tool-actions"><button id="audioDrumLearnCombination" class="upload-button" disabled>Learn combination</button><button id="audioDrumTestCombination" class="quiet" disabled>Test combination</button></div>
+        <p id="audioDrumCombinationStatus" class="secondary" role="status"></p>
+      </details>
+      <label class="controller-toggle"><input id="audioDrumEnabled" type="checkbox" disabled> Use audio drums for play</label>
+      <button id="audioDrumPlay" class="upload-button" disabled>Use kit and select Drums</button>
+      <p id="audioDrumPlayStatus" class="secondary" role="status"></p>
+      <button id="audioDrumTestKit" class="quiet">Test whole kit / clear selected drum</button>
+      <p id="audioDrumLastHit" role="status">Recognized hits appear here. Testing does not score.</p>
+      <p class="secondary">Four lanes: Red snare, Yellow hi-hat, Blue tom, Green cymbal/floor tom. Five lanes: Red, Yellow, Blue, separate Orange cymbal and Green floor tom. Learned combinations can include three simultaneous drums; multiple colors require a learned combination, preventing guessed extra pad hits; dense fills, ringing cymbals, similar sounds and background music may be missed or confused. Uncertain and clipped sounds are ignored. Audio mode suppresses MIDI/gamepad drum hits to avoid double scoring; keyboard/touch remain available. Audio-play best scores are separate.</p>
+      <p class="secondary">Listening continues when you close this panel so you can play. Stop audio ends capture immediately; hiding/leaving the page or losing window focus also stops it. Pause blocks scoring. If the input disconnects, reconnect it here. This is an experimental sound classifier, not verified EAD hardware compatibility.</p>
+      <details><summary>Record kit audio for troubleshooting</summary>
+        <p class="secondary">Record kit test listens with the song stopped for up to 45 seconds. Record during gameplay keeps recording the same selected EAD input after this panel closes, for up to 90 seconds. Choose Play track next and keep this window focused. Play each drum separately (snare, hi-hat, tom, cymbal, floor tom, kick), using soft then normal hits; finish with a fast roll. Recordings stay in this tab until you download them. Nothing uploads automatically. The gameplay recording continues when you close this panel. Use Stop recording above the highway or return here to stop and download it. Stopping the input or leaving Riffbound ends recording.</p>
+        <div class="tool-actions"><button id="audioDrumRecord" class="upload-button" disabled>Record kit test · 45 seconds</button><button id="audioDrumRecordGame" class="upload-button" disabled>Record during gameplay · 90 seconds</button><button id="audioDrumRecordStop" class="quiet" disabled>Stop recording</button></div>
+        <p id="audioDrumRecordStatus" class="secondary" role="status">Recording is off. Connect audio, then press Record kit test.</p>
+        <audio id="audioDrumRecording" controls hidden></audio>
+        <a id="audioDrumRecordingDownload" class="upload-button" hidden download>Download kit test audio</a>
+      </details>
+    </fieldset>
+    <fieldset class="controller-ead"><legend>Yamaha EAD drums</legend>
+      <details class="ead-driver-setup"><summary>First-time Windows setup · Yamaha drivers</summary>
+        <p class="secondary">Install the Yamaha driver on your Windows PC once. A website cannot install a Windows device driver; it is separate from Riffbound’s built-in drum mappings.</p>
+        <div class="tool-actions"><a class="quiet" href="https://usa.yamaha.com/support/updates/usb-midi-driver-win.html" target="_blank" rel="noopener noreferrer">EAD10 USB-MIDI driver ↗</a><a class="quiet" href="https://usa.yamaha.com/support/updates/yamaha_steinberg_usb_driver_for_win.html" target="_blank" rel="noopener noreferrer">Yamaha Steinberg USB driver ↗</a></div>
+        <p class="secondary">These open Yamaha’s official download pages. Choose the driver supported by your EAD model, Windows version and computer, and follow Yamaha’s license and installation guide. EAD10 MIDI-only use and USB audio can require different drivers; check your model’s instructions.</p>
+        <ol class="secondary"><li>Download the supported Windows driver from Yamaha and extract its installer.</li><li>Run the installer on this PC. Follow its connection, permission and restart instructions.</li><li>Connect the EAD’s <b>USB TO HOST</b> port with a USB data cable, then reload Riffbound.</li><li>Choose <b>Enable MIDI inputs</b>, allow access, and select the EAD input. Named EAD models load their built-in drum mappings automatically.</li></ol>
+        <p class="secondary">Already installed? Connect the EAD and enable MIDI. Riffbound can list available MIDI inputs, but it cannot check your Windows driver installation or install it on another computer.</p>
+      </details>
+      <p class="secondary"><b>Playing with the EAD sensor alone:</b> Use <b>Audio drum recognition</b> above for experimental sensor-only acoustic play. Run its kit soundcheck and choose your EAD USB audio input. The MIDI setups below apply to separate trigger/pad note messages; installing a driver does not convert microphone audio to MIDI.</p>
+      <label class="controller-toggle"><input id="controllerEadEnabled" type="checkbox" aria-describedby="controllerEadStatus controllerEadHelp"> Use Yamaha EAD drums (EAD10 / EAD20 / EAD50)</label>
+      <label class="select-label">EAD model<select id="controllerEadModel"><option value="ead-drums">Other EAD / General MIDI</option><option value="ead10-drums">Yamaha EAD10</option><option value="ead20-drums">Yamaha EAD20</option><option value="ead50-drums">Yamaha EAD50</option></select></label>
+      <p id="controllerEadStatus" class="secondary" role="status" aria-live="polite"></p>
+      <p id="controllerEadHelp" class="secondary">Connect your EAD’s <b>USB TO HOST</b> port to the PC with a data cable. On Windows, install Yamaha’s driver, then choose <b>Enable MIDI inputs</b>. Named EAD10, EAD20 and EAD50 inputs load their built-in setup automatically. For a generic USB-MIDI input, select your model above. <a id="controllerEadGuide" href="https://usa.yamaha.com/products/musical_instruments/drums/ea_drums/ead/ead50/downloads.html" target="_blank" rel="noopener noreferrer">Yamaha driver and setup guide ↗</a></p>
+      <p class="secondary">Built-in five-lane notes: <b>Red snare 38 · Yellow hi-hat 42 · Blue tom 48 · Orange cymbal 49 · Green floor tom 41 · Kick 36</b>. Alternate standard notes are included for rims, open hi-hat, more toms, crash/ride/bell cymbals and a second kick. Four-lane play combines cymbals/toms into the chart’s four colors automatically. Pause uses Escape and Overdrive uses Shift, or assign spare MIDI controls below.</p>
+      <p class="secondary">These are Riffbound’s built-in percussion-note assignments; Yamaha scenes can change outgoing note numbers. If your scene differs, set its notes to the numbers above or customize only the controls that differ. Each playable drum needs a trigger/pad sending a distinct MIDI note; the MIDI preset cannot identify separate lanes from the microphone mix. Use Audio drum recognition above for that experimental route. EAD setups and custom assignments save in this browser. Riffbound does not change settings on the module.</p>
+    </fieldset>
+    <p class="secondary">Standard gamepads have controls ready for Guitar, Bass, vocal pitch pads and both drum layouts. Recognized standard-mapped Guitar Hero drum kits and guitars load their instrument setup automatically. If Windows gives your Xbox kit a generic controller name, select Guitar Hero Xbox 360 drums once above. MIDI drums load their General MIDI assignments after you enable access. The song selects its four- or five-lane layout automatically.</p>
+    <div class="controller-test"><span class="eyebrow">LIVE INPUT TEST</span><p id="controllerLastInput" role="status">Waiting for a hit…</p><p class="secondary">Assigned rows flash when you hit them. Testing here does not score or play the song.</p></div>
+    <div id="controllerMappings" class="controller-mappings" aria-label="Pad and controller assignments"></div>
+    <div class="tool-actions"><button id="controllerGuidedSetup" class="quiet">Set up all controls · guided</button><button id="controllerCancelLearn" class="quiet" hidden>Cancel assignment</button><button id="controllerRestoreBuiltins" class="quiet">Restore built-in layout</button><button id="controllerWorldTourPreset" class="quiet">Use World Tour Xbox 360 preset</button><button id="controllerPreset" class="quiet">Use standard gamepad preset</button><button id="controllerClear" class="quiet">Clear this layout</button></div>
+    <p class="secondary">World Tour Xbox 360 preset: choose a controller that Windows exposes with standard button mapping and the five-lane drum layout. Orange cymbal and kick use separate inputs. Xbox 360 wireless drums require their PC receiver for this route, as in Guitar Hero World Tour on PC. For other mappings or MIDI, assign the controls individually.</p>
+    <p id="controllerStatus" role="status" aria-live="polite"></p><p id="controllerStorageStatus" class="secondary" role="status"></p>
+    <p class="secondary">Custom mapping is optional for supported setups. To customize, choose Add input, strike one pad, cymbal or pedal and release it. Some kits send a button combination for one pad. You can add alternate inputs to the same action. MIDI pitch pads use C4, D4, E4, F4, G4; C5 strums, D5 activates Overdrive, E5 pauses. Vocals supports pitch pads or microphone singing. MIDI requires browser permission; desktop Chrome or Edge is recommended. Unknown device layouts need custom mapping. Stage Tour hardware compatibility still needs testing with a physical kit.</p>
+    <button class="play-button" data-close="controllerDialog">DONE · RETURN TO THE STAGE <span>↗</span></button>
+  </dialog>
+  <script src="audio-drum-bootstrap.js"></script>
+  <script src="audio-drum-core.js"></script>
+  <script src="audio-drum-input.js"></script>
+  <script src="audio-drum-recorder.js"></script>
+  <script src="audio-drum-setup.js"></script>
+  <script src="controller-input.js"></script>
+  <script src="controller-setup.js"></script>
+  <script src="windows-drum-helper.js"></script>
+  <script src="chart-difficulties.js"></script>
+  <script src="roam-reference.js"></script>
+  <script src="hero-reference.js"></script>
+  <script src="track-two-reference.js"></script>
+  <script src="reference-charts.js"></script>
+  <script src="reference-updates.js"></script>
+  <script src="engine.js"></script>
+  <script src="audio-clock.js"></script>
+  <script src="drum-sounds.js"></script>
+  <script src="song-drum-sounds.js"></script>
+  <script src="drum-kit-library.js"></script>
+  <script src="song-sections.js"></script>
+  <script src="playback-tools.js"></script>
+  <script src="background-source.js"></script>
+  <script src="vocal-lyrics.js"></script>
+  <script src="lyric-timing.js"></script>
+  <script src="song-library.js"></script>
+  <script src="demo-catalog.js"></script>
+  <script src="public-demos.js"></script>
+  <script src="chart-exchange.js"></script>
+  <script src="midi-chart.js"></script>
+  <script src="chart-timing.js"></script>
+  <script src="part-charts.js"></script>
+  <script src="authored-chart-reuse.js"></script>
+  <script src="authored-drums.js"></script>
+  <script src="recording-alignment.js"></script>
+  <script src="reviewed-band-source.js"></script>
+  <script src="full-band-packages.js"></script>
+  <script src="community-packs.js"></script>
+  <script src="community-charts.js"></script>
+  <script src="full-band-sources.js"></script>
+  <script src="song-audio.js"></script>
+  <script src="performance-motion.js"></script>
+  <script src="stage-mesh.js"></script>
+  <script src="stage.js"></script>
+  <script src="youtube-background.js"></script>
+  <script src="music-video-search.js"></script>
+  <script src="background-video.js"></script>
+  <script src="sheet-music.js"></script>
+  <script src="highway-styles.js"></script>
+  <script src="drum-source-catalog.js"></script>
+  <script src="additional-drum-sources.js"></script>
+
+<dialog id="chartEditorDialog" class="game-dialog chart-editor-dialog" aria-labelledby="editorTitle">
+ <button id="editorClose" class="close-dialog" aria-label="Close chart editor">×</button><div class="eyebrow">OPTIONAL · MANUAL NOTE EDITOR</div><h2 id="editorTitle">Edit chart</h2>
+ <p>Edit the notes already in your song, or choose <b>Record notes · play along</b> to build your own chart on a blank highway. You can record Drums, Guitar, Bass or Vocals. Preview plays the full song by default; repeating a section is optional. Save edits applies your draft to the selected instrument and difficulty.</p>
+ <label class="editor-mode-label">Chart editor mode<select id="editorMode"><option value="edit">Edit existing notes</option><option value="record">Record notes · play along</option></select></label>
+ <div class="editor-controls"><label>Instrument<select id="editorPart"></select></label><label>Difficulty<select id="editorLevel"></select></label><label>Editor view<select id="editorView"><option value="highway" selected>Highway · like playing</option><option value="timeline">Timeline · precise grid</option></select></label><label>Click tool<select id="editorTool"><option value="select">Select / drag</option><option value="add">Add note</option><option value="delete">Delete note</option></select></label><label>Snap<select id="editorSnap"><option value="0">Off · exact timing</option><option value="0.01">10 ms</option><option value="0.05">50 ms</option><option value="0.1">100 ms</option></select></label></div>
+ <div class="editor-controls"><label>Jump to seconds<input id="editorJumpTime" type="number" min="0" step="0.001" value="66"></label><button id="editorJump" class="quiet">Go to time</button><label>Visible seconds<select id="editorSpan"><option value="2">2 seconds</option><option value="4" selected>4 seconds</option><option value="8">8 seconds</option><option value="16">16 seconds</option></select></label><label>Audio speed<select id="editorRate"><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></label></div>
+ <label>Scroll through song<input id="editorStart" type="range" min="0" max="100" step="0.01" value="0"></label>
+ <div class="tool-actions"><label class="check-option"><input id="editorLoop" type="checkbox">Repeat selected section · optional</label><span id="editorPlayhead" aria-live="off"></span></div>
+<label>Playback position · scrub to edit<input id="editorCursor" type="range" min="0" max="100" step="0.01" value="0"></label><div class="tool-actions"><button id="editorStepBack" class="quiet">← 0.1 s</button><button id="editorStepForward" class="quiet">0.1 s →</button><button id="editorRestartSection" class="quiet">Back to section start</button></div>
+<div class="editor-placement-toolbar"><button id="editorListen" class="quiet">▶ Play preview</button><label class="check-option"><input id="editorLiveDrag" type="checkbox" checked>Move notes while playing</label><button id="editorPlace" class="quiet">＋ Add note on highway</button><button id="editorSelectMode" class="quiet">Select / move notes</button><span id="editorPlacementStatus" role="status" aria-live="polite">Choose Add note on highway, then click a lane.</span></div>
+
+ <section id="editorDrumSoundsPanel" class="editor-record-panel" aria-labelledby="editorDrumSoundsHeading" hidden>
+  <h3 id="editorDrumSoundsHeading">Song drum sounds</h3>
+  <p id="editorReusableDrumKit" class="secondary" hidden></p>
+  <label class="check-option"><input id="editorHearDrums" type="checkbox" checked aria-describedby="editorDrumFeedbackStatus">Hear drum hits while recording</label>
+  <p id="editorDrumFeedbackStatus" class="secondary" role="status">Recording drum sounds on · each pad sounds as you add its note.</p>
+  <label class="check-option"><input id="editorCopyDrumSounds" type="checkbox">Copy this song’s drum sounds · optional</label>
+  <label>Drum sample volume<input id="editorDrumSoundsVolume" type="range" min="0" max="100" step="5" value="65" aria-label="Drum sample volume"></label>
+  <details id="editorCustomDrums"><summary>Upload Drum Audio · optional</summary>
+   <label class="check-option"><input id="editorUseCustomDrums" type="checkbox">Use my uploaded drum sounds</label>
+   <p class="secondary">Upload a whole kit recording to take samples for all colors, or upload individual pad sounds below. These sounds play as you record notes and when you play this chart. Choose your sounds before Start recording, or Stop recording to change them; your recorded notes are kept.</p>
+   <label>Upload Drum Audio · whole kit recording<input id="editorDrumAudio" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorDrumAudioHint editorDrumAudioStatus"></label>
+   <p id="editorDrumAudioHint" class="secondary">Up to 60 seconds / 20 MB. For automatic splitting, include one separate hit in this order: Red Snare → Yellow Hi-hat → Blue Tom → Orange Cymbal → Green Floor tom → Kick. Let each hit ring out before the next. For any other order, choose the color and sample range yourself. This does not add chart notes or replace your song audio.</p>
+   <button id="editorDrumAudioSplit" type="button" class="quiet" aria-describedby="editorDrumAudioSplitStatus" disabled>Split six hits in color order</button>
+   <p id="editorDrumAudioSplitStatus" class="secondary" role="status" aria-live="polite">Automatic splitting needs exactly six separate hits. For repeated hits or any other order, choose the correct sample for each color below.</p>
+   <div class="editor-controls">
+    <label>Color to sample<select id="editorDrumAudioVoice" disabled><option value="snare">Red · Snare</option><option value="hihat">Yellow · Hi-hat</option><option value="tom">Blue · Tom</option><option value="cymbal">Orange · Cymbal</option><option value="floor">Green · Floor tom</option><option value="kick">Purple · Kick</option></select></label>
+    <label>Possible hit<select id="editorDrumAudioHit" disabled></select></label>
+    <label>Sample start (seconds)<input id="editorDrumAudioStart" type="number" min="0" step="0.001" value="0" disabled></label>
+    <label>Sample end (seconds)<input id="editorDrumAudioEnd" type="number" min="0" step="0.001" value="1" disabled></label>
+   </div>
+   <div class="tool-actions"><button id="editorDrumAudioPreview" type="button" class="quiet" disabled>Preview selected drum sample</button><button id="editorDrumAudioAssign" type="button" class="quiet" disabled>Use sample for this color</button></div>
+   <p id="editorDrumAudioStatus" class="secondary" role="status" aria-live="polite">Upload drum audio, choose each color’s sample, then record your notes. Each sample can be 0.025–5 seconds.</p>
+   <p id="editorCustomDrumHint" class="secondary">Choose one short audio file for each pad you want to replace. WAV, MP3, OGG, M4A, FLAC or another browser-supported audio format; 0.025–5 seconds and up to 8 MB each. Preview before saving. When the reusable kit is off, your uploads take priority over copied sounds for their pads. An enabled reusable kit controls Play Track, previews and recording instead; turn it off in Controllers / Drums to use these song samples. Four-lane Green uses Floor tom; Orange is used in five-lane play. Save edits or Add to setlist keeps the sounds with this song and its .riffpack backup. Files stay on this device.</p>
+   <div class="custom-drum-row" style="--drum-color:#ff5269"><label for="editorDrumFile_snare">Red · Snare<input id="editorDrumFile_snare" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorCustomDrumHint editorDrumName_snare"></label><span id="editorDrumName_snare" class="secondary">No sound uploaded</span><div class="tool-actions"><button id="editorDrumPreview_snare" class="quiet" type="button" disabled>Preview Snare</button><button id="editorDrumRemove_snare" class="quiet" type="button" disabled>Remove Snare</button></div></div>
+   <div class="custom-drum-row" style="--drum-color:#ffe45e"><label for="editorDrumFile_hihat">Yellow · Hi-hat<input id="editorDrumFile_hihat" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorCustomDrumHint editorDrumName_hihat"></label><span id="editorDrumName_hihat" class="secondary">No sound uploaded</span><div class="tool-actions"><button id="editorDrumPreview_hihat" class="quiet" type="button" disabled>Preview Hi-hat</button><button id="editorDrumRemove_hihat" class="quiet" type="button" disabled>Remove Hi-hat</button></div></div>
+   <div class="custom-drum-row" style="--drum-color:#54baff"><label for="editorDrumFile_tom">Blue · Tom<input id="editorDrumFile_tom" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorCustomDrumHint editorDrumName_tom"></label><span id="editorDrumName_tom" class="secondary">No sound uploaded</span><div class="tool-actions"><button id="editorDrumPreview_tom" class="quiet" type="button" disabled>Preview Tom</button><button id="editorDrumRemove_tom" class="quiet" type="button" disabled>Remove Tom</button></div></div>
+   <div class="custom-drum-row" style="--drum-color:#ffac48"><label for="editorDrumFile_cymbal">Orange · Cymbal<input id="editorDrumFile_cymbal" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorCustomDrumHint editorDrumName_cymbal"></label><span id="editorDrumName_cymbal" class="secondary">No sound uploaded</span><div class="tool-actions"><button id="editorDrumPreview_cymbal" class="quiet" type="button" disabled>Preview Cymbal</button><button id="editorDrumRemove_cymbal" class="quiet" type="button" disabled>Remove Cymbal</button></div></div>
+   <div class="custom-drum-row" style="--drum-color:#68e477"><label for="editorDrumFile_floor">Green · Floor tom<input id="editorDrumFile_floor" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorCustomDrumHint editorDrumName_floor"></label><span id="editorDrumName_floor" class="secondary">No sound uploaded</span><div class="tool-actions"><button id="editorDrumPreview_floor" class="quiet" type="button" disabled>Preview Floor tom</button><button id="editorDrumRemove_floor" class="quiet" type="button" disabled>Remove Floor tom</button></div></div>
+   <div class="custom-drum-row" style="--drum-color:#bd88ff"><label for="editorDrumFile_kick">Purple · Kick<input id="editorDrumFile_kick" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aac" aria-describedby="editorCustomDrumHint editorDrumName_kick"></label><span id="editorDrumName_kick" class="secondary">No sound uploaded</span><div class="tool-actions"><button id="editorDrumPreview_kick" class="quiet" type="button" disabled>Preview Kick</button><button id="editorDrumRemove_kick" class="quiet" type="button" disabled>Remove Kick</button></div></div>
+   <p id="editorCustomDrumStatus" class="secondary" role="status" aria-live="polite">Upload a drum hit to begin. Existing notes and song audio are kept.</p>
+   <button id="editorDrumAudioDone" type="button" class="quiet">Done · return to recording controls</button>
+  </details>
+  <p id="editorDrumSoundsStatus" class="secondary" role="status" aria-live="polite">Record a take to copy drum samples at your note times.</p>
+  <p class="secondary">Recording pads sound immediately, including on your first take. Copy this song’s drum sounds uses short, filtered samples near your hits; the matching built-in drum supplies recording feedback when a sample is unavailable. Stop refines the copied kit. Preview last take plays copied samples with your notes; Play Track triggers them when you hit a pad. The song audio stays in place. Mixed recordings may contain other instruments; use isolated drums for cleaner samples. Missing copied sounds stay silent during song play. Audio drum recognition uses your real kit’s sound to avoid feedback. Save edits or Add to setlist keeps the copied-sound option, volume and samples with the song, including in .riffpack backups.</p>
+ </section>
+
+ <section id="editorRecordPanel" class="editor-record-panel" aria-labelledby="editorRecordHeading" hidden>
+  <h3 id="editorRecordHeading">Play to add notes</h3>
+  <p>Play along with the uploaded song. Each hit adds a note at the hit line. Stop to preview or edit your take, then choose Add to setlist or Save edits. Undo restores the draft from before the whole take.</p>
+  <div id="editorUploadDrumAudioOption" hidden><button id="editorUploadDrumAudio" type="button" class="quiet" aria-controls="editorCustomDrums">Upload Drum Audio · optional</button><p class="secondary">Use your own drum samples as you play notes into the chart. Stop recording to upload or change sounds, then continue with Current draft · add more notes.</p></div>
+  <div class="editor-controls">
+   <label>Start this take with<select id="editorRecordBase"><option value="blank">Blank highway · replace this difficulty</option><option value="draft">Current draft · add more notes</option></select></label>
+   <label id="editorRecordStyleLabel">Guitar / Bass input<select id="editorRecordStyle"><option value="tap">Tap frets · hold for sustains</option><option value="strum">Hold frets + strum</option></select></label>
+   <label id="editorDrumInputLabel">Drum input<select id="editorDrumInput"><option value="pads">Pads / keys / MIDI controller</option><option value="audio">Learned audio drum kit + keys</option></select></label>
+   <label id="editorVocalInputLabel">Vocal input<select id="editorVocalInput"><option value="keys">Pitch keys</option><option value="sing">Sing pitch notes</option><option value="sing-lyrics">Sing my own notes + lyrics</option></select></label>
+   <label id="editorVocalRangeLabel">Vocal pitch range<select id="editorVocalRange"><option value="48">Low · C3 to C4</option><option value="60">Middle · C4 to C5</option><option value="72">High · C5 to C6</option></select></label>
+   <label>Count-in<select id="editorRecordCountIn"><option value="4">4 beats</option><option value="0">None</option></select></label>
+   <label>Move input earlier (ms)<input id="editorRecordOffset" type="number" min="-1000" max="1000" step="5" value="0"></label>
+  </div>
+  <div id="editorVocalMicPanel" hidden><div class="editor-controls"><label>Microphone setup<select id="editorMicProfile"><option value="automatic">Automatic / any microphone</option><option value="gh-usb">Guitar Hero / Rock Band USB mic</option><option value="phone">Phone / tablet microphone</option></select></label><label>Song playback<select id="editorMicPlayback"><option value="headphones">Headphones</option><option value="speakers">Phone / external speaker</option></select></label><label>Microphone<select id="editorVocalMicDevice"><option value="">Default microphone</option></select></label><button id="editorMicConnect" class="quiet" type="button">Connect microphone</button><button id="editorMicDisconnect" class="quiet" type="button" disabled>Disconnect microphone</button></div><meter id="editorMicLevel" min="0" max="1" value="0" aria-label="Recording microphone signal"></meter><p id="editorMicStatus" role="status" aria-live="polite">Microphone off. Connect it before recording.</p><p class="secondary">Select a Guitar Hero USB mic or the phone microphone, allow mic access, then sing one note at a time. Speaker playback requests echo reduction and lowers backing music during the take. Headphones improve separation. Pitch detection runs on this device and adds notes and holds. Voice audio is not saved in your chart. Choose a range that fits your voice; recorded notes can be edited afterward.</p>
+   <label class="check-option"><input id="editorRecognizeLyrics" type="checkbox">Recognize the words I sing · optional</label>
+   <div id="editorSpeechOptions" hidden><div class="editor-controls"><label>Word recognition<select id="editorSpeechMode"><option value="local">On-device only</option><option value="browser">Browser speech service · may send audio</option></select></label><label>Language<select id="editorSpeechLanguage"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="es-ES">Spanish</option><option value="de-DE">German</option><option value="fr-FR">French</option><option value="it-IT">Italian</option><option value="pt-PT">Portuguese</option><option value="ko-KR">Korean</option></select></label><button id="editorSpeechPrepare" class="quiet" type="button">Enable lyric recognition</button></div><p class="secondary">On-device mode may download a browser language pack. Browser speech service may send microphone audio to your browser’s recognition provider and needs internet. Words use the connected microphone where supported. Singing and word timings are estimates; review them before saving. Lyric recognition never changes pitch notes or scores.</p></div>
+   <button id="editorBrowserSpeech" class="quiet" type="button" hidden>Use browser speech service for lyrics · may send audio</button>
+   <p class="secondary">On a phone, choose Phone / tablet microphone and connect it. If on-device words are unavailable, choose the browser speech service to recognize words; it may send audio to its provider. Phone word recognition uses the system microphone. You can also record pitch notes and type your words.</p>
+   <p class="secondary">Sing my own notes + lyrics records your melody and recognizes any words you sing. Stop recording previews them together; Save edits keeps the words with this song. A blank take replaces the lyric guide. Add to the current draft keeps timed lyrics outside this take. Review and correct recognized words and their estimated timing.</p>
+   <p id="editorSpeechStatus" role="status" aria-live="polite">Word recognition off. You can still sing pitch notes.</p>
+  </div>
+  <p id="editorRecordHint" class="secondary"></p>
+  <div class="tool-actions"><button id="editorRecordStart" class="upload-button" type="button">Start recording</button><button id="editorRecordStop" class="quiet" type="button" disabled>Stop recording</button><span id="editorRecordCount" aria-live="off">0 notes recorded</span></div>
+  <label class="check-option"><input id="editorAutoPreviewTake" type="checkbox" checked>Preview this take after Stop recording · optional</label>
+  <p id="editorRecordState" role="status" aria-live="polite">Choose an instrument and start a take.</p>
+  <p class="secondary">Blank highway replaces only this difficulty when saved. Other saved difficulties and parts keep their notes. A new instrument gets playable difficulties from your first take. The recording follows the current position and audio speed; section repeat is turned off while recording.</p>
+ </section>
+
+ <section id="editorLyricsPanel" class="editor-lyrics-panel" aria-labelledby="editorLyricsHeading" hidden>
+  <h3 id="editorLyricsHeading">Lyrics to sing along · optional</h3>
+  <label class="check-option"><input id="editorShowLyrics" type="checkbox" checked>Show lyrics with the vocal highway</label>
+  <details><summary>Find, add or correct lyrics</summary><div class="editor-controls"><label>Song title<input id="editorLyricsTitle" type="text" maxlength="200"></label><label>Artist<input id="editorLyricsArtist" type="text" maxlength="200"></label><button id="editorFindLyrics" class="quiet" type="button">Find lyrics</button></div><p class="secondary">Find lyrics searches LRCLIB using title, artist and this recording’s length. Original songs can use your own pasted words. Timed LRC lyrics follow the song; plain lyrics are an untimed guide.</p><label for="editorLyricsText">Lyrics or timed LRC text</label><textarea id="editorLyricsText" rows="5" maxlength="24000" placeholder="Paste lyrics, or timed lines such as [00:12.50]Your opening line"></textarea><button id="editorUseLyrics" class="quiet" type="button">Use these lyrics in draft</button><a id="editorLyricsSource" target="_blank" rel="noopener noreferrer" hidden>Lyrics source: LRCLIB</a></details>
+  <p id="editorLyricsStatus" role="status" aria-live="polite">Add lyrics or find them by title and artist.</p>
+  <details id="editorTranscriptPanel" hidden><summary>Review my sung words</summary><p class="secondary">Sing my own notes + lyrics adds these words to the draft automatically after Stop recording. Correct them here, preview, then Save edits. In pitch-only recording, use the button below to attach recognized words.</p><label for="editorTranscript">Recognized lyric draft</label><textarea id="editorTranscript" rows="4" maxlength="24000"></textarea><button id="editorUseTranscript" class="quiet" type="button">Use recognized words as lyrics</button></details>
+ </section>
+ <details id="editorInstructionPanel" class="editor-instructions"><summary>Tell the editor what to do · optional</summary>
+ <p>Type an edit below, review the exact notes and times, then apply it to your draft. Instructions affect only this instrument and difficulty. “First”, “third”, “both” and “all” refer to notes in the visible section. Choose a note first to use “selected note”.</p>
+ <label for="editorInstruction">Your instruction</label><textarea id="editorInstruction" rows="2" maxlength="500" placeholder="Add a red snare at 1:06.2"></textarea>
+ <p class="secondary">Examples: <b>add red at 1:06.2</b> · <b>remove the third red</b> · <b>move both blue notes earlier by 80 ms</b> · <b>change selected note to green</b> · <b>fill at 1:06 red red blue green every 0.18 seconds</b>. A fill replaces existing hits inside its shown time range; unspecified spacing uses half a beat.</p>
+ <div class="tool-actions"><button id="editorReviewInstruction" class="quiet">Review instruction</button><button id="editorApplyInstruction" class="quiet" disabled>Apply reviewed change</button></div>
+ <p id="editorInstructionReview" role="status" aria-live="polite"></p>
+ </details>
+
+ <div id="editorCaptureBar" class="editor-capture-bar" hidden><strong id="editorCaptureLabel">Recording</strong><span id="editorCaptureCount" aria-live="off">0 notes</span><button id="editorCaptureStop" class="quiet" type="button">Stop recording</button></div>
+ <div id="editorTakeReview" class="editor-take-review" hidden><button id="editorPreviewTake" class="upload-button" type="button">Preview last take</button><button id="editorAddToSetlist" class="upload-button" type="button" disabled>Add to setlist</button><span id="editorTakeRange" role="status" aria-live="polite"></span><p class="secondary">Add to setlist saves audio + charts and returns to Your setlist. Save edits keeps the editor open.</p></div>
+ <div id="editorLyricsGuide" class="vocal-lyric-guide" hidden><strong id="editorLyricsGuideLabel">Lyrics</strong><p id="editorLyricsCurrent"></p><p id="editorLyricsNext" class="secondary"></p><p id="editorHeardWords" class="secondary" aria-live="polite"></p></div>
+ <canvas id="editorCanvas" width="900" height="430" role="img" tabindex="0" aria-label="Editable chart timeline"></canvas>
+ <div id="editorRecordPads" class="editor-record-pads" aria-label="Play notes into your chart" hidden></div>
+ <p class="secondary">In Record notes mode, use the keys, a mapped controller or the colored pads below the highway to play notes into your draft. In Edit existing notes mode, Play preview shows your saved notes moving with the audio. With Move notes while playing enabled, drag a note without stopping the song. Choose <b>Add note on highway</b> to click a lane and position, or use <b>Add at entered time</b> below. Simultaneous drum hits share a time in separate lanes.</p>
+ <div class="editor-controls"><label>Note time (seconds)<input id="editorTime" type="number" min="0" step="0.001"></label><label>Lane<select id="editorLane"></select></label><label id="editorDurationLabel">Sustain (seconds)<input id="editorDuration" type="number" min="0" step="0.001" value="0"></label><button id="editorAddAtTime" class="quiet">Add at entered time</button><button id="editorUpdate" class="quiet" disabled>Update selected note</button><button id="editorDelete" class="quiet">Delete selected</button></div>
+ <div class="tool-actions"><button id="editorNudgeEarlier" class="quiet">← 10 ms earlier</button><button id="editorNudgeLater" class="quiet">10 ms later →</button><button id="editorUndo" class="quiet">Undo</button><button id="editorRedo" class="quiet">Redo</button></div>
+ <details><summary>Notes in this section · select to edit</summary><div id="editorNotes" class="editor-note-list"></div></details>
+ <p id="editorStatus" role="status" aria-live="polite"></p><div class="tool-actions"><button id="editorSave" class="upload-button">Save edits</button><button id="editorExport" class="quiet">Export Riffpack backup</button></div><p class="secondary">Edits stay in a draft until Save edits succeeds. Close to discard unsaved edits. Save, then export a backup to keep a copy.</p>
+</dialog>
+
+  <script src="chart-instructions.js"></script>
+  <script src="chart-performance.js"></script>
+  <script src="chart-editor.js"></script>
+  <script src="game.js"></script>
+  <script src="offline-assets.js"></script>
+  <script src="offline.js"></script>
+  <!-- Cloudflare Web Analytics: cookieless visitor and page-performance statistics only. -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"ca537a215b944d4ab0a364c6e8f5665c"}'></script>
+</body>
+</html>

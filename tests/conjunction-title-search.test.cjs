@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const C=require('../dist/community-charts.js'),A=require('../dist/song-audio.js'),L=require('../dist/song-library.js'),F=require('./helpers/community-fixture.cjs'),B=require('./helpers/bundled-audio.cjs'),{container}=require('./helpers/reference-container.cjs');
+const C=require('../public/community-charts.js'),A=require('../public/song-audio.js'),L=require('../public/song-library.js'),F=require('./helpers/community-fixture.cjs'),B=require('./helpers/bundled-audio.cjs'),{container}=require('./helpers/reference-container.cjs');
 const title='Broken, Beat & Scarred',artist='Metallica',row={...F.row,name:title,artist,icon:'ghmdlc'},metadata={name:title,artist,icon:'ghmdlc',five_lane_drums:'True'},files={'notes.mid':F.fullMidi(),'song.opus':Buffer.from([1,7,8]),'drums.opus':Buffer.from([2,8,9])};
 const q={title:'Broken Beat and Scarred',artist,parts:['drums'],chartOnly:true,includeAudio:true};
 function network(overrides={}){

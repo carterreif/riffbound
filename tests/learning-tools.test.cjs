@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const E=require('../dist/engine.js'),T=require('../dist/playback-tools.js');
+const E=require('../public/engine.js'),T=require('../public/playback-tools.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),prefix=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',prefix+'\nreturn {setup,until};')(createRequire(adapter));
 const notes=[{lane:0,time:5,duration:0},{lane:1,time:6,duration:0},{lane:2,time:7,duration:0}];
 async function appFor(options={}){const app=setup({chartFixture:notes,...options});await app.radios.difficulty[3].emit('change');await app.upload();return app;}

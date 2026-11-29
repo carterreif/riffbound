@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const C=require('../dist/community-charts.js'),A=require('../dist/recording-alignment.js'),Reuse=require('../dist/authored-chart-reuse.js'),D=require('../dist/chart-difficulties.js'),F=require('./helpers/community-fixture.cjs'),{container}=require('./helpers/reference-container.cjs');
+const C=require('../public/community-charts.js'),A=require('../public/recording-alignment.js'),Reuse=require('../public/authored-chart-reuse.js'),D=require('../public/chart-difficulties.js'),F=require('./helpers/community-fixture.cjs'),{container}=require('./helpers/reference-container.cjs');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 function noise(seconds=40,seed=1){let s=seed;return Float32Array.from({length:Math.round(seconds*22050)},()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return (s/2**32-.5)*.3;});}
 const target=noise(),wrong=noise(40,999),data=s=>Buffer.from(s.buffer,s.byteOffset,s.byteLength);

@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js');
-const E=require('../dist/engine.js');
+const {analyze}=require('../public/autochart.js');
+const E=require('../public/engine.js');
 const {measureChart}=require('./chart-metrics.cjs');
 const {irregular,staggered}=require('./fixtures/independent-timing.cjs');
 

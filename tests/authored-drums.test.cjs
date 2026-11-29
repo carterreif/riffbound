@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const A=require('../dist/authored-drums.js'),bundle=require('../dist/charts/king-nothing-drums.json'),X=require('../dist/chart-exchange.js'),D=require('../dist/chart-difficulties.js');
+const A=require('../public/authored-drums.js'),bundle=require('../public/charts/king-nothing-drums.json'),X=require('../public/chart-exchange.js'),D=require('../public/chart-difficulties.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0];
 const {setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
-const L=require('../dist/song-library.js'),fetchBundle=async()=>({ok:true,json:async()=>bundle});
+const L=require('../public/song-library.js'),fetchBundle=async()=>({ok:true,json:async()=>bundle});
 function oldRecording(){
  const source=A.result(bundle,A.alignment.duration),charts={...source.charts};
  for(const part of ['guitar','bass','vocals'])charts[part]=D.build([{lane:0,time:2,duration:0}],part,.5);
@@ -41,7 +41,7 @@ test('King Nothing source contains only its own Drum track at all four authored 
  for(const level of D.LEVELS){assert.deepEqual(result.charts.drums[level],bundle.charts.drums[level]);assert.notEqual(result.charts.drums[level],bundle.charts.drums[level]);}
  assert.deepEqual([...new Set(result.charts.drums.expert.map(n=>n.lane))].sort(),[0,1,2,3,4,5]);
  assert.equal(result.quality.communityReferences.drums.part,'drums');assert.equal(result.quality.audioReviews.drums.timingVerified,false);
- const text=fs.readFileSync(require.resolve('../dist/charts/king-nothing-drums.chart'),'utf8'),parsed=X.parse(text,{drumLayout:'five'});
+ const text=fs.readFileSync(require.resolve('../public/charts/king-nothing-drums.chart'),'utf8'),parsed=X.parse(text,{drumLayout:'five'});
  assert.deepEqual(Object.keys(parsed.charts),['drums']);
  for(const level of D.LEVELS)parsed.charts.drums[level].forEach((n,i)=>{assert.equal(n.lane,bundle.charts.drums[level][i].lane);assert.ok(Math.abs(n.time-bundle.charts.drums[level][i].time)<.0001);});
 });
@@ -50,7 +50,7 @@ test('a wrong recording or a malformed source cannot replace current charts',()=
  const missing=structuredClone(bundle);delete missing.charts.drums.hard;assert.throws(()=>A.result(missing,328),/incomplete/);
  const wrong=structuredClone(bundle);wrong.charts.drums.expert[0].duration=1;assert.throws(()=>A.result(wrong,328),/does not fit/);
 });
-for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} King Nothing repair replaces every Drum difficulty and keeps Guitar, Bass, Vocals and audio across reopen and reuse`,async()=>{
+for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} King Nothing repair replaces every Drum difficulty and keeps Guitar, Bass, Vocals and audio across reopen; a new upload returns to audio charting`,async()=>{
  const samples=new Float32Array(22050*328),parts=['guitar','drums','bass','vocals'];
  const app=setup({mobile,audioSamples:samples,chartFixture:part=>D.build([{lane:parts.indexOf(part),time:1,duration:0} ],part,.5),browserOverrides:{RiffAuthoredDrums:{load:async(id,duration)=>{assert.equal(id,'king-nothing');return A.result(bundle,duration);}}}}),n=app.nodes;
  n.chartScope.value='whole';await app.upload('05 Track 5.wav');await until(()=>!n.saveCurrentButton.disabled);
@@ -64,7 +64,7 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} King Nothing
  assert.deepEqual(app.requests,parts);assert.equal(app.decodes,1);
  const fresh=setup({mobile,chartFixture:[],savedSongs:app.savedSongs,audioSamples:samples});await until(()=>fresh.nodes.setlistEntries.children.length===2);await fresh.nodes.setlistEntries.children[1].click();assert.equal(fresh.nodes.playPartDrums['aria-pressed'],'true');assert.deepEqual(fresh.requests,[]);
  n.chartScope.value='single';await app.radios.chartTarget.find(r=>r.value==='drums').emit('change');await app.upload('05 Track 5.wav');await until(()=>!n.saveCurrentButton.disabled);
- assert.deepEqual(app.requests,parts,'Reupload uses the saved authored Drum part');assert.equal([...app.savedSongs.values()][0].charts.drums.expert.length,1711);
+ assert.deepEqual(app.requests,[...parts,'drums'],'A new upload explicitly generates Drums from audio');assert.equal([...app.savedSongs.values()][0].quality.imports.drums,undefined);assert.equal([...app.savedSongs.values()][0].quality.audioReviews.drums.chartOrigin,'audio-only-v1');
 });
 test('failed Drum source download keeps every chart and current playback selection',async()=>{
  const app=setup({chartFixture:[{lane:0,time:1,duration:0}],browserOverrides:{RiffAuthoredDrums:{load:async()=>{throw Error('Offline chart download failed');}}}}),n=app.nodes;

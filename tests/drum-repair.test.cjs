@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const D=require('../dist/chart-difficulties.js'),L=require('../dist/song-library.js'),E=require('../dist/engine.js'),P=require('../dist/part-charts.js'),C=require('../dist/community-charts.js');
+const D=require('../public/chart-difficulties.js'),L=require('../public/song-library.js'),E=require('../public/engine.js'),P=require('../public/part-charts.js'),C=require('../public/community-charts.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0];
 const {setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const plain=value=>JSON.parse(JSON.stringify(value));

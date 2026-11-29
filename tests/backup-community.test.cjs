@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const L=require('../dist/song-library.js'),C=require('../dist/community-charts.js'),D=require('../dist/chart-difficulties.js'),F=require('./helpers/community-fixture.cjs');
+const L=require('../public/song-library.js'),C=require('../public/community-charts.js'),D=require('../public/chart-difficulties.js'),F=require('./helpers/community-fixture.cjs');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const copy=x=>JSON.parse(JSON.stringify(x));
 async function backup(){

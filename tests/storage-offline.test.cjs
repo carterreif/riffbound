@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const root=path.join(__dirname,'../dist'),code=name=>fs.readFileSync(path.join(root,name),'utf8');
+const root=path.join(__dirname,'../public'),code=name=>fs.readFileSync(path.join(root,name),'utf8');
 
 const {storage}=require('./helpers/song-storage.cjs');
 const song=()=>({id:'a'.repeat(64),title:'My song',instrument:'drums',musicEnd:10,bpm:120,beat:.5,charts:{drums:{easy:[],normal:[],expert:[]}},waveform:[.5],audioBlob:new Blob(['audio'],{type:'audio/wav'})});

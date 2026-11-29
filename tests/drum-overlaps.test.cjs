@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js'),L=require('../dist/song-library.js');
+const {analyze}=require('../public/autochart.js'),L=require('../public/song-library.js');
 const {fixture}=require('./fixtures/open-hat-identity.cjs'),{measureChart}=require('./chart-metrics.cjs');
 function check(f,r,minHats=f.expected.filter(e=>e.lane===1).length){
  const expert=r.charts.drums.expert;

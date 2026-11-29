@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0];
 const {setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
-const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),L=require('../dist/song-library.js');
+const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),L=require('../public/song-library.js');
 const identity={title:'Fixture Song',artist:'Fixture Artist'},query={...identity,parts:['drums'],chartOnly:true};
 const game={...F.row,icon:'ghm'},network=()=>F.network({rows:[game],container:F.sng(undefined,{prefix:0})});
 async function enterName(app,part='drums'){
@@ -117,4 +117,11 @@ test('setlist discovery stops on an access block without alternate hosts or furt
 for(const part of ['bass','vocals'])test(`matching game-setlist discovery retrieves its own ${part} track behind a custom-only result`,async()=>{
  const custom={...F.row,md5:'b'.repeat(32)},net=network();const fetcher=(url,options)=>url.includes('/search')?Promise.resolve(new Response(JSON.stringify({data:JSON.parse(options.body).charter?[game]:[custom],found:1}),{status:201})):net.fetcher(url,options);
  const result=await C.lookup({...query,parts:[part],fetcher});assert.ok(result.charts[part].expert.length);assert.equal(result.references[part].setlist,'Guitar Hero: Metallica');assert.deepEqual(Object.keys(result.charts),[part]);
+});
+
+test('Add a song defaults to existing-chart search each time it opens',async()=>{
+ const {app}=searchedApp(),n=app.nodes;await n.addSongButton.click();assert.equal(n.addChartSource.value,'authored');n.addChartSource.value='audio';await n.addChartSource.emit('change');n.addSongDialog.close();await n.addSongButton.click();assert.equal(n.addChartSource.value,'authored');
+});
+test('an older cached page without the new source selector still finds existing charts by name',async()=>{
+ const {app,storage}=searchedApp({missingControls:['addChartSource','addChartSourceGroup']});await enterName(app);await app.nodes.confirmAddSong.click();const rows=await storage.library.list();assert.equal(rows.length,1);const saved=await storage.library.get(rows[0].id);assert.ok(saved.quality.imports.drums);assert.deepEqual(app.requests,[]);
 });

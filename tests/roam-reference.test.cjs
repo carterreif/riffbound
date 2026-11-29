@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),{createRequire}=require('node:module');
-const R=require('../dist/reference-charts.js'),A=require('../dist/autochart.js'),U=require('../dist/reference-updates.js'),E=require('../dist/engine.js'),L=require('../dist/song-library.js');
+const R=require('../public/reference-charts.js'),A=require('../public/autochart.js'),U=require('../public/reference-updates.js'),E=require('../public/engine.js'),L=require('../public/song-library.js');
 const id='53dd7e8d5503db94988872300a29932c41e7174560d49d72fa6f7068af6b7e88',duration=433.62603174603174;
 const oldImportId='879c0b06eab2c25c790911ca170a24e6dd489639a7f368aa371e0fe3b2e1cdfe';
 const reference=()=>R.match(id,duration),charts=()=>A.buildMatchedCharts(reference(),duration).drums;
@@ -42,7 +42,7 @@ test('only the fingerprinted older curated Roam import upgrades; edited/current/
  for(const change of [s=>s.quality={imports:{drums:{id:'edited',filename:'Roam-WAV-reviewed.chart'}}},s=>s.quality={imports:{drums:reference().currentImport}},s=>s.quality={scoreRevision:99},s=>s.id='f'.repeat(64),s=>s.musicEnd+=1,s=>delete s.charts.drums]){const s=original();change(s);assert.equal(U.upgrade(s),s);}
 });
 test('Roam reference is available in browser, worker and offline asset loading paths',()=>{
- const html=fs.readFileSync(require.resolve('../dist/index.html'),'utf8'),worker=fs.readFileSync(require.resolve('../dist/reference-charts.js'),'utf8'),offline=fs.readFileSync(require.resolve('../dist/offline-assets.js'),'utf8');
+ const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8'),worker=fs.readFileSync(require.resolve('../public/reference-charts.js'),'utf8'),offline=fs.readFileSync(require.resolve('../public/offline-assets.js'),'utf8');
  assert.ok(html.indexOf('src="roam-reference.js"')<html.indexOf('src="reference-charts.js"'));assert.match(worker,/importScripts\('roam-reference\.js'\)/);assert.match(offline,/'roam-reference\.js'/);const version=Number(html.match(/Game version (\d+)/)?.[1]);assert.ok(version>=42);assert.ok(offline.includes(`riffbound-offline-v${version}-`),'Game and cached asset versions must agree');
 });
 

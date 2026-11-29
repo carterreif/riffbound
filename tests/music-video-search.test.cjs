@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),V=require('../dist/music-video-search.js');
+const test=require('node:test'),assert=require('node:assert/strict'),V=require('../public/music-video-search.js');
 const row={strTrack:'Wish',strArtist:'Nine Inch Nails',strMusicVid:'http://www.youtube.com/watch?v=dQw4w9WgXcQ'};
 const fetcher=rows=>async()=>new Response(JSON.stringify({track:rows}));
 test('exact song and artist metadata yields only a canonical YouTube link',async()=>{

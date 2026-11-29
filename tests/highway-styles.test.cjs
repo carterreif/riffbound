@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{createRequire}=require('node:module');
-const H=require('../dist/highway-styles.js'),E=require('../dist/engine.js'),L=require('../dist/song-library.js');
+const H=require('../public/highway-styles.js'),E=require('../public/engine.js'),L=require('../public/song-library.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 function drawing(){const commands=[],ctx=new Proxy({},{set(o,k,v){commands.push([k,v]);o[k]=v;return true;},get:(o,k)=>k in o?o[k]:(...args)=>commands.push([k,...args])});const point=(lane,z)=>({x:320+(lane-2)*(90+450*z)/5,y:100+400*z,w:(90+450*z)/5});return {commands,ctx,point};}
 test('every game-inspired surface is clipped, bounded, visibly distinct and stays static with reduced motion',()=>{
@@ -7,14 +7,14 @@ test('every game-inspired surface is clipped, bounded, visibly distinct and stay
  const later=drawing();H.draw(later.ctx,style,{point:later.point,lanes:5,time:99,reducedMotion:true});assert.equal(JSON.stringify(later.commands),signature);
  }
  assert.equal(H.get('removed-or-corrupt-style').id,'riffbound');assert.equal(H.get('__proto__').id,'riffbound');
- const browser={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../dist/highway-styles.js'),'utf8'),browser);assert.equal(browser.window.RiffHighwayStyles.STYLES.length,13);
+ const browser={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../public/highway-styles.js'),'utf8'),browser);assert.equal(browser.window.RiffHighwayStyles.STYLES.length,13);
 });
 test('the real dropdown saves its choice, restores across reloads and is available for every instrument',async()=>{
  const app=setup({chartFixture:[],preferences:{volume:.4,timingOffset:35},browserOverrides:{RiffHighwayStyles:H}}),n=app.nodes;
  n.highwayStyle.value='metallica';await n.highwayStyle.emit('change');app.tick(1);assert.equal(n.highway.dataset.highwayStyle,'metallica');assert.match(n.highwayStyleHint.textContent,/Saved on this browser/);const saved=JSON.parse(app.writes.at(-1)[1]);assert.equal(saved.highwayStyle,'metallica');assert.equal(saved.volume,.4);assert.equal(saved.timingOffset,35);
  for(const part of ['drums','bass','vocals','guitar']){await app.radios.instrument.find(r=>r.value===part).emit('change');assert.equal(n.highwayStyle.hidden,false);assert.equal(n.highwayStyle.disabled,false);assert.equal(n.highwayStyle.value,'metallica');}
  const fresh=setup({chartFixture:[],preferences:saved,browserOverrides:{RiffHighwayStyles:H}});assert.equal(fresh.nodes.highwayStyle.value,'metallica');const corrupt=setup({chartFixture:[],preferences:{highwayStyle:'missing'},browserOverrides:{RiffHighwayStyles:H}});assert.equal(corrupt.nodes.highwayStyle.value,'riffbound');
- const html=fs.readFileSync(require.resolve('../dist/index.html'),'utf8'),select=html.match(/<select id="highwayStyle"[\s\S]*?<\/select>/)[0];for(const s of H.STYLES)assert.ok(select.includes('value="'+s.id+'"'));assert.ok(html.indexOf('id="highwayStyle"')<html.indexOf('id="backgroundButton"'));
+ const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8'),select=html.match(/<select id="highwayStyle"[\s\S]*?<\/select>/)[0];for(const s of H.STYLES)assert.ok(select.includes('value="'+s.id+'"'));assert.ok(html.indexOf('id="highwayStyle"')<html.indexOf('id="backgroundButton"'));
 });
 for(const part of ['guitar','bass','vocals','drums'])for(const layout of part==='drums'?['four','five']:['five'])test(`${part} ${layout}-lane gameplay keeps timing, notes and score while every highway changes`,async()=>{
  const count=layout==='four'?4:5,notes=Array.from({length:count},(_,lane)=>({time:1,lane,duration:0})),record=L.validate({id:'f'.repeat(64),title:'Highway test',artist:'Test',instrument:part,musicEnd:16,bpm:120,beat:.5,charts:{[part]:E.Difficulties.build(notes,part,.5)},quality:{drumLayout:layout},audioBlob:new Blob([new Uint8Array([1,2,3])])});record.audioBlob=new Blob([new Uint8Array([1,2,3])]);const app=setup({chartFixture:[],savedSongs:new Map([[record.id,record]]),browserOverrides:{RiffHighwayStyles:H}}),n=app.nodes;

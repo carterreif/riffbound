@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const A=require('../dist/autochart.js'),D=require('../dist/chart-difficulties.js'),L=require('../dist/song-library.js');
+const A=require('../public/autochart.js'),D=require('../public/chart-difficulties.js'),L=require('../public/song-library.js');
 const {fixture}=require('./fixtures/quiet-attacks.cjs'),{measureChart}=require('./chart-metrics.cjs'),{storage}=require('./helpers/song-storage.cjs');
 
 for(const [instrument,lane,gain,spacing] of [
@@ -35,7 +35,7 @@ test('a soft pickup cannot displace the strong backbeat on simpler difficulties'
 });
 
 test('ghost notes use the same pad, hit window and scoring as other Expert hits',()=>{
-  const E=require('../dist/engine.js');
+  const E=require('../public/engine.js');
   for(const lane of [0,1,2,3,4,5]){
     const normal=new E.Session('expert','tap','drums',{notes:[{lane,time:1,duration:0}],musicEnd:3});
     const quiet=new E.Session('expert','tap','drums',{notes:[{lane,time:1,duration:0,ghost:true,velocity:.04}],musicEnd:3});
@@ -55,7 +55,7 @@ test('ghost dynamics survive chunked save, fresh reopen, export and import; malf
 });
 
 test('quiet-note rendering keeps the colored gem and adds a hollow marker to gems and kicks',()=>{
-  const code=fs.readFileSync(require.resolve('../dist/game.js'),'utf8'),calls=[];
+  const code=fs.readFileSync(require.resolve('../public/game.js'),'utf8'),calls=[];
   const ctx=new Proxy({ellipse:(...args)=>calls.push(args),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
   const sandbox={ctx,point:lane=>({x:lane*100,y:200,w:100}),instrument:'drums',E:{KICK_COLOR:'#aa55dd'}};
   vm.createContext(sandbox);vm.runInContext(code.slice(code.indexOf('  function noteHead('),code.indexOf('  function draw(')),sandbox);

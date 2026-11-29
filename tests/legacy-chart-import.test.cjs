@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const M=require('../dist/midi-chart.js'),C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs');
+const M=require('../public/midi-chart.js'),C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs');
 const payload=Buffer.from([0x50,0x53,0,0,255,4,0,0xf7]);
 const annotated=()=>F.midi([{name:'PART GUITAR',events:[
  {tick:480,data:Buffer.from([0x90,96,100])},

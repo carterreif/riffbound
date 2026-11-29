@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const D=require('../dist/chart-difficulties.js'),E=require('../dist/engine.js'),A=require('../dist/autochart.js'),L=require('../dist/song-library.js');
+const D=require('../public/chart-difficulties.js'),E=require('../public/engine.js'),A=require('../public/autochart.js'),L=require('../public/song-library.js');
 const pitches=[52,57,60,64,69];
 function dense(instrument){
   const notes=Array.from({length:100},(_,i)=>({time:1+i*.06,lane:i%5,...(instrument!=='drums'?{pitch:pitches[i%5]}:{}),duration:0}));
@@ -55,7 +55,7 @@ test('malformed Medium and Hard notes are rejected rather than hidden by migrati
   for(const level of ['medium','hard'])for(const note of [{time:NaN,lane:0,duration:0},{time:1,lane:8,duration:0},{time:7,lane:0,duration:4}])assert.throws(()=>L.validate({...base,charts:{guitar:{...base.charts.guitar,[level]:[note]}}}),/invalid note/);
 });
 test('the matched In Bloom chart has four arrangements and applies reviewed upper charts while keeping four increasing difficulty counts',()=>{
-  const r=require('../dist/reference-charts.js').match('551b1a24c46298a1467c11c1cceffa5e7fb7cc6be63c16a378a34b755b7960c3',272.66185941043085);
+  const r=require('../public/reference-charts.js').match('551b1a24c46298a1467c11c1cceffa5e7fb7cc6be63c16a378a34b755b7960c3',272.66185941043085);
   const charts=A.buildMatchedCharts(r,272.66185941043085).drums;
   assert.equal(charts.expert.length,1401);
   for(const [i,level] of D.LEVELS.entries()){

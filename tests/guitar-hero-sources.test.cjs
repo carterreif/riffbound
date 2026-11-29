@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs'),L=require('../dist/song-library.js');
+const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs'),L=require('../public/song-library.js');
 const identity={title:'Fixture Song',artist:'Fixture Artist'},parts=['guitar','drums','bass','vocals'],query={filename:'Fixture Artist - Fixture Song.wav',duration:16,parts};
 const verified=async({parts})=>Object.fromEntries(parts.map(part=>[part,{status:'aligned',referenceInstrument:part,shiftSeconds:0,message:'Own recording matched.'}]));
 const pack=(icon,data=F.fullMidi())=>F.sng(data,{metadata:{name:identity.title,artist:identity.artist,icon,five_lane_drums:'True',delay:'0'}});
@@ -59,8 +59,8 @@ test('a blocked supplemental search stops catalog/download requests without tryi
  const r=await C.lookup({...query,fetcher});assert.deepEqual(r.charts,{});assert.equal(searches.length,4);assert.match(r.message,/Could not fetch/);
 });
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
-for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} future Drums upload selects a game chart, saves it and reopens with its source`,async()=>{
+for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} title/artist Drums search selects a game chart, saves it and reopens with its source`,async()=>{
  const game={...F.row,icon:'ghm',md5:'b'.repeat(32)},net=F.network({rows:[F.row,game],containers:{[F.row.md5]:F.sng(),[game.md5]:pack('ghm')}}),app=setup({mobile,chartFixture:[],browserOverrides:{RiffCommunityCharts:{identify:C.identify,lookup:q=>C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher})}}});
- await app.nodes.libraryUploadDrums.click();await app.upload(query.filename);await until(()=>!app.nodes.saveCurrentButton.disabled);const song=[...app.savedSongs.values()][0];assert.deepEqual(app.requests,[]);assert.deepEqual(Object.keys(song.charts),['drums']);assert.equal(song.quality.communityReferences.drums.game,'Guitar Hero: Metallica');assert.match(app.nodes.chartDetails.textContent,/Guitar Hero: Metallica/);
+ await app.nodes.addSongButton.click();app.nodes.addSongPart.value='drums';const identity=C.identify(query.filename);app.nodes.addLookupTitle.value=identity.title;app.nodes.addLookupArtist.value=identity.artist;await app.nodes.addLookupArtist.emit('input');await app.nodes.confirmAddSong.click();await until(()=>!app.nodes.saveCurrentButton.disabled);const song=[...app.savedSongs.values()][0];assert.deepEqual(app.requests,[]);assert.deepEqual(Object.keys(song.charts),['drums']);assert.equal(song.quality.communityReferences.drums.game,'Guitar Hero: Metallica');assert.match(app.nodes.chartDetails.textContent,/Guitar Hero: Metallica/);
  const fresh=setup({mobile,chartFixture:[],savedSongs:app.savedSongs});await until(()=>fresh.nodes.setlistEntries.children.length===2);await fresh.nodes.setlistEntries.children[1].click();assert.equal(fresh.body.classList.contains('is-drums'),true);assert.deepEqual(fresh.requests,[]);
 });

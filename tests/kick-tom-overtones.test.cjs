@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('../dist/autochart.js');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../public/autochart.js');
 function fixture({tom=false,harmonic=false}={}){
  const sr=22050,samples=new Float32Array(sr*5),events=[];
  for(const time of [.6,1.3,2,2.7,3.4]){

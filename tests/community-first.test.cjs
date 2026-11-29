@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const C=require('../dist/community-charts.js'),D=require('../dist/chart-difficulties.js'),{row,network}=require('./helpers/community-fixture.cjs');
+const C=require('../public/community-charts.js'),D=require('../public/chart-difficulties.js'),{row,network}=require('./helpers/community-fixture.cjs');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 test('matching guitar/bass/vocals package reports available parts and never supplies Drums from its pro_drums flag',async()=>{
  const candidate={...row,pro_drums:true,five_lane_drums:false,notesData:{hasVocals:true,noteCounts:row.notesData.noteCounts.filter(n=>n.instrument!=='drums')}};

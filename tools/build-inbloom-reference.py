@@ -75,7 +75,7 @@ for time in config['onsets']:
 notes = [n for n in notes if not (n[1] == 3 and any(abs(n[0] - time) < .003 for time in config['rejectedCymbalTimes']))]
 chart = {key: config[key] for key in ['audioId', 'duration', 'bpm', 'offset', 'label', 'waveform']}
 chart['hits'] = [[round(time * 1000), lane, round(strength, 3)] for time, lane, strength in sorted(notes, key=lambda n: (n[0], n[1]))]
-source = (root / 'dist/reference-charts.js').read_text()
+source = (root / 'public/reference-charts.js').read_text()
 source, count = re.subn(r'  const chart=.*?;\n', lambda _: '  const chart=' + json.dumps(chart, separators=(',', ':')) + ';\n', source, count=1)
 assert count == 1
 Path(args.output).write_text(source)

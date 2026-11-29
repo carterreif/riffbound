@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const Reuse=require('../dist/authored-chart-reuse.js'),D=require('../dist/chart-difficulties.js'),L=require('../dist/song-library.js');
+const Reuse=require('../public/authored-chart-reuse.js'),D=require('../public/chart-difficulties.js'),L=require('../public/song-library.js');
 const parts=['guitar','bass','drums','vocals'],id='a'.repeat(64);
 function song(){
  const charts=Object.fromEntries(parts.map((part,i)=>[part,D.build([{lane:i,time:1+i,duration:part==='vocals'?.2:0,...(part==='vocals'?{pitch:60}:{})}],part,.5)]));
@@ -24,7 +24,7 @@ test('legacy authored imports retain their shared tempo scoped to their own part
  assert.deepEqual(r.quality.chartTimings.bass,s.quality.chartTiming);assert.equal(r.charts.guitar,undefined);assert.equal(r.charts.drums,undefined);
 });
 const adapterFile=require.resolve('./upload-flow.test.cjs'),adapterCode=fs.readFileSync(adapterFile,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',adapterCode+'\nreturn {setup,until};')(createRequire(adapterFile));
-const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs');
+const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs');
 for(const mobile of [false,true])for(const part of parts)test(`${mobile?'mobile':'desktop'} ${part}: authored upload survives offline same-audio reupload and fresh reopen without lookup or analysis`,async()=>{
  const net=F.network(),requests=[];let offline=false;
  const browserOverrides={RiffCommunityCharts:{lookup:async q=>{requests.push([...q.parts]);assert.ok(!offline,'Saved authored parts must not need a fresh lookup');return C.lookup({...F.verifiedLookup(q),fetcher:net.fetcher});}}};

@@ -1,0 +1,51 @@
+{
+  "name": "riffbound-windows",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Riffbound Windows with integrated Rock Band instrument bridge",
+  "author": "Riffbound",
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.2.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "net.riffbound.windows",
+    "productName": "Riffbound",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "*.cjs",
+      "*.html",
+      "THIRD-PARTY-NOTICES.txt"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "rb4-setup",
+        "filter": [
+          "*.exe",
+          "*.json",
+          "*.txt"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Riffbound-Windows-Setup-${version}.exe",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "script": "installer.nsi",
+      "warningsAsErrors": false
+    }
+  }
+}

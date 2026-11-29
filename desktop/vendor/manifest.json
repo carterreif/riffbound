@@ -1,0 +1,16 @@
+[
+  {
+    "name": "RB4InstrumentMapperInstaller-x64.exe",
+    "upstream": "TheNathannator/RB4InstrumentMapper",
+    "version": "5.3.0",
+    "sha256": "a3c63041494b765f7dd968da0a813ca9bdae328128854cca9438e1f4bd1769c4",
+    "url": "https://github.com/TheNathannator/RB4InstrumentMapper/releases/download/v5.3.0/RB4InstrumentMapperInstaller-x64.exe"
+  },
+  {
+    "name": "ViGEmBus-1.22.0.exe",
+    "upstream": "nefarius/ViGEmBus",
+    "version": "1.22.0",
+    "sha256": "89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a",
+    "url": "https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe"
+  }
+]

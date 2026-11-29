@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js'),E=require('../dist/engine.js'),L=require('../dist/song-library.js'),F=require('./fixtures/guitar-chords.cjs');
+const A=require('../public/autochart.js'),E=require('../public/engine.js'),L=require('../public/song-library.js'),F=require('./fixtures/guitar-chords.cjs');
 for(const settings of [{},{quietSecond:true},{drums:true},{harmonics:[1,.7,.5,.25,.15]}])test(`Guitar independently played chord tones and holds: ${JSON.stringify(settings)}`,()=>{
   const f=F.recording(settings),r=A.analyze({...f,instrument:'guitar'}),notes=r.charts.guitar.expert;
   assert.equal(notes.length,f.truth.length,'Each real tone once; no overtones or overlapping percussion heads');

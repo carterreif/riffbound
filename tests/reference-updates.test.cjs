@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const Updates=require('../dist/reference-updates.js'),References=require('../dist/reference-charts.js'),Analyzer=require('../dist/autochart.js');
+const Updates=require('../public/reference-updates.js'),References=require('../public/reference-charts.js'),Analyzer=require('../public/autochart.js');
 const id='551b1a24c46298a1467c11c1cceffa5e7fb7cc6be63c16a378a34b755b7960c3',musicEnd=272.66185941043085;
 const lower=[{lane:0,time:1.25,duration:0}];
 const song=()=>({id,musicEnd,beat:.5,bpm:120,audioBlob:new Blob(['original']),charts:{drums:{easy:lower,medium:lower,normal:lower,expert:[],hard:[]},guitar:{expert:lower}},quality:{scoreRevision:1,imports:{guitar:{id:'authored'}}}});

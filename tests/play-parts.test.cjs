@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const E=require('../dist/engine.js'),D=E.Difficulties,parts=['guitar','drums','bass','vocals'],name=p=>p[0].toUpperCase()+p.slice(1);
+const E=require('../public/engine.js'),D=E.Difficulties,parts=['guitar','drums','bass','vocals'],name=p=>p[0].toUpperCase()+p.slice(1);
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0];
 const {setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const fixture=part=>D.build([{time:1+parts.indexOf(part)*.4,lane:parts.indexOf(part),pitch:part==='bass'?35:64,duration:0}],part,.5);
@@ -81,7 +81,7 @@ for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} Auto Chart i
  assert.equal(app.requests.length,4);assert.equal(app.decodes,1);await n.mobileBackButton.click();
 });
 test('Add song instrument choice does not switch or save an already open full chart',async()=>{
- let saves=0;const L=require('../dist/song-library.js'),savedSongs=new Map();
+ let saves=0;const L=require('../public/song-library.js'),savedSongs=new Map();
  const app=setup({chartFixture:fixture,savedSongs,libraryOverrides:{save:async song=>{saves++;savedSongs.set(song.id,{...L.metadata(song),audioBlob:song.audioBlob});}}}),n=app.nodes;
  n.chartScope.value='whole';await app.upload();await until(()=>!n.saveCurrentButton.disabled);
  const old=[...savedSongs.values()][0],before=saves;n.chartScope.value='single';

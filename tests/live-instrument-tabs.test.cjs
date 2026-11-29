@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const E=require('../dist/engine.js'),D=E.Difficulties;
+const E=require('../public/engine.js'),D=E.Difficulties;
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const radio=(app,group,part)=>app.radios[group].find(r=>r.value===part);
 for(const mobile of [false,true])for(const group of ['instrument','chartTarget'])test(`${mobile?'mobile':'desktop'} Track 1 playing Guitar switches to Drums and back from ${group} tabs`,async()=>{

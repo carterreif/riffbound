@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const A=require('../dist/autochart.js');
+const A=require('../public/autochart.js');
 const event=(time,pitch,duration=0)=>({time,pitch,duration,measuredTail:true,strength:1});
 const conflicts=notes=>notes.flatMap((n,i)=>notes.slice(i+1).filter(m=>m.lane===n.lane&&m.time>n.time+.001&&m.time<n.time+n.duration-.001));
 test('Guitar a distant accepted pitch does not squash an entire riff into one fret',()=>{

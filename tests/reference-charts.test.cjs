@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
-const R=require('../dist/reference-charts.js'),A=require('../dist/autochart.js'),E=require('../dist/engine.js');
+const R=require('../public/reference-charts.js'),A=require('../public/autochart.js'),E=require('../public/engine.js');
 const id='551b1a24c46298a1467c11c1cceffa5e7fb7cc6be63c16a378a34b755b7960c3',duration=272.66185941043085;
 const reference=()=>R.match(id,duration);
 const charts=()=>{const r=reference();return A.buildMatchedCharts(r,duration).drums;};

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const D=require('../dist/chart-difficulties.js'),C=require('../dist/community-charts.js'),L=require('../dist/song-library.js');
+const D=require('../public/chart-difficulties.js'),C=require('../public/community-charts.js'),L=require('../public/song-library.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const plain=value=>JSON.parse(JSON.stringify(value));
 const guitar=D.build([{lane:0,time:1,duration:.6,pitch:52},{lane:4,time:3,duration:0,pitch:69}],'guitar',.5),drums=D.build([{lane:5,time:2,duration:0},{lane:0,time:2,duration:0},{lane:1,time:3,duration:0}],'drums',.5);

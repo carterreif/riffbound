@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const T=require('../dist/playback-tools.js'),L=require('../dist/song-library.js'),M=require('../dist/performance-motion.js'),A=require('../dist/autochart.js');
+const T=require('../public/playback-tools.js'),L=require('../public/song-library.js'),M=require('../public/performance-motion.js'),A=require('../public/autochart.js');
 
 test('calibration resists outliers and rejects unstable taps',()=>{
   const estimate=T.calibration([111,114,112,113,111,115,112,114,113,230]);assert.equal(estimate.stable,true);assert.equal(estimate.offset,113);

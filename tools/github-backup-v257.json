@@ -1,0 +1,2363 @@
+{
+  "format": "riffbound-github-backup-v1",
+  "game_version": 257,
+  "source_commit": "2c1546126c3d99a648c89b2408ea4d9cb7c6933f",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 100,
+      "sha256": "093bc6457a84412901d277ae12c1deda255260a087b0dc185c4d0b1dee65ddad",
+      "blob_sha": "6d77b445aa62e29fe53bb2db30fc80694c3f5eab"
+    },
+    {
+      "path": ".openai/hosting.json",
+      "bytes": 91,
+      "sha256": "1e09b2666a16875f42d67a4ad46edf5474002c6c019a737d6ec7abfd777f2b03",
+      "blob_sha": "19c7b0e78761d0565475afce6f732caadfe7fe73"
+    },
+    {
+      "path": "FULL-BAND-SOURCES.md",
+      "bytes": 1375,
+      "sha256": "2875faab169ebe11e67716e31441f9d753329ab16c380a23f0b91ce7f6293709",
+      "blob_sha": "10421e68bd583bbfc993c92d7c790517a25844ea"
+    },
+    {
+      "path": "README.md",
+      "bytes": 61775,
+      "sha256": "487bce65d2594c3f70d365e7de0158d72ca455849738681edfe5dba1950223c2",
+      "blob_sha": "2f05cb3d106003c89733d91ed785f65d09f4da64"
+    },
+    {
+      "path": "app/api/band-package/route.ts",
+      "bytes": 133,
+      "sha256": "0d0b1cdf816cdbdc8fac2cdc4f7f838baddc0d420bee39fb2b1bd8f265fe58b7",
+      "blob_sha": "803803f797eee0c278016463773246b0948d9db9"
+    },
+    {
+      "path": "app/api/band-search/route.ts",
+      "bytes": 131,
+      "sha256": "8bb7a89d67472fc6a3dae2672b3e81b29bf0c01dc268ebc12d461f3206a0c8f2",
+      "blob_sha": "3d929812fef4f134075c31aceec3d3940769e03e"
+    },
+    {
+      "path": "app/api/song-lyrics/route.ts",
+      "bytes": 125,
+      "sha256": "349b58ac5f1de91bc0c26850232b2f50ebaa0bcb2da94a3e9d73b32e755ebe3a",
+      "blob_sha": "8b9c7b2bc9b97af9112254f7775f4112868d67b2"
+    },
+    {
+      "path": "app/layout.tsx",
+      "bytes": 135,
+      "sha256": "d40637fc771fdc17b8645d9c8c5978821754147d4bef058a1038c239d258cdd1",
+      "blob_sha": "8b614c67b5a01cc669f1b5dd557aeb2f499b5c58"
+    },
+    {
+      "path": "app/route.ts",
+      "bytes": 110,
+      "sha256": "1d5e5fe44e799d05b1fabc1fd947fccb5738b1f978a0bc2cf6dcc09eb8f3f2a5",
+      "blob_sha": "74ad649e349aab29525d4d3053bfdc7deb4a8fdc"
+    },
+    {
+      "path": "backups/drum-kits/My-reusable-drum-kit-corrected.riffkit",
+      "bytes": 572778,
+      "sha256": "4536f92f8429f5722754b1f4add5be043a2b7244d6e1d4aaea4f10e52d5e9afa",
+      "blob_sha": "606d5fbb6bb16bce305248a33ff9b1f47a3d91d1"
+    },
+    {
+      "path": "build/connector-preview-plugin.mjs",
+      "bytes": 7211,
+      "sha256": "a6a9fe2086e302f94a3f91e3c1a68a45bb3aa07d4a79faf01b14732191eb4e80",
+      "blob_sha": "f29e9953bdac6f25be5f1b58e5a02ef0457bafbe"
+    },
+    {
+      "path": "build/connector-preview-worker.mjs",
+      "bytes": 594,
+      "sha256": "c1b6b2c420cb67d9e28f8f4ae440f578c0dfd4cb840a12cfe4b58076629a17ba",
+      "blob_sha": "f4d5f1974728c4b295d05a1422d7e2bce75635e5"
+    },
+    {
+      "path": "build/sites-vite-plugin.LICENSE",
+      "bytes": 1063,
+      "sha256": "7de1e115d165f176e68f962acdb809b5ab8d8ae78d3981e0701392b2ac50c713",
+      "blob_sha": "4243cb4a9aaa50f954498e54c850773e9ba13eea"
+    },
+    {
+      "path": "build/sites-vite-plugin.ts",
+      "bytes": 7185,
+      "sha256": "07af20e7097d9ed1d76f7c446d02997550b8fc5ca89668b249e25eabd62c6834",
+      "blob_sha": "2ece1b96530b40a7ea4981e6341b52771a07813e"
+    },
+    {
+      "path": "build/sites-worker.ts",
+      "bytes": 1279,
+      "sha256": "28a75f74adfc226a773d1c00d5779c26412eea40a104da5c77f7d0f0fc30f0e8",
+      "blob_sha": "f5589039057a3f3f221b4a5418d6a4e595e63224"
+    },
+    {
+      "path": "desktop/.gitignore",
+      "bytes": 36,
+      "sha256": "677453090a043c7c6ec94b9c459d9af26ed487ec8804b9f8bf5dfe90ffb24d61",
+      "blob_sha": "409968196e36fdce7ef03b4cd9b010743a112fb5"
+    },
+    {
+      "path": "desktop/README.md",
+      "bytes": 3080,
+      "sha256": "3a3da2791ac3d5d0e17e2754bf21d2c298f0e6f5f9f8519fabe0f82c761db922",
+      "blob_sha": "6327ae1ff8ad7c916e5a410c8d964f5ec218ca3c"
+    },
+    {
+      "path": "desktop/THIRD-PARTY-NOTICES.txt",
+      "bytes": 1681,
+      "sha256": "a833381c53fb5ad742172081da5de40dfdb082d473a0a02877a487fcd551d237",
+      "blob_sha": "e5f4a8bfee56ad020a2d841d0c7615a5d7d4a7e0"
+    },
+    {
+      "path": "desktop/bridge.cjs",
+      "bytes": 2207,
+      "sha256": "adb99396130da60b2669c95b494f3ec4b3e967ad66d4c6b3037181aab9bd6381",
+      "blob_sha": "86dfbe90b48e646301eaff192019b4a0dd51a337"
+    },
+    {
+      "path": "desktop/fetch-vendor.cjs",
+      "bytes": 665,
+      "sha256": "fbf783ff781ec340be78fe46f00afcb257a013757234a3844e020200d0adce64",
+      "blob_sha": "c8fcafadd73aa98e0317edeb32ca41a6d5c6f0dc"
+    },
+    {
+      "path": "desktop/installer.nsh",
+      "bytes": 709,
+      "sha256": "7e984ff6ac55db3fbf4fe08b70f1e91425ee5c2593a4f5fe73e8c396ca924f73",
+      "blob_sha": "df8954d14d5b80c3f85faba390ca044ef1bf9f5d"
+    },
+    {
+      "path": "desktop/installer.nsi",
+      "bytes": 3362,
+      "sha256": "f5534018a433ca04ee7727c5f6268d75e16fd38c4fed13f2a41a1610045f7cfd",
+      "blob_sha": "0280e3331a749f573dc2e11f3f186bf900aa3f77"
+    },
+    {
+      "path": "desktop/lifecycle.cjs",
+      "bytes": 225,
+      "sha256": "dad0c4fc594c2364173f6668d01488f7b9687ba03a7c06ba44df9d96defe7af8",
+      "blob_sha": "921e3776c1225426770ff762f63d33329989de3e"
+    },
+    {
+      "path": "desktop/main.cjs",
+      "bytes": 3699,
+      "sha256": "4d51185bf9736839c4b38f976353aa33f0c6271eb8a101cc1c1a4ea0f456de4a",
+      "blob_sha": "db981cefd34f976509a9d9ad6781594f9a175e85"
+    },
+    {
+      "path": "desktop/package-lock.json",
+      "bytes": 127088,
+      "sha256": "3790e0d9c7964450c252b70aabcc38ae0b7533494617ca6bf9d8bb1fa3933d2a",
+      "blob_sha": "644982e6348b415a8ab45bc8f9de5b026707a416"
+    },
+    {
+      "path": "desktop/package.json",
+      "bytes": 1148,
+      "sha256": "af7ac718bd768300ad939c43bad00e4275f32a3110c8d91a1df3f5951c62ab4f",
+      "blob_sha": "2d2235eb93cc9c27afa5b60afea656042c2263de"
+    },
+    {
+      "path": "desktop/preload.cjs",
+      "bytes": 3545,
+      "sha256": "7b87e14e96c83f1b5db6cc690a387428993edca6dfc37d8680c176b4b295427d",
+      "blob_sha": "e951336962ccaed2ef89258b196a512bc8ece007"
+    },
+    {
+      "path": "desktop/test/bridge.test.cjs",
+      "bytes": 2148,
+      "sha256": "1a5bbb74a61596c603228339c6d3b717a8fae689c4e9eebb03725ca6719a540f",
+      "blob_sha": "ee9e0fb637e2f0a6485280567ef0b420ad0a7fb2"
+    },
+    {
+      "path": "desktop/test/lifecycle.test.cjs",
+      "bytes": 613,
+      "sha256": "8a06490e9d30f4a4da90bccababbb321df78bb1e4be5349ff3c0d4fdd13b206b",
+      "blob_sha": "8f80e05e8bfffb1b90c7dfdfb8ff23ba1c8b0ed9"
+    },
+    {
+      "path": "desktop/vendor/ViGEmBus-LICENSE.txt",
+      "bytes": 1545,
+      "sha256": "3959f6ca50466675190590dfd024585744b6456ae7d39a3222e6550d62882586",
+      "blob_sha": "78f172010a8d1c837a75ada9b5e8997fdef6a17e"
+    },
+    {
+      "path": "desktop/vendor/manifest.json",
+      "bytes": 651,
+      "sha256": "8fb8fd4d937a259b4f1f87c1dfe4a3e532fece75a31b4b39abe6eaab7afb81b4",
+      "blob_sha": "2ea877dfd487d6386f863384b250a3985153629a"
+    },
+    {
+      "path": "docs/PRD.md",
+      "bytes": 244446,
+      "sha256": "bded9d7f08015ffd45f4f0508b5a3138e934278aa608254f001f87cb42110ef7",
+      "blob_sha": "091c898920cc74f229c6af8efb4ed00f6508660b"
+    },
+    {
+      "path": "docs/additional-drum-sources.md",
+      "bytes": 4733,
+      "sha256": "205baac9dc6586f0f73039e66a75f0dfb78dad2217a1530c72b5253068511f28",
+      "blob_sha": "04f9f4b397d0deba693d20dd49b5e246993b70f1"
+    },
+    {
+      "path": "docs/audio-drums.md",
+      "bytes": 8462,
+      "sha256": "0c7701bae7e93947f2f0103875c811b3b7528fc50e976f072a6689030919e6f8",
+      "blob_sha": "654e82f44342022efad86d9da79c3c3682b2d7af"
+    },
+    {
+      "path": "docs/authored-chart-reuse.md",
+      "bytes": 2708,
+      "sha256": "40a539a45dd67c28b5933ea8cf06712c78cf339de3af11232240b2f1e3ac3a86",
+      "blob_sha": "21bef77eda81a86c711dbfc139b982fb34cfb984"
+    },
+    {
+      "path": "docs/authored-recording-workflow.md",
+      "bytes": 9318,
+      "sha256": "c4a188044e855ded9d5c027b2a34c24be3e2cdaa0f949ecfdcbdc16ece06c642",
+      "blob_sha": "0ea4227b206634260c386482d466dbcabbaac991"
+    },
+    {
+      "path": "docs/background-links.md",
+      "bytes": 5897,
+      "sha256": "4a66e6ee18f8052c53ac1cb5aa3db4bf423b2ad79451dd0c61a8c19912d8715e",
+      "blob_sha": "524230c1caef2edfe773279b95e3b0e8ac0bc6a5"
+    },
+    {
+      "path": "docs/background-video.md",
+      "bytes": 6035,
+      "sha256": "1d55b569e69e192eee0b61bdcbc744656aea4b10bdbe6bf47ae339bdc3af70b9",
+      "blob_sha": "61ffc728d8375b11c24fc6535de335f0d9e4e12d"
+    },
+    {
+      "path": "docs/bundled-audio-padding.md",
+      "bytes": 2466,
+      "sha256": "6c9c9893de9952b690d6d6785bec1429c79ff59d8bbe2d0b7c8cbcad7a7d0a6a",
+      "blob_sha": "8360b21cc6ff5d5605f6ae50ec5b025bcd0fb3de"
+    },
+    {
+      "path": "docs/chart-audio-retry.md",
+      "bytes": 1618,
+      "sha256": "be5ba05123214146e47b98c6c7c3668d293d6e8b9a742683799a2701b0a02584",
+      "blob_sha": "dde268f5a3c94d64b9c7f1f2d85cbad3fc822c55"
+    },
+    {
+      "path": "docs/chart-performance-recording.md",
+      "bytes": 28356,
+      "sha256": "465e097852f04bbcd17d1bd39dea696badfbeaec7808afe70dcacae8107e73bb",
+      "blob_sha": "8c6493faed910b2fb564172e6c6f57798948c0bc"
+    },
+    {
+      "path": "docs/chart-playback-recovery.md",
+      "bytes": 2710,
+      "sha256": "35e65a8266c0da31fb3613836cfd81b48ee865852d36aa066ab1cdbaa0a46fd7",
+      "blob_sha": "d6253f1e9c4f616a468d547125720a265d164ef0"
+    },
+    {
+      "path": "docs/chorus-encore-drums.md",
+      "bytes": 1952,
+      "sha256": "37f1c0aed9288623a9bc55293c9896002b60f762fcad78a9e63b1fcad6274cf6",
+      "blob_sha": "3619b5258c1e6d013f9abc02a380933c4b9d663f"
+    },
+    {
+      "path": "docs/clone-drum-recording.md",
+      "bytes": 3780,
+      "sha256": "541735ed39fa791417390163b667cb3f798f4a9dd037c61327a3d55487be2e44",
+      "blob_sha": "495268f66f6d5091df91672aa9585b9a4fd554a8"
+    },
+    {
+      "path": "docs/controller-input.md",
+      "bytes": 17684,
+      "sha256": "7321c7ffa61e9bf6ff3953caf30be873e938086cfa573684bc2e94f2d7dc874f",
+      "blob_sha": "c710e0af780f51370503d81a0f5155405720b493"
+    },
+    {
+      "path": "docs/direct-stinkfist-search.md",
+      "bytes": 2840,
+      "sha256": "2171e70d27ac0c9ac54ddeb33912ad7084440411ba0809148c367a5547074a30",
+      "blob_sha": "f754f003ebf6b0d7c35bf83b0452cf25827750de"
+    },
+    {
+      "path": "docs/drum-lane-choice.md",
+      "bytes": 4060,
+      "sha256": "90917cbbd95316f2a557b38514285f097339feca20ec5cc02ba8aca8a027470c",
+      "blob_sha": "c506141359e274c862a753ab8de980e9253f5156"
+    },
+    {
+      "path": "docs/drum-rolls.md",
+      "bytes": 3516,
+      "sha256": "f1161dba9de9a05faea2fdb7c60919567eb57e7f6bfad6cbf89870eea4864c16",
+      "blob_sha": "81afc2714b8317678d1e7617466372aba8c2f707"
+    },
+    {
+      "path": "docs/drum-source-audio.md",
+      "bytes": 4491,
+      "sha256": "9ae19bdc0cb90da0336ce752014b9be530d2ec6b29814c854fefff43e170bd81",
+      "blob_sha": "68bf1817cae91de4656b70206ade72f88d6e9c07"
+    },
+    {
+      "path": "docs/fallback-drum-evidence.md",
+      "bytes": 2613,
+      "sha256": "2a2383caa32482419fd286a219ffa1fe82da21e38d0b3b964d08701b911fc777",
+      "blob_sha": "0f12a8571f0a7c8d8a0ab7760aa08b7d71a95317"
+    },
+    {
+      "path": "docs/four-lane-drums.md",
+      "bytes": 4480,
+      "sha256": "267671dbcb73818aa1b3ece33ba80dcabe68eef84acba06524a76ea02fef6d76",
+      "blob_sha": "4cb5efa5832152821f89a23925cb17772fdb0942"
+    },
+    {
+      "path": "docs/github-backup-v257.md",
+      "bytes": 2313,
+      "sha256": "65cfbe0e4ac8d1e5b6c296ee6029c53de2dd3bfb79888a80495e74a0ce5cbce8",
+      "blob_sha": "899e8586d8ef41050edc9c26536cc51a2c722c8e"
+    },
+    {
+      "path": "docs/guitar-hero-source-policy.md",
+      "bytes": 3566,
+      "sha256": "e81c4ce26bc95c9e81273e5b735e8342267ddc9cd021e56dc146be586c753015",
+      "blob_sha": "a1bdaf43cb664b2938ac8a04a0887d0e5a1a48da"
+    },
+    {
+      "path": "docs/hero-of-the-day-drums.md",
+      "bytes": 3380,
+      "sha256": "92c376a0c3a6ff0be70fdffe41724f57ec19540032bfcce389294db687bce63a",
+      "blob_sha": "fbd46510ae441fc2499aeb64b56fa4a661000b9e"
+    },
+    {
+      "path": "docs/highway-styles.md",
+      "bytes": 2815,
+      "sha256": "6c542d9c54e5bd501b9df152040fe728f627ef2b5b3d3dc69353fbc0011c2dc9",
+      "blob_sha": "6828211c7cbeab6f2360ce7a2834f78fb8eeac95"
+    },
+    {
+      "path": "docs/inbloom-chart-review.md",
+      "bytes": 18101,
+      "sha256": "246920b0b159eb843a5ad6bbf838d64ad95b6e602eeb94ef75df3434a92feb15",
+      "blob_sha": "a702429aa098cec4666351fa0a08bfdad4192434"
+    },
+    {
+      "path": "docs/instrument-separation.md",
+      "bytes": 11859,
+      "sha256": "449862787fbd6c3fbf037ff52681846e0b8ad6a9996ec02e4165144959c86074",
+      "blob_sha": "0ef765e80302628e76e962c9b5373993b1c33355"
+    },
+    {
+      "path": "docs/kick-metal-clicks.md",
+      "bytes": 2075,
+      "sha256": "a43415defa9ede73d8f7b37e39c0ba578bbd8395a215acad96de37d967a3bbd8",
+      "blob_sha": "25b9d4b98246f03d9923f5781ceaf888cb6ccb60"
+    },
+    {
+      "path": "docs/kick-tom-overtones.md",
+      "bytes": 2982,
+      "sha256": "33d619a16e3ba5fed617f7c515ec9d61a3bf6905bd76d29d2365c367cad61dbb",
+      "blob_sha": "1e715b3ff1913c6c48c1161c1a88e961a8b0693a"
+    },
+    {
+      "path": "docs/king-nothing-alignment.json",
+      "bytes": 5490,
+      "sha256": "0acaeed4a9ad782379837a5edd93e6ddb90b6a3e6fd9698282f3eef627d14c79",
+      "blob_sha": "04e8ea804429676a32ce167be25e21c8ec5f8dc4"
+    },
+    {
+      "path": "docs/king-nothing-drums.md",
+      "bytes": 4703,
+      "sha256": "8677c72b136f6ba7a1c9bb5a32d67c7b80f9bdd64c88b4f525482ddb03c03564",
+      "blob_sha": "506dc4a3495902f221fb4b0f0227b8d6bd45a48b"
+    },
+    {
+      "path": "docs/learning-tools.md",
+      "bytes": 3953,
+      "sha256": "e10f0e1943775befff45ef7805949a017f8f3df370d58cc177bb85eacbef9150",
+      "blob_sha": "8ac37ae39834cbb841c82aa21a0e391f8f27050c"
+    },
+    {
+      "path": "docs/orion-long-songs.md",
+      "bytes": 3430,
+      "sha256": "505136ca39e01bf68271cb1a2b86b66cb54260a407014b74e65ff3f475c8d825",
+      "blob_sha": "09a7d6acc095de4868691b319b8d9d734c09a14c"
+    },
+    {
+      "path": "docs/pause-menu.md",
+      "bytes": 2700,
+      "sha256": "4e4a9ec39516df59cf975d9082b4d2088e8fe1d59bfdd568edf0fa7f232a8024",
+      "blob_sha": "232a996c136c69fc484ba444e1c2cb44e9df4802"
+    },
+    {
+      "path": "docs/practice-sections.md",
+      "bytes": 5626,
+      "sha256": "a982f6eab4f5b739704df6dd6ac56dfa8a8b13a8d17006b1eacaf3f7d70533d6",
+      "blob_sha": "470ca72d1ed9f030ced0adcf7228b03956784760"
+    },
+    {
+      "path": "docs/sheet-music.md",
+      "bytes": 4320,
+      "sha256": "3975b3c6b1cf143dc8877d69231292e628c2b666366921576eccd39487119474",
+      "blob_sha": "47cbf737ecb013600bc92564ca78561e45f350d3"
+    },
+    {
+      "path": "docs/song-chart-import-repair.md",
+      "bytes": 3132,
+      "sha256": "34c5c0dafc3748921ebe053bb823052468693439aa4c79d1fee96d31e7221d3d",
+      "blob_sha": "2c4bc2d2581af1328ed11052891d3f85765328c3"
+    },
+    {
+      "path": "docs/stinkfist-community-pack.md",
+      "bytes": 4543,
+      "sha256": "a0e2f2c8e76c3665306eb41223fd6ccd9110dc1c9fe5da194ffdc672d76789f3",
+      "blob_sha": "8cd88981a320a6e8b5c31b2d3d59a829c04dea72"
+    },
+    {
+      "path": "docs/title-only-chart-search.md",
+      "bytes": 10508,
+      "sha256": "a9fe543a78f9cc5b2af9c85dc392aa8ec232200052a7196ce379e5d891d18d53",
+      "blob_sha": "ffcbf9f6e6d00bc8608e236e3d8fbd6f2e03ec67"
+    },
+    {
+      "path": "docs/track-two-drums.md",
+      "bytes": 3747,
+      "sha256": "44c8d74071c5beb9a833909fe2a02b62079f8c21014ae0f98116a9f14513d7bc",
+      "blob_sha": "2cb000d60aabe379991d03ef357688cae1d3f328"
+    },
+    {
+      "path": "docs/update-recovery.md",
+      "bytes": 1328,
+      "sha256": "87c9a90f59ad3d68025871ee23125c5223766e07f7219be35455d4653c5bb30f",
+      "blob_sha": "04c719f7584ea3e17e3a0b538c963d7e675969ba"
+    },
+    {
+      "path": "docs/update-restart-loop.md",
+      "bytes": 2039,
+      "sha256": "9c7ce6e70c588fc36274f619433440ae96b9e97dac4cfa7171b9544188c14819",
+      "blob_sha": "6d7ac6e5151d1fa0d071d95f71f6d5ef022f42e6"
+    },
+    {
+      "path": "docs/visitor-analytics.md",
+      "bytes": 1651,
+      "sha256": "902ffeee668456b55dede7df3a4acfb1620ad5fafc50976b13763573402b38d6",
+      "blob_sha": "f662b5078290c7964cebcae6ff970746f4b8f369"
+    },
+    {
+      "path": "docs/vocal-lyrics.md",
+      "bytes": 28722,
+      "sha256": "e7a6eb8e29c351e18df377a88b47bd078dce48d55b19428617ebe04cbe0cbf43",
+      "blob_sha": "541f87f6fd967794a05492db202369ac027deda9"
+    },
+    {
+      "path": "docs/wasteland-drums.md",
+      "bytes": 4153,
+      "sha256": "80bf324b487c8614557eb68ce7df2979883aa8a5c3d5c9bc4fdac03ef4c0aa9b",
+      "blob_sha": "b2ae589b16dff442ff2a3ace5fe0c04c35b223ca"
+    },
+    {
+      "path": "drum-helper/.gitignore",
+      "bytes": 23,
+      "sha256": "f9147001a0a76ad82d227a13ec3c0dd9ca0695a1b8616df21603b5291c7eaf71",
+      "blob_sha": "976c75a52384b1ef8fd531d04e1b11037f1ef72e"
+    },
+    {
+      "path": "drum-helper/README.md",
+      "bytes": 1613,
+      "sha256": "0dadb80a0d9587134570f1ecca1fe27ca4bafa8a6ad444b554da156fa5520f3e",
+      "blob_sha": "17f64319355e6b851ea35731439cc04f8c185030"
+    },
+    {
+      "path": "drum-helper/THIRD-PARTY-NOTICES.txt",
+      "bytes": 1681,
+      "sha256": "a833381c53fb5ad742172081da5de40dfdb082d473a0a02877a487fcd551d237",
+      "blob_sha": "e5f4a8bfee56ad020a2d841d0c7615a5d7d4a7e0"
+    },
+    {
+      "path": "drum-helper/bridge.cjs",
+      "bytes": 2207,
+      "sha256": "adb99396130da60b2669c95b494f3ec4b3e967ad66d4c6b3037181aab9bd6381",
+      "blob_sha": "86dfbe90b48e646301eaff192019b4a0dd51a337"
+    },
+    {
+      "path": "drum-helper/installer.nsi",
+      "bytes": 1670,
+      "sha256": "48c8eba94d4b1a70f0c4393a98c49e9fe52bf906b55c3d76bf57fde545d2114f",
+      "blob_sha": "e6a5b6e47d28401f396a13624dd53e741ab559b3"
+    },
+    {
+      "path": "drum-helper/main.cjs",
+      "bytes": 2719,
+      "sha256": "0290a5036e6ed888aef32c95ed544000e2a45a284de992c8a13ab9761a5137bf",
+      "blob_sha": "42099b0cffb096d21cca24bd2b4264490f757009"
+    },
+    {
+      "path": "drum-helper/package-lock.json",
+      "bytes": 205,
+      "sha256": "8aaf00fd44e7eb41b3fda80065ce5643ee180c31617e33fa43a279455f4aa6c7",
+      "blob_sha": "7013ee3299a24e8c1b5c504bfc9eb2e1366a0507"
+    },
+    {
+      "path": "drum-helper/package.json",
+      "bytes": 508,
+      "sha256": "cb60b7d06f4c2bfcb8f0af6197a17c922851f2cbeba278ce89b5bed812f5d405",
+      "blob_sha": "d63076cbace2b5f33e23c25fd6eae7e377233309"
+    },
+    {
+      "path": "drum-helper/server.cjs",
+      "bytes": 3085,
+      "sha256": "f9959e3f8c17b61f52e27fb282dc0ee815218b243d2d4aacda005a421051811c",
+      "blob_sha": "3dbfb5b2fc1728c0b7a74a8e0f86ad7d525cf9e0"
+    },
+    {
+      "path": "drum-helper/test/server.test.cjs",
+      "bytes": 2638,
+      "sha256": "395c3db3fd97d7027b51015db92031e613586574fc8df9de74c45a76d0d4b4b4",
+      "blob_sha": "a0b8f1ce6a90d3c5a2d6cfe6bd86b30319e7f6fd"
+    },
+    {
+      "path": "drum-helper/tray.png",
+      "bytes": 1260,
+      "sha256": "63fc3749e7152909c2a014be0006cfd90be370733bf91a424fdbc840e0caa6b0",
+      "blob_sha": "5279586d31dabc52e4fadfeb2e290ee354f5deeb"
+    },
+    {
+      "path": "lib/connector-context.ts",
+      "bytes": 612,
+      "sha256": "bbddff68689cb0f6926fecd4b8b96f12f2054277c296e97b0df07d4ad5ece24e",
+      "blob_sha": "6cdeac72bf2df63e0a73159af25e0b4564ed1d43"
+    },
+    {
+      "path": "lib/connector-contract.mts",
+      "bytes": 5362,
+      "sha256": "e1a7b24a8793af34b595690d9b1300c897c7321c14f215cedf58ad95799d7c3e",
+      "blob_sha": "f146418508b4c272a4495ec5498b6f0554b1f966"
+    },
+    {
+      "path": "lib/connector-errors.mts",
+      "bytes": 2717,
+      "sha256": "a22edf13d6873ae832c4a2a0d579fc666c73ec996ef0722d39172649d38f0871",
+      "blob_sha": "c9d2fe845ec965062d3724fd28a0892b4fbf5a9b"
+    },
+    {
+      "path": "lib/connector-preview.d.ts",
+      "bytes": 433,
+      "sha256": "abd69a94f7f61f1359063bb557574faae35e8ff5a028cc4c04b9ee248ef52642",
+      "blob_sha": "bb3f498b67e3dfd93601626aa2675af07dfe711c"
+    },
+    {
+      "path": "lib/connectors.ts",
+      "bytes": 416,
+      "sha256": "1c93d747e384c8e17e3e3dd5361b24412babf5eba2a11d2ae7a75f4e0924112c",
+      "blob_sha": "30b85c0dd699e7236ec1694e03466b03caa2a7dc"
+    },
+    {
+      "path": "lib/full-band-catalog.mjs",
+      "bytes": 7217,
+      "sha256": "3e71b899819dda86800096a5c26d34ca7cbfd2816138f0e059355e63c7e2b887",
+      "blob_sha": "bec982a165b35863622f653f02a62923307b5ee6"
+    },
+    {
+      "path": "lib/song-lyrics.mjs",
+      "bytes": 3206,
+      "sha256": "6d5c3066bdd8ddc0b6a340d6ea33a1f2d5f6d7d424532fdcc36ddfde48731b64",
+      "blob_sha": "1462f6c1140a37f60bfbba71e41cf43828f02de8"
+    },
+    {
+      "path": "lib/utils.ts",
+      "bytes": 177,
+      "sha256": "53f3d3d070f0a9082934da25b875f9499855c2b0693868dd28be8c23d8730f68",
+      "blob_sha": "b500fb167fdaa78785feb0ff03b51f8a182a44ae"
+    },
+    {
+      "path": "next-env.d.ts",
+      "bytes": 284,
+      "sha256": "217ce9348b523c3e6954fb50bb93364b58781d86742c995f3a5b03ba88b9ba72",
+      "blob_sha": "1009862543c8d069dd4883280dd0a19617c1f11a"
+    },
+    {
+      "path": "next.config.ts",
+      "bytes": 133,
+      "sha256": "614bce25b089c3f19b1e17a6346c74b858034040154c6621e7d35303004767cc",
+      "blob_sha": "e9ffa3083ad279ecf95fd8eae59cb253e9a539c4"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 504152,
+      "sha256": "eedaeab6870c0f70f9db869fcaa24abae9b0f945cbc9acb8a43b6e7ed6bcbfca",
+      "blob_sha": "0c8fdaec7500eb3dc16d88807e4269b0685d61e4"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2102,
+      "sha256": "eb7b53ec5bdce1db5a8576b2ffc3b63ddd8c5fdee0f97dcb341674abbf69843a",
+      "blob_sha": "170db67a0667359eae3ea4433a51b25760357b7c"
+    },
+    {
+      "path": "public/additional-drum-sources.js",
+      "bytes": 6776,
+      "sha256": "398472991bd45379ee9787ecccc2e70d06419bb17faf02e0a73906e191356801",
+      "blob_sha": "97e355440470b92c3a00f19436d371fb05d06725"
+    },
+    {
+      "path": "public/audio-clock.js",
+      "bytes": 882,
+      "sha256": "fe310a1b09c0fa7e19769d7b988a46835fb98acb0b26c35bdb8c297635c230c3",
+      "blob_sha": "81e352af752d9db9dc129f3e9ca80efe0f221fcc"
+    },
+    {
+      "path": "public/audio-drum-bootstrap.js",
+      "bytes": 1621,
+      "sha256": "c60251a34fe85c9f012b3cffae7094c0d2f6af5d3e1c464a25b53e34622a689b",
+      "blob_sha": "37fe673e2d0f840ab2cea03852562c040c57e13d"
+    },
+    {
+      "path": "public/audio-drum-core.js",
+      "bytes": 16369,
+      "sha256": "db507089f93fada8890bd684378e5a8ff47cb12f584f406006cf37a4159d3e91",
+      "blob_sha": "1986836a44c8003b1d55c9baa22411804e2ec459"
+    },
+    {
+      "path": "public/audio-drum-input.js",
+      "bytes": 19239,
+      "sha256": "c7134a8b0996efefb624e8229c8b84d5b785b547993294a036d5133785ee9a74",
+      "blob_sha": "278a0f175320066e5d697d140de891634bccc323"
+    },
+    {
+      "path": "public/audio-drum-recorder.js",
+      "bytes": 3922,
+      "sha256": "47d1601b1c54292ecf309dfa40bc17c1b110d299af6e60fc45b7c23fc219c342",
+      "blob_sha": "8001935b6e6271206b528a169cbd536cd14b8649"
+    },
+    {
+      "path": "public/audio-drum-setup.js",
+      "bytes": 13419,
+      "sha256": "6272ca29e979cd775a8f80a0c213df569766e6fb1d14e3f2b9d9681582316588",
+      "blob_sha": "e191db8a50595493cf57cd49eded1125b1907f37"
+    },
+    {
+      "path": "public/audio-drum-worklet.js",
+      "bytes": 666,
+      "sha256": "0cdc70555b81b20bcea0ade6b1fb112f5af8dee0770af7e5d5ea3d74a97d81eb",
+      "blob_sha": "84a2079578388fa24c255b3dc523e3a9bd792c3a"
+    },
+    {
+      "path": "public/authored-chart-reuse.js",
+      "bytes": 4250,
+      "sha256": "ddc18d97e4650a20c3df5d55544f400e1696de7e768a3437d3fc478644e48e2f",
+      "blob_sha": "381166d071452cedc11529acb430cc041b0328e7"
+    },
+    {
+      "path": "public/authored-drums.js",
+      "bytes": 5620,
+      "sha256": "5ce7fc5cc2122ea7e84fb1c6e27a2396aab27890e7c748d2184771ea99914b1b",
+      "blob_sha": "527d0236718dd465bf758b74f5e126b5130550bd"
+    },
+    {
+      "path": "public/autochart.js",
+      "bytes": 120968,
+      "sha256": "c0949750ec6a3cd32e2e42af218636f790d8dae1e4719ff1daa1ed3938312ac0",
+      "blob_sha": "a5ba10575a95ab51ead32079073dc423207ce7a5"
+    },
+    {
+      "path": "public/background-source.js",
+      "bytes": 2149,
+      "sha256": "d0c044634fa9c630cdf96fa72798e7074d46247c28aa06462d4225eee8f68244",
+      "blob_sha": "05ab517897698c39a9213c49be9d7a6f8bb27ae3"
+    },
+    {
+      "path": "public/background-video.js",
+      "bytes": 31451,
+      "sha256": "163fcbfef000005e3fe496210245a92167ed795d20967a015127c22572a40b3b",
+      "blob_sha": "a074c7c806ee8b646e81c6bd7c9bb5f1bb25ce29"
+    },
+    {
+      "path": "public/backup-save.html",
+      "bytes": 1080,
+      "sha256": "c3a92b52e9d7e6352ea2e0151a3b8dde2ec86f502c9311e468f7bc6ec5cde18e",
+      "blob_sha": "6be4db6734e6c9edfcb5a2dce1a853986191ab89"
+    },
+    {
+      "path": "public/backup-save.js",
+      "bytes": 3599,
+      "sha256": "c012a07757106763d23daeb83ca799e4d2f6e5bf09211b8046b33c4f1e6d6570",
+      "blob_sha": "9188bd341b096989446d139f8db3db9153ec7385"
+    },
+    {
+      "path": "public/chart-difficulties.js",
+      "bytes": 9024,
+      "sha256": "c3f63cea1818fd03c8a8cac02fa4c5bc45b684aefaca3ea139c8d951179d4b51",
+      "blob_sha": "e1f9e69c29d8f202913eb441b44e417355e1242a"
+    },
+    {
+      "path": "public/chart-editor.js",
+      "bytes": 81162,
+      "sha256": "0f621b1a7731bcee7f442b7dffe3e5f1abb0d65e5949ed39d1ac28a170960a22",
+      "blob_sha": "47ca34cc3aea7311ba37bfc9e7acdd06a1ab17f1"
+    },
+    {
+      "path": "public/chart-exchange.js",
+      "bytes": 21331,
+      "sha256": "83261b19de10148abef0de462bd859f6a1be36b11184f78b1e0fb2409803a4dd",
+      "blob_sha": "5c6b8bef2496092da441ede628078747598b0605"
+    },
+    {
+      "path": "public/chart-instructions.js",
+      "bytes": 7310,
+      "sha256": "bc6b38e83d1000ac9ed60a5e4e9a21dccdc0a6f03bea3f407c168261dbc7964f",
+      "blob_sha": "aabbd5560ad5ba7b2a29f511047e35ae5d1184fc"
+    },
+    {
+      "path": "public/chart-performance.js",
+      "bytes": 17892,
+      "sha256": "f1edfc1104c4f239319148019bf391f267193efea07dbce3ab27d850fa949078",
+      "blob_sha": "3b3976ad807b7dd30205a1600ac5ec8965093e02"
+    },
+    {
+      "path": "public/chart-timing.js",
+      "bytes": 6927,
+      "sha256": "741e98ac826264591ba1b371252a80554cfb3ad400ddace269fe0ef96f66ee39",
+      "blob_sha": "1734ffe24105235cda63d86265a01e1cec6c0b0e"
+    },
+    {
+      "path": "public/charts/king-nothing-drums.chart",
+      "bytes": 88527,
+      "sha256": "f5d5267188520d1cdf38236eefa50c9e3221ec5c44c36c6c8ef4e3da21f56229",
+      "blob_sha": "e3b4ffd78b642aa56382478c506d33d5ba548e9d"
+    },
+    {
+      "path": "public/charts/king-nothing-drums.json",
+      "bytes": 267810,
+      "sha256": "76a294b511ab91fb8fce5e0af0fa93e80d21fcd21b1361d54622ebdf79c4249d",
+      "blob_sha": "97c0e386aaaa8f0b28152f2570fd371fa95d6d1e"
+    },
+    {
+      "path": "public/community-charts.js",
+      "bytes": 46533,
+      "sha256": "874e268904be72373a7cacf6c4916fd29de7da14eb76d8c967ddcb8502502081",
+      "blob_sha": "19aa9e59b86ebb64467c228df9cd67922781d711"
+    },
+    {
+      "path": "public/community-packs.js",
+      "bytes": 7445,
+      "sha256": "d0142d01cb748ab9f37b499a1318a410c60a858038d4c05202fb8a59811bc201",
+      "blob_sha": "04df19e53e1c57473d9189e4b61d5180f1c472a8"
+    },
+    {
+      "path": "public/controller-input.js",
+      "bytes": 23113,
+      "sha256": "dab428dc9ede60b6233a824c07fe7ca9ec9bbe72093fe76b7b47bd07ff28c269",
+      "blob_sha": "4c57045b5ba8e7dd98ae84c85bb1234f35c7de74"
+    },
+    {
+      "path": "public/controller-setup.js",
+      "bytes": 17977,
+      "sha256": "8e86816138d9c0b5def04302476f66b161c344662dcfed9732c58d0c1ec90f61",
+      "blob_sha": "5d6376ef28eaf1e6586461ca7721ebaa29010e42"
+    },
+    {
+      "path": "public/demo-catalog.js",
+      "bytes": 101914,
+      "sha256": "6d4f634cd45ad5620c2bd43e7aa7bd706bbd220740deb3951de0d85c9453d7ce",
+      "blob_sha": "cb5dc26461ab9add220b7e05ae541c729bcf1ab5"
+    },
+    {
+      "path": "public/demos/catalog.json",
+      "bytes": 3796,
+      "sha256": "5f934d566725c3f49c2a031457e505b5930f881743357eac65bc14497519a78a",
+      "blob_sha": "6f6dc3876c0629e3cc404588fc4341e6bdab3a38"
+    },
+    {
+      "path": "public/demos/consoler-of-the-lonely-v1.json",
+      "bytes": 358053,
+      "sha256": "45dd1fd7e0fcfb8be5f841c1c0afd2a38cb6ebc5c59f022af0d0799773ffaf74",
+      "blob_sha": "9ee3e91d4dca16fa2d8dc316bdd1d72397f27e02"
+    },
+    {
+      "path": "public/demos/frantic-drums-v2.json",
+      "bytes": 429731,
+      "sha256": "68674837d330fa55dde36b5e26a76547b5cef1306dbedb14fdc9c4c54d8f7908",
+      "blob_sha": "c3bf5ba785e5807f9b106aac93b0efc1e63d3fa5"
+    },
+    {
+      "path": "public/demos/hold-up-v1.json",
+      "bytes": 548558,
+      "sha256": "d01cc339ece1ac74790ee659deeb8bd5254abe7fcf66256291c6eb4ac5a90e2e",
+      "blob_sha": "eb26a5c0f1196e182b33d2f30a41e31afd8d2a10"
+    },
+    {
+      "path": "public/demos/in-bloom-drums-v4.json",
+      "bytes": 261849,
+      "sha256": "9d1ded45183a55e4d17f65f28afe240d33b003e31a630ef129dd74ed4c305426",
+      "blob_sha": "54d0629fe2d4bb76a58c62beeae24e7d2d11f4d9"
+    },
+    {
+      "path": "public/demos/new-low-v1.json",
+      "bytes": 690040,
+      "sha256": "d64f7eac65aee359ca9be4ce418bf836a80496574469b0b18b7c6cf741677322",
+      "blob_sha": "eb602a5b698abe464004906843f5fe648da8c4db"
+    },
+    {
+      "path": "public/demos/ready-to-fall-v1.json",
+      "bytes": 685067,
+      "sha256": "39877d2511c476867a6ce2b63d5418ee0d34692b15771dc9b138161f96800363",
+      "blob_sha": "12f0040caabae57dcb02aeda4105187e84ea5930"
+    },
+    {
+      "path": "public/demos/roam-drums-v3.json",
+      "bytes": 288752,
+      "sha256": "c49a729e8e4d41517fe50786fa4af45ebff8e38b1d606d3048e4176913dad1de",
+      "blob_sha": "ba720cf668d6a46b0f65e83244853706b5d19c86"
+    },
+    {
+      "path": "public/demos/roam-video-excerpt-v1.json",
+      "bytes": 22165,
+      "sha256": "d463617719980c11fdd34ff1b1acfbb2b7db3c8467a61d79bd82d1264c8cc6ed",
+      "blob_sha": "5c57527bc9e4991c518677444fd9b9cf41e8bc77"
+    },
+    {
+      "path": "public/demos/rock-and-roll-band-v1.json",
+      "bytes": 694127,
+      "sha256": "9f7f4cc8068fd3fa280fe721dd4223bb61253940cc4799c1cc3907ec874b2569",
+      "blob_sha": "ff5718bd5677adf71a1efb68db9fd244d590a9fd"
+    },
+    {
+      "path": "public/demos/when-im-gone-v1.json",
+      "bytes": 635520,
+      "sha256": "7da5d9f899b882682db0c74bf23a2b640d894a1047042e23a97af83219cc318f",
+      "blob_sha": "872ef8f06f0fc0741f4a82991cd0f840f8db078b"
+    },
+    {
+      "path": "public/drum-kit-library.js",
+      "bytes": 20871,
+      "sha256": "35606d7951ff0abe00c5574be759f145e0cb8310815b8d390ac2d45a91afaff3",
+      "blob_sha": "1e1c40a59612e36f51e16f7b7e5cac3f8f9f0795"
+    },
+    {
+      "path": "public/drum-separation.js",
+      "bytes": 7466,
+      "sha256": "208bad22def180170a04d1f53764f397a074320ee21d7b3ae018ae0623251795",
+      "blob_sha": "173aa26ecf3986e45a3fa2abc750a8654c8cd33d"
+    },
+    {
+      "path": "public/drum-sounds.js",
+      "bytes": 2967,
+      "sha256": "d2d846f759503ca05509c82acbdd4c282b6af12bce2b848ef3b0e5f72e7c7a16",
+      "blob_sha": "6f7950dc8387dec9fde0af2211c8dc3718ff9e95"
+    },
+    {
+      "path": "public/drum-source-catalog.js",
+      "bytes": 24170,
+      "sha256": "13e975a2e2259479ba7cd21b7280feb6e5e62524e4a864b9a87d1a3b503644d6",
+      "blob_sha": "d093c5686b65b7d880315ba36f4bc204ba839855"
+    },
+    {
+      "path": "public/engine.js",
+      "bytes": 9825,
+      "sha256": "1e695b9a24b5132979758683ac948f33c14ad6ac2ce7c3e7f0327fdb5485d40b",
+      "blob_sha": "a299f4720cc684df3d281e0f3d21f5abf7862ff6"
+    },
+    {
+      "path": "public/full-band-packages.js",
+      "bytes": 8314,
+      "sha256": "5615262e7edbbf4cf6cce811886aa93f2d373352276ad2006d621220e4f21493",
+      "blob_sha": "5404b6aebb42b215cb9c794040ab58ad9c3f0640"
+    },
+    {
+      "path": "public/full-band-sources.js",
+      "bytes": 4094,
+      "sha256": "963586e7d77b5f33b00964a948203e7b65e186ee7b85a1879970f15755ca5694",
+      "blob_sha": "2b97f8957cffb5c321f3a11bf544f1f037a1161c"
+    },
+    {
+      "path": "public/game.js",
+      "bytes": 271660,
+      "sha256": "19ddf847d3302352e05fa35f9f68e40e898947748daac9beb2b677db68c800f1",
+      "blob_sha": "56961e3a58883e60b3a8457040a50070e69927c5"
+    },
+    {
+      "path": "public/hero-reference.js",
+      "bytes": 81214,
+      "sha256": "762a9eb1ac2a54ca5987adde49d4b563bf526912c0b1c1b5f15d9550d54367ee",
+      "blob_sha": "be4715370f8ada5b0128ace99cd497ece335b4e9"
+    },
+    {
+      "path": "public/highway-styles.js",
+      "bytes": 5603,
+      "sha256": "bb7e5203cc480bad9fd950bbb7e4ece42ace774f7d44a028cbd02912a3d3375e",
+      "blob_sha": "c96513ee86324ccc3129cd1206171e9bab774c9c"
+    },
+    {
+      "path": "public/index.html",
+      "bytes": 134238,
+      "sha256": "7c815a9d3c35dacf18d983669ff94a764d73f6a468ca9bb1d2d4cdcdf5a94c7a",
+      "blob_sha": "8aa4089eaffc6108b2cb0e3610f9b307210f159b"
+    },
+    {
+      "path": "public/lyric-timing.js",
+      "bytes": 9918,
+      "sha256": "ffbfd0c30b011cdd21720138aabb235bc3a737f80ea443c55f1c4d7c1b03180d",
+      "blob_sha": "fee8b5dc78b7b022173df0b8dd074f9ce8f36fcc"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "bytes": 573,
+      "sha256": "cce31d9d199615a0b799622529db45b8a744afabdbf14e2810535b58878c2686",
+      "blob_sha": "62346fb6c3dd1e8730986f2010d4e91eb41427da"
+    },
+    {
+      "path": "public/midi-chart.js",
+      "bytes": 14072,
+      "sha256": "4b74c34c74bd7a396ad4160b9e831d3977058420e08f1cb7ed32d11720a855e5",
+      "blob_sha": "28149f8c807f28ee043a0dd553bace17b1fd252d"
+    },
+    {
+      "path": "public/music-video-search.js",
+      "bytes": 2722,
+      "sha256": "b7c86a0dec62ca2a9154b7ae8a0a2430486e348286e1480234ffe350ac4570df",
+      "blob_sha": "546cf26e5879c23308897f805858548e38ec8af5"
+    },
+    {
+      "path": "public/offline-assets.js",
+      "bytes": 2197,
+      "sha256": "29aeb49dab014845719e0e7710e9a846bc63096a7f99ac1e0bc3b8f3670dd1ca",
+      "blob_sha": "490e12676df57b8a1f7b1236f0006d103aca4a2e"
+    },
+    {
+      "path": "public/offline.js",
+      "bytes": 14281,
+      "sha256": "5471fa333d83576e05d8a82b0b6af7aeabcd7c0f51e0d247ca4cd626bd789a77",
+      "blob_sha": "8cdb4de6f54b22d153e6cc8d8c24dd890705a2ed"
+    },
+    {
+      "path": "public/package.json",
+      "bytes": 20,
+      "sha256": "dbf8353f77358bc12169b7bb7301e1978d5b503e002ee927229a8993672818fc",
+      "blob_sha": "729ac4d93b7f2d9be36b44525f02ff6555f9383a"
+    },
+    {
+      "path": "public/part-charts.js",
+      "bytes": 8492,
+      "sha256": "6295fe80d2dee2c009c94929a79e56e4102ecb26faf1d5d9b02ff985a92e982d",
+      "blob_sha": "a4f7dc5126f3ba5cd1fc3d834880d59c1fa589e9"
+    },
+    {
+      "path": "public/performance-motion.js",
+      "bytes": 7662,
+      "sha256": "ee3b94d7c6936d3bd184779cdef523eda09c996dc50446cec13bbea642eae90b",
+      "blob_sha": "24bbab900b47be62a8cc44db0308ae6af4021bee"
+    },
+    {
+      "path": "public/playback-tools.js",
+      "bytes": 3973,
+      "sha256": "42040cc9eb8e110fda87f09f31bfb922c13c373e223fed8fe82ad8d4eff42060",
+      "blob_sha": "294776adbb1bcc9f387fa2d8b3863270354a6ab3"
+    },
+    {
+      "path": "public/public-demos.js",
+      "bytes": 3443,
+      "sha256": "a6526fedcff719aff65e089d0fc2c0ecc549bb2abd4a7cf59c412f4a32cc23af",
+      "blob_sha": "b242875456e801b3100187520bda581abf4d86a8"
+    },
+    {
+      "path": "public/recording-alignment.js",
+      "bytes": 10160,
+      "sha256": "6ebddedf63a33e0d76b9074383e1092df016fea4945dca19d3f001718ce13ede",
+      "blob_sha": "dbd7a7e7ff1d3716106830474e369f2731ec059f"
+    },
+    {
+      "path": "public/reference-charts.js",
+      "bytes": 26206,
+      "sha256": "e44d422df53c2b1f4f618999e1dc9ffa0fa6f776af5b9fc57c31dfacc78ca28f",
+      "blob_sha": "25d45dc5d7937176f51102301f086a33f6f2c285"
+    },
+    {
+      "path": "public/reference-updates.js",
+      "bytes": 3610,
+      "sha256": "9dd3eb1119229bafa8006ed8926febe95edd20bb8ab5012fbceb164602e51baa",
+      "blob_sha": "986c0acedff6707adb7a7bbfb9416a09c0209bc1"
+    },
+    {
+      "path": "public/reviewed-band-source.js",
+      "bytes": 4895,
+      "sha256": "42cb84e5cba0f634d265a0c87f2d3d877d798040fea780d1d8d5239971739e87",
+      "blob_sha": "6fc887ab56fe3696b758ac53b0298502621432a8"
+    },
+    {
+      "path": "public/roam-reference.js",
+      "bytes": 36498,
+      "sha256": "78f0363b6f8f8cb2d925b8727b86bee32a27bd963c761bad501a9ff424f16921",
+      "blob_sha": "70b90156e591ad048fddbd1f44346eb5c3033399"
+    },
+    {
+      "path": "public/sheet-music.js",
+      "bytes": 19495,
+      "sha256": "7fe9975bbb55d46d93474f90e5580ec06ded13eda925eadd9f3e820fcddb6863",
+      "blob_sha": "b0e700caedfcc1af3dbfd65e3a6e6a16bd7fdb17"
+    },
+    {
+      "path": "public/song-audio.js",
+      "bytes": 5463,
+      "sha256": "52a03d82cae45fe2e3b562c54c337fa171ae9daaab4ae10a094310e0567848e9",
+      "blob_sha": "64f39cba74ab3ab58044137cfb6da62d2c8fc042"
+    },
+    {
+      "path": "public/song-drum-sounds.js",
+      "bytes": 10702,
+      "sha256": "536a916ce2b0d2854e1deaf072633467bca8b9407a6ff6f01f72ade73c800425",
+      "blob_sha": "a75d231b5fd955c133fa701141e1eb9d5ceb9474"
+    },
+    {
+      "path": "public/song-library.js",
+      "bytes": 22580,
+      "sha256": "045f78082e52f7f5607758965e309dab2318447cafe8c20713306679e4890ea4",
+      "blob_sha": "6fc2efee3c1110e8a8073df0de855b4015fcf57f"
+    },
+    {
+      "path": "public/song-sections.js",
+      "bytes": 3363,
+      "sha256": "3c2078e560de37a874dea1d4709c38fee1a7992262e6f2e40e8a52aba13b8beb",
+      "blob_sha": "573b97210632fcaf552f78a907328c6a413ab1e4"
+    },
+    {
+      "path": "public/stage-mesh.js",
+      "bytes": 4169,
+      "sha256": "4f0f118ddb193aa31cadd7ad5f0e8fb940b46c2637b042a4168281305679fd2a",
+      "blob_sha": "a9b2eacce1fbdca48e9621b70aefc2ec27d123d2"
+    },
+    {
+      "path": "public/stage.js",
+      "bytes": 8241,
+      "sha256": "47c4da73e9d5ee0e5187442103a407a33e113e074aea4dc0628e7320435ef15c",
+      "blob_sha": "c80f1b76ee1c1fc926511a5ea4f78ed66d8bea25"
+    },
+    {
+      "path": "public/stem-separation-core.js",
+      "bytes": 2200,
+      "sha256": "404075290a609e8856a70ba171602f3c4d91b5530947c6823a924aa9cccf1839",
+      "blob_sha": "73ca9e3db0bd220ca65ff7bfb826a30d3b54ffc2"
+    },
+    {
+      "path": "public/stem-separation-worker.js",
+      "bytes": 3132,
+      "sha256": "dcfcb55af7478dd89f109bcaba04841eedf47c63450569a483afa57d5cb36380",
+      "blob_sha": "46139595c42125611c0352ecdec3aa9e049b913c"
+    },
+    {
+      "path": "public/styles.css",
+      "bytes": 67664,
+      "sha256": "904e9a2efe1da4a9f4d25a45e10e0309f1d51d9c267628c5ede97d180feea479",
+      "blob_sha": "d347471d62be605e999ef1793f7497edfd2125a5"
+    },
+    {
+      "path": "public/sw.js",
+      "bytes": 5537,
+      "sha256": "3e2aad790766b6a30bf028f47e6dc050a7178e3e5d0df3943690d9d0bf17b91f",
+      "blob_sha": "4652318c46a75d70e937619cef61cdba3b7223d0"
+    },
+    {
+      "path": "public/track-two-reference.js",
+      "bytes": 132049,
+      "sha256": "69ee12d9a4a2576e2a2291ab16f520c4bb60a7a482fad469d274e5226bf38ca8",
+      "blob_sha": "acc302172c38bfeeaefc1f5fe48d7a4cbd1dfac1"
+    },
+    {
+      "path": "public/update.html",
+      "bytes": 1870,
+      "sha256": "7b6a99e857e9e8ea6032e1d5d3c4f57842dde53abf7a963e5a3aa2b26c93919e",
+      "blob_sha": "bdb29af29765ce1bb1e1ae621b60bbb0d95ff96b"
+    },
+    {
+      "path": "public/update.js",
+      "bytes": 2188,
+      "sha256": "6324fc1e038988d612aef0124e61bda91357bc833b3863dc527091ba5632c3fa",
+      "blob_sha": "601b4f10c93f3092ed3ed668d1a489e9922aa980"
+    },
+    {
+      "path": "public/vocal-lyrics.js",
+      "bytes": 23620,
+      "sha256": "011b6099b09629bcd7ce81d44fce1f49f6f65449062a6f635fe722a8532ea4e9",
+      "blob_sha": "e0faeeb81d8ae1de264ba0f0a8d7c496975f9b51"
+    },
+    {
+      "path": "public/windows-drum-helper.js",
+      "bytes": 3068,
+      "sha256": "99a10e9d654570682f646d90dd9ab5f83c143a92390be52b564e7f2d1c657882",
+      "blob_sha": "455fe6d9ec72c3359d4c83d558e5c997f11bebda"
+    },
+    {
+      "path": "public/youtube-background.js",
+      "bytes": 9057,
+      "sha256": "02626a736bc6dd1058de7b2bc48d2ef3e95fb2b339b87826c91d5748b18e16f1",
+      "blob_sha": "86b4f4e6183d159059d368ae9e1cb4ebe68469ff"
+    },
+    {
+      "path": "scripts/build-verified.sh",
+      "bytes": 661,
+      "sha256": "2ae5329ac860076070c9217a43106a15cb5ecf907a0f7baeb9ef903f76b53c68",
+      "blob_sha": "6c69cf3ad6855c25c312b67f02fd1afffb97b63d"
+    },
+    {
+      "path": "scripts/connector-preview/connector-preview-session.mjs",
+      "bytes": 6855,
+      "sha256": "57224ad185a25115a14fccc68d3217e55b199260c3dd98a2c807beffec1a0a9b",
+      "blob_sha": "aa2d2d92f663e547e4af956e3f0475a6198b1bf2"
+    },
+    {
+      "path": "scripts/connector-preview/host-binding.mjs",
+      "bytes": 7793,
+      "sha256": "9e44ab6864133a5c82f834a5904ebb7d6104cb783c24efba3c0fe1a161182cea",
+      "blob_sha": "88e6efb56e6ceb044dd3c9127d26960b5bb9c5e9"
+    },
+    {
+      "path": "scripts/connector-preview/protocol.mjs",
+      "bytes": 1781,
+      "sha256": "111e062ebf08d3f180130f5bc3dcb3c1414c1d7be3c032c9d675a61c0c7513a8",
+      "blob_sha": "6476ba302de4ee408ba549fc0d790861185dd919"
+    },
+    {
+      "path": "scripts/execution-profile.mjs",
+      "bytes": 624,
+      "sha256": "2e71116f4d2b70cff8bb70436f8dd5c709ec7ff62893424530f404e0193d3630",
+      "blob_sha": "f27aec211320d9a5fd0dbbb07f5c508222b2b8d4"
+    },
+    {
+      "path": "scripts/install-ci.mjs",
+      "bytes": 1685,
+      "sha256": "4a5a92d60a08d0ba54effd8373da2da06284312c55b767287c68a0bec7200da7",
+      "blob_sha": "22bd7d555c8f2a996d5bfe5be0ba9a5a43a1bf7f"
+    },
+    {
+      "path": "scripts/install-ci.sh",
+      "bytes": 6783,
+      "sha256": "10d8764a61be50351dc3496e13588270de7956f0aa5f1189c49cabb2d89fe5c0",
+      "blob_sha": "7b4a810e1663afb4572d167eb78e09b3db07be10"
+    },
+    {
+      "path": "scripts/install-pnpm.sh",
+      "bytes": 9015,
+      "sha256": "a684c02c2b493dfbf262a66252a5cd36f81ca995a4024761728662ae63aa40c0",
+      "blob_sha": "573ecdb89461a5922386ec9ccf5a83504fa9caae"
+    },
+    {
+      "path": "scripts/npm-install.mjs",
+      "bytes": 7025,
+      "sha256": "9715c6a32d1d4a0289ef6376a0e819c3b6a6416b8a9877733d9fb4339ce626b6",
+      "blob_sha": "64ade63f6092ed209b1a76718145d80de38b34f2"
+    },
+    {
+      "path": "scripts/pnpm-install.mjs",
+      "bytes": 10633,
+      "sha256": "a83164e344c1947053def83b546be8115deaa827314bbaead7afe6b6451c5cdf",
+      "blob_sha": "ae92c9fe150ee780e46f590947ceacd03b7226ad"
+    },
+    {
+      "path": "scripts/review-demo-lyric-timing.cjs",
+      "bytes": 2573,
+      "sha256": "f564b6e6915c51cd50d3f190cb5600ff5cff84222d6b3cc6adec74819294a0e2",
+      "blob_sha": "22185ad635a0ead9a29e6b268a9d65cb6fb9ec75"
+    },
+    {
+      "path": "scripts/run-framework.mjs",
+      "bytes": 993,
+      "sha256": "9bf9f41a29314cabe0238b8e9c540ec3f7b5a6adafc7c8fb6c3940722d061dca",
+      "blob_sha": "166b0c2487819135ddfb30c9267e790ebb8c498f"
+    },
+    {
+      "path": "scripts/sites-env.mjs",
+      "bytes": 906,
+      "sha256": "5de99d6806b01f0ee0b941af3684d75dcf1afbbcff22cb95bfa2e584c5dafa88",
+      "blob_sha": "1eeedb5e13e4b9af70d89446d981dfd4cd92a3fd"
+    },
+    {
+      "path": "scripts/sites-env.sh",
+      "bytes": 1530,
+      "sha256": "df86ebfc27d2f00860036658e933ac0ddd7b5f6879aa5d51218f0863c7e1fb60",
+      "blob_sha": "728416424d5d2f4c9a746d53621668225645356c"
+    },
+    {
+      "path": "tests/add-song-play-style.test.cjs",
+      "bytes": 2914,
+      "sha256": "47c170cbe7554956bc0de22bb69696a0432283122ac9fbdd2c9f2444551dafc1",
+      "blob_sha": "14166d0e90baaaab7b163fc6773b2e266f3164cb"
+    },
+    {
+      "path": "tests/add-song-recording.test.cjs",
+      "bytes": 17077,
+      "sha256": "44e6d4043f8cfcea70e51fc353ae7859644ea1d2e0e7bc2f56a81d1508bb66ee",
+      "blob_sha": "5a9ff909b06b18c8f03246c116a1e0ff692e8899"
+    },
+    {
+      "path": "tests/additional-drum-sources.test.cjs",
+      "bytes": 8948,
+      "sha256": "01e8d2c37acaf2c95e3a6f2caa324a4dd8cd3e2b371e5de45868220a85c8489b",
+      "blob_sha": "6d327055613c8fbd3ba4e6ec1bc5aaa0880171e5"
+    },
+    {
+      "path": "tests/audible-notes.test.cjs",
+      "bytes": 1629,
+      "sha256": "c628c20fdcda8e7bc52589beb49ced0ed0f5e1d35daa09f9879544791135bc36",
+      "blob_sha": "cea8820cfe8e7a082450b82207b08303d40e291a"
+    },
+    {
+      "path": "tests/audio-discovery.test.cjs",
+      "bytes": 3549,
+      "sha256": "7c0c1188ffe52ab6876fd4ebacaa882362a60e02dc56eb72c87a7add3073f705",
+      "blob_sha": "f1bf74b908d77942df2c550e1ce2697be726ad05"
+    },
+    {
+      "path": "tests/audio-drum-recorder.test.cjs",
+      "bytes": 4314,
+      "sha256": "788e79009b267132bc7b375c4f23cf6e4fcaf1b7d332901f6d02776ed8452e06",
+      "blob_sha": "bc9aad0c83deb7d1e9623a96b2c599f2e90736b0"
+    },
+    {
+      "path": "tests/audio-drums.test.cjs",
+      "bytes": 70268,
+      "sha256": "93ef1aa46c09c37c72384cfe9e957cbb8d79960b31392a523159df4581accb9e",
+      "blob_sha": "c985080fc0dcf506ec8652505df538a2517ebca4"
+    },
+    {
+      "path": "tests/audio-only-charting.test.cjs",
+      "bytes": 9588,
+      "sha256": "54c087137d241335358320a91b7cadaea2a9fc5e019b5dea816d9218a9874a2b",
+      "blob_sha": "97ea09facd1e7ca5be3d52a1144fbde3a3fd3a87"
+    },
+    {
+      "path": "tests/authored-chart-reuse.test.cjs",
+      "bytes": 11247,
+      "sha256": "cd538d05cf77b6e96241e15c3e19730878fcbc9f4cdee623d3d072a4ffd0651e",
+      "blob_sha": "deac4e97d1b44d5eba5d013868ff857120f7ad68"
+    },
+    {
+      "path": "tests/authored-drums.test.cjs",
+      "bytes": 10116,
+      "sha256": "e6931dc20a3022f57c8c1db80b671708883ee92949eed32bcacbe11fcad25355",
+      "blob_sha": "3ef4720e8b4e96ff470a95b60bfe6c7dc0b94049"
+    },
+    {
+      "path": "tests/authored-lyric-timing.test.cjs",
+      "bytes": 10068,
+      "sha256": "7fa7eb7b2d49578ccf64e69624033ff209003297fd5e811e98e5081dd797a236",
+      "blob_sha": "5050d170c7af967bc68511b845ddb07d84bbda30"
+    },
+    {
+      "path": "tests/authored-workflow.test.cjs",
+      "bytes": 7783,
+      "sha256": "56c6224e67671fa9834716cea9a64406bef2b25a1bb75de8d24090128aa26588",
+      "blob_sha": "f05fee093a24f62240192258e80d230b07701b5f"
+    },
+    {
+      "path": "tests/autochart.test.cjs",
+      "bytes": 4715,
+      "sha256": "7566a6ddc0974b9e5824cf79ca960de09508d66bbbc440a96e0db01b5699a759",
+      "blob_sha": "b5a091aa5f100fdd58ba553f9ee24b9c3417565e"
+    },
+    {
+      "path": "tests/automatic-updates.test.cjs",
+      "bytes": 17827,
+      "sha256": "251c8878697541a138d605c4a3eaa99e5aac37f06af1afbdadc66ee91c861b3b",
+      "blob_sha": "edd9561d5addc6fbe8e108cfb82a6f0e82a8f1fa"
+    },
+    {
+      "path": "tests/background-links.test.cjs",
+      "bytes": 17652,
+      "sha256": "b8574ab3ee39db1f2412e81b72a528425664c612f7dd8a23dc38ec3a743735db",
+      "blob_sha": "f1228c537025d43dfa2dcf389ee1012bb1da874b"
+    },
+    {
+      "path": "tests/background-video.test.cjs",
+      "bytes": 29869,
+      "sha256": "a0bf4e5c0e7e2a2e61d58bce05254bfeab04ae8ed23ffb08e5a3e7566fc93986",
+      "blob_sha": "d592eb4c72c2c663c2fd521d8619f9c7eaea8c09"
+    },
+    {
+      "path": "tests/backup-community.test.cjs",
+      "bytes": 7675,
+      "sha256": "e6ad810960967299a8e94fe949bde5516b632b2ab1dbbae92c08f2953c812ec9",
+      "blob_sha": "97a67e7705afedaff5a3718ed0a48d672e02f9d9"
+    },
+    {
+      "path": "tests/backup-save.test.cjs",
+      "bytes": 5881,
+      "sha256": "d595cc06b3e7b6635a6cc462df59a7e0edb30ab5615f0e37fca856a440e8d8ec",
+      "blob_sha": "518a8cb062f089ade1fba0e165e23c1e5cbb915f"
+    },
+    {
+      "path": "tests/bass-masked-drums.test.cjs",
+      "bytes": 2263,
+      "sha256": "2b7fa6eb5177cbc4c28d1396db98624de39cdce5d4ba2e73cd76a6f6a4c29757",
+      "blob_sha": "cc8c6423ec56f62471b4a30f1018511535825127"
+    },
+    {
+      "path": "tests/bundled-audio-padding.test.cjs",
+      "bytes": 2317,
+      "sha256": "b942476a115aac430d357719754fae939c31336a14f9f872cb1522fc5c8c763d",
+      "blob_sha": "042f480078775b6b630be76da50f833235e06641"
+    },
+    {
+      "path": "tests/bundled-song-audio.test.cjs",
+      "bytes": 10473,
+      "sha256": "13c1843818bbe318dbd40121bb2fae0a062e6ffbe0289f6b8e06a6f547b081d9",
+      "blob_sha": "8fed52e5466469e5d0eb1bd45d93935acfa36dc1"
+    },
+    {
+      "path": "tests/buried-hits.test.cjs",
+      "bytes": 3380,
+      "sha256": "164160d9df9e449d0fb6e09dc6be1e0e23c3d86e61d441add29d619299d466da",
+      "blob_sha": "57841bd18294462c551805f492a5aa5731fdbc84"
+    },
+    {
+      "path": "tests/cached-instrument-tabs.test.cjs",
+      "bytes": 3625,
+      "sha256": "004271ad5ec195fd26df8f12c664edc28ad40441e690847724cb04ed098c36ea",
+      "blob_sha": "cf49505740f89ff1488f516e2fbbc103866f6bbc"
+    },
+    {
+      "path": "tests/chart-editor.test.cjs",
+      "bytes": 10777,
+      "sha256": "c47cb21f0560b27bb2aeb6c361d0de0be058338d17e6e9d3a4aa38b88a0d10ca",
+      "blob_sha": "78bc0608801f28254a6a46afc65f4b4c40329fb5"
+    },
+    {
+      "path": "tests/chart-exchange.test.cjs",
+      "bytes": 8716,
+      "sha256": "d4d68c61b8bb59680a1b692604871a1e2e99950cc815c4b2749e1c36a5e8fbf9",
+      "blob_sha": "2463cc2b47bc1e811dbed288328b828268d58e90"
+    },
+    {
+      "path": "tests/chart-instructions.test.cjs",
+      "bytes": 3154,
+      "sha256": "2cc425e89a031f3f738252c935fbdd2d9a31471a4ebe5a7180fa7411b1942940",
+      "blob_sha": "19d34312b8df6b75498fc2a374b450d3309c9b55"
+    },
+    {
+      "path": "tests/chart-metrics.cjs",
+      "bytes": 977,
+      "sha256": "6e1e49f873b42fd01f3295105fbd55ace424bd97cca289bf0888c158515de3ba",
+      "blob_sha": "1c37c67407fe27c338d400eade2a24b71b898eae"
+    },
+    {
+      "path": "tests/chart-performance-devices.test.cjs",
+      "bytes": 5554,
+      "sha256": "b4102a2054e756e9d0db2b0627d789eefc764b10f14d4150ee7b6fac53ed3810",
+      "blob_sha": "fe2ef370585207b7767b36093d75df124f88152d"
+    },
+    {
+      "path": "tests/chart-performance.test.cjs",
+      "bytes": 7573,
+      "sha256": "fb54f48074f627113d44ab1ba893ef3bac8d083ed2098a2f108eeb940a9c6858",
+      "blob_sha": "535a813bba22b7c9e002eeeb158714c7c6e69856"
+    },
+    {
+      "path": "tests/chart-playback-recovery.test.cjs",
+      "bytes": 7917,
+      "sha256": "7f2ef54dfc1ed1ffe14972e104f9a64864b1c368c94b8c9a1d8e48ca3ef72386",
+      "blob_sha": "4df00513b2dadb1b7a0635bb0aaee527ce972d21"
+    },
+    {
+      "path": "tests/chart-retention.test.cjs",
+      "bytes": 5429,
+      "sha256": "3da7c042ade24655979b4b31083bb59669c47ada5eb57d62bfe7a8135c6bb4e8",
+      "blob_sha": "7b21101e584444f6325fbbe1c2da8e4a2a638d79"
+    },
+    {
+      "path": "tests/chart-timing.test.cjs",
+      "bytes": 5497,
+      "sha256": "e22b9f0716b07228a8732898db04782425016ecfb11fc074110b9682c4c1dd02",
+      "blob_sha": "d88da73f571007c3dd87695e8a79ff68af6e4251"
+    },
+    {
+      "path": "tests/chorus-drums.test.cjs",
+      "bytes": 6173,
+      "sha256": "0e7c0bf4e3bbb3a14ca50bad6a229e04f6ce03916d4b171c8c177ef0b67a935c",
+      "blob_sha": "cb995b0c544678fa56c38a51ff00857cedd0138e"
+    },
+    {
+      "path": "tests/clone-drum-recording.test.cjs",
+      "bytes": 9044,
+      "sha256": "177ed91550b6d2ee3d521c626d04699242e534217bd084588c5a55d093b72829",
+      "blob_sha": "39720408ec821c01ecb2462fee390dd112a5851d"
+    },
+    {
+      "path": "tests/community-alignment.test.cjs",
+      "bytes": 9890,
+      "sha256": "68e5f60443daf64ded5a2347f1bd5bc0699afc420a52d15a60f8015e5ca887e0",
+      "blob_sha": "1c65892a103b91b587e25c942f0ea64b4a85e688"
+    },
+    {
+      "path": "tests/community-charts.test.cjs",
+      "bytes": 20330,
+      "sha256": "d1300fcf4c5d7ce3bd14518f8fabd7e911936191a3d4466180f62ddeb8d0a6b2",
+      "blob_sha": "d6aa59a11e1c363977201e1842fc76d97baa62c7"
+    },
+    {
+      "path": "tests/community-first.test.cjs",
+      "bytes": 3982,
+      "sha256": "eead8a0283b4c06c77e1aa04f770d4e349a50cdd1eda4710c543ad7be011c33c",
+      "blob_sha": "406458d3bc481c668b57e7a1f8df8f85c9c91338"
+    },
+    {
+      "path": "tests/community-packs.test.cjs",
+      "bytes": 5647,
+      "sha256": "e26757f76b932a98dd4b7a606f1c2b731122bbe0a6adc203d68d4241a0f3aea4",
+      "blob_sha": "bbb494effcbb3cf62bc8f6a0a60716c6d64c5d35"
+    },
+    {
+      "path": "tests/conjunction-title-search.test.cjs",
+      "bytes": 5114,
+      "sha256": "f38fb02e91cfc7121daba1c51ecea96d9d62e0737cbbd4081678dece73d67a51",
+      "blob_sha": "6514ce414784b5a2dbddd8ca05876e0ff22c4d21"
+    },
+    {
+      "path": "tests/controller-gameplay.test.cjs",
+      "bytes": 26541,
+      "sha256": "1f3614087f2ff85b87dee104e9bd7d133e696fedad5e3eae2abddac7199aa176",
+      "blob_sha": "2f5e474fdc884cf07a2653fa55ae9df575d36340"
+    },
+    {
+      "path": "tests/controller-input.test.cjs",
+      "bytes": 26153,
+      "sha256": "0b6ae5d4fc3a99924207b9f7b6a6150b58a4cdc8c1872efdf396dc339d02565c",
+      "blob_sha": "a745cfb232aaed343f377c594a24ae5c95493bbe"
+    },
+    {
+      "path": "tests/controller-vocal-microphone.test.cjs",
+      "bytes": 25318,
+      "sha256": "a00d19c0e0ed085695733046ddf250f652a67279bcbdc45bd525ebd57a8b7473",
+      "blob_sha": "b261f63f2b3b869e7a433b30a0567c0e4cbf64c3"
+    },
+    {
+      "path": "tests/custom-drum-sounds.test.cjs",
+      "bytes": 20793,
+      "sha256": "3fb231a3c565fcc8190069657b7dd4e69226b260688ea434837eca94e6f88212",
+      "blob_sha": "f3693c7a8525f9906aa115ead54a500b2e319236"
+    },
+    {
+      "path": "tests/cymbal-hats.test.cjs",
+      "bytes": 1529,
+      "sha256": "daa5caabaef7339bc0e190e6f6795f2934bb591c231d5040ff349e1d04475963",
+      "blob_sha": "10d70b04ba80c3f7ed557587f44bfd9f78855592"
+    },
+    {
+      "path": "tests/difficulties.test.cjs",
+      "bytes": 6104,
+      "sha256": "12c60eb7ae0b6c87ca6dba118b0498df4c3d131cbda96e1bac0170646893c801",
+      "blob_sha": "0c49af885e96ab4c1047995104f1756aacb8324b"
+    },
+    {
+      "path": "tests/direct-pack-search.test.cjs",
+      "bytes": 6238,
+      "sha256": "bbc37fc49e7a6f044dcba5fcead7361afa2d1967c6a82522033979d73d5fb9ec",
+      "blob_sha": "cf912e8022e5673cc97e2e26043610bdf9fba53e"
+    },
+    {
+      "path": "tests/drum-colors.test.cjs",
+      "bytes": 1722,
+      "sha256": "ff56c965464e594a855e6ed5c591ad60198bcf2f8f3cb58f40d95c06ba14fc9f",
+      "blob_sha": "0795a0adf2b58e21471c43f7cc735527f0320308"
+    },
+    {
+      "path": "tests/drum-fills.test.cjs",
+      "bytes": 2135,
+      "sha256": "9acae9b026c40a04c4800b63b8a65e184887107da631ab555e3affe761f963b6",
+      "blob_sha": "25f78e4491e1a65cebb382d62a369b7fe014272f"
+    },
+    {
+      "path": "tests/drum-kit-library.test.cjs",
+      "bytes": 28003,
+      "sha256": "e8e37a3554546442de9f96bdda908db5c11446c7d90707f0ffe2ca119b4b5d8c",
+      "blob_sha": "d5ad7e179a579022a070767d87f088842372d1d2"
+    },
+    {
+      "path": "tests/drum-lane-choice.test.cjs",
+      "bytes": 5518,
+      "sha256": "f0c4912d0fcd3e1bfe62a5da862e6796df63bd9de2816c63396c45475a66ae93",
+      "blob_sha": "34d33f31222e655ab8f8ce9d37909a44c7566f00"
+    },
+    {
+      "path": "tests/drum-overlaps.test.cjs",
+      "bytes": 3315,
+      "sha256": "fdaeeac7404ad8d97f1e79943e32861cef7ee28b638921b165fbdef89bc5ec13",
+      "blob_sha": "9be0e5402d23184d42889089c7bfaebafe29e944"
+    },
+    {
+      "path": "tests/drum-recording.test.cjs",
+      "bytes": 2250,
+      "sha256": "0958f13a56d6b84ae9f891cd410cd8bd1b918471923996c8c8129af28b43a2da",
+      "blob_sha": "dcc7c47f7ba193be6d08be32116ae28a16755b36"
+    },
+    {
+      "path": "tests/drum-repair.test.cjs",
+      "bytes": 7918,
+      "sha256": "82b08f5397be2a8eded89d0c9de9d7af01b601b03bba1cf5225d75dfd5254ef7",
+      "blob_sha": "143177033d9d6f289cd48de1ac02a057803ef6d3"
+    },
+    {
+      "path": "tests/drum-rolls.test.cjs",
+      "bytes": 10212,
+      "sha256": "88cbcc4aa3c6b1a6b9875fd6c81282fa395333f92a73e1f80d4d188ca10e4636",
+      "blob_sha": "dc6ff82dd97533fedb86f05a13e1d3f07a7875ba"
+    },
+    {
+      "path": "tests/drum-sounds.test.cjs",
+      "bytes": 9831,
+      "sha256": "165f6b8119b41fe082bdcb1a77f9ac51cfcc199c7a4f52988700fc44e7e27d9f",
+      "blob_sha": "e1798579c7b63ef9cfbd44bd64dc4a9e970dcd61"
+    },
+    {
+      "path": "tests/drum-source-audio.test.cjs",
+      "bytes": 12073,
+      "sha256": "1c32843c1acd9af706f39580a6d6282cb0a32fcb28b601c3c06ef86a1cdcad70",
+      "blob_sha": "b89a63494b42b9f7488ba6a0acf911fd7e5fcc7d"
+    },
+    {
+      "path": "tests/editor-add-to-setlist.test.cjs",
+      "bytes": 4310,
+      "sha256": "5062746c2d5702bc3ebf237b6aa4dfc20b5575a41de6d95072ed710fb1721c59",
+      "blob_sha": "ce7405d8e49205b62d70d09b51d2da0a7e784fee"
+    },
+    {
+      "path": "tests/editor-input-bridge.test.cjs",
+      "bytes": 9688,
+      "sha256": "04eab79d106422b1bd1353b80d49505a6644144b8b8f35607726cee02ffd3894",
+      "blob_sha": "37c1edd7fbf8243d137ec4016f15d81f3ca2d0a3"
+    },
+    {
+      "path": "tests/editor-mobile-singing.test.cjs",
+      "bytes": 8091,
+      "sha256": "0331b4058f1fef806a81bc67e02efdaaed67d24532141e808e013442156f4826",
+      "blob_sha": "bb41556cc45bb4e16c6b7a924fba6b6d63ba344d"
+    },
+    {
+      "path": "tests/editor-performance.test.cjs",
+      "bytes": 8567,
+      "sha256": "872bfcfdec8935aebf5f607a053909bad90f693f4355aed6526a7bdff8371955",
+      "blob_sha": "6b54b17d7955daf27c7934af6b6ff5765ed444d6"
+    },
+    {
+      "path": "tests/editor-sung-words.test.cjs",
+      "bytes": 10170,
+      "sha256": "d11e413154372abaadbb832d925d5acd0ac3f3b2555c12e6f6936d13be44f716",
+      "blob_sha": "79af06ef004e7811d43ffa76aab70497317095bf"
+    },
+    {
+      "path": "tests/editor-take-preview.test.cjs",
+      "bytes": 5757,
+      "sha256": "13929287f962d69c6b5ec1095636da237edf091dc56e320a253e2709d1639127",
+      "blob_sha": "9b0911303c9dd3cb73e548d20cde5d1e89c0c492"
+    },
+    {
+      "path": "tests/editor-vocal-lyrics.test.cjs",
+      "bytes": 5464,
+      "sha256": "f1775a581e371d57a2f72b9d99e1f46f1c0c50ea9e46e5b708601a2df53ab5f3",
+      "blob_sha": "c84a52f3b53b8869caed0cf76226c977c12125d5"
+    },
+    {
+      "path": "tests/expert-recall.test.cjs",
+      "bytes": 2095,
+      "sha256": "4fb477d036b744fc9f1cba729b1d52f85cfd8211cc20c6f57f6ba188b47c2f87",
+      "blob_sha": "98da37334b45e3c80c2329fec7c6605b3ed402a6"
+    },
+    {
+      "path": "tests/fallback-drum-leakage.test.cjs",
+      "bytes": 2772,
+      "sha256": "396aefe6bb78bd2c1da4344d9391f950def9848b55d413dcddbe33b551eb7a35",
+      "blob_sha": "a7b986d567c9481fcf03d6363d51bcf48107bafe"
+    },
+    {
+      "path": "tests/fixtures/audible-notes.cjs",
+      "bytes": 1509,
+      "sha256": "ec5b1a1e34cf62e3ce0769a844e08cdc2c1e5dd5f059f84c6857b82231be072f",
+      "blob_sha": "5b8d68e1a79b38d6a26bd27babeaa52e242353c7"
+    },
+    {
+      "path": "tests/fixtures/bass-masked-drums.cjs",
+      "bytes": 919,
+      "sha256": "b36d329898047a8c0aad5d784d61d4c150b2abde8b072eb6ec5995eef4d5c865",
+      "blob_sha": "0d7a6e2c1068508c87d68e8fc8c7106a762cd07f"
+    },
+    {
+      "path": "tests/fixtures/cymbal-overlaps.cjs",
+      "bytes": 2254,
+      "sha256": "b0fd4a92ada51a629b5875d11b3bc4dc43efc711318a8927f33faa16adcba3ba",
+      "blob_sha": "21a7604c3a12319bac941b4d433b73fbe148acd7"
+    },
+    {
+      "path": "tests/fixtures/drum-colors.cjs",
+      "bytes": 1417,
+      "sha256": "83dab27bad127f08cd5e3cb7d0cc55f5dc9604cfa7740d21027bc0a69ae52c09",
+      "blob_sha": "f46c2a22a8f64f69562013b9bfca239fee6b1470"
+    },
+    {
+      "path": "tests/fixtures/drum-fills.cjs",
+      "bytes": 1532,
+      "sha256": "c21d39de31d6781950fa84c46f45b0276c8364005c1e193bc4da209791155c89",
+      "blob_sha": "9089f53852515694dc40107ae951ad6196d3ec64"
+    },
+    {
+      "path": "tests/fixtures/expert-recall.cjs",
+      "bytes": 1718,
+      "sha256": "248b647876cf8641a6a82047e670a62642d9d3d441262151d109d25b31eb196f",
+      "blob_sha": "73c893b9b02e3b9eb2cbc70627f4f7f2a92374e1"
+    },
+    {
+      "path": "tests/fixtures/fallback-drum-leakage.cjs",
+      "bytes": 1593,
+      "sha256": "fd72cc63a7196a54b1459fa5e2f66b64ac7b77638a4ddc98192f8d2117a142c5",
+      "blob_sha": "99e82871ca485dadc0e4557f93c383772e693aea"
+    },
+    {
+      "path": "tests/fixtures/guitar-chords.cjs",
+      "bytes": 2635,
+      "sha256": "a3b08f4243f7ddc6339c2aef270800dd29b55208157b1db38874355d1b6ea852",
+      "blob_sha": "097da1d167102191538baf74fd54577aaf0556fb"
+    },
+    {
+      "path": "tests/fixtures/hat-kicks.cjs",
+      "bytes": 1109,
+      "sha256": "0f206cf1ebbee064155c75917a64c5ff8f87edad75f7a5b9fd4dd2913c376c8f",
+      "blob_sha": "fae292db78b1df1b278b9e59e59cc77d8fb00ed0"
+    },
+    {
+      "path": "tests/fixtures/independent-timing.cjs",
+      "bytes": 2766,
+      "sha256": "d2e373af8e6628b1160cbf6e46d068c6d791f0e0ffb70c216287699ac7d75b47",
+      "blob_sha": "6fb0ebd3e0ffb6e98817f233cb84d31b4a0db3ab"
+    },
+    {
+      "path": "tests/fixtures/melody-parts.cjs",
+      "bytes": 2060,
+      "sha256": "71b6216136ff705edaa8b183f2b3bd00fef2e066898fbe1a5fc9bf70a5d47a0d",
+      "blob_sha": "6be835d3cadb85335587b941137ec7aaf0faf26a"
+    },
+    {
+      "path": "tests/fixtures/open-hat-identity.cjs",
+      "bytes": 1829,
+      "sha256": "57b4589e5e3d53c65cb03ef38f196e9c2ad3e003d691a51de0b8fbdc2a885de5",
+      "blob_sha": "6810fe15bdd50b9512253048891401c70832e590"
+    },
+    {
+      "path": "tests/fixtures/pitch-colors.cjs",
+      "bytes": 944,
+      "sha256": "e7b815ebe18a362572610f9f81b44b0ca34b660c92ddaeb9cfb3061e171458b0",
+      "blob_sha": "f7d4aa6c62ba5b906d5e34edefb8ada71c33313f"
+    },
+    {
+      "path": "tests/fixtures/quiet-attacks.cjs",
+      "bytes": 993,
+      "sha256": "738c42e0f73c320d2925f3be2dbbc8106d4a374eb8810d8b79806c6dc0947a68",
+      "blob_sha": "e19eacea2bcba9557cfbb74b807b5e5e31cf9034"
+    },
+    {
+      "path": "tests/fixtures/snare-rolls.cjs",
+      "bytes": 835,
+      "sha256": "6f410f51841c93aee38db5e535ae76395bc4167404f42961962edbebfbb2dea7",
+      "blob_sha": "1fbe059fe12bf1c968bf60d528ba8b104ada9de8"
+    },
+    {
+      "path": "tests/fixtures/tom-recovery.cjs",
+      "bytes": 1524,
+      "sha256": "df833f6701a624a2b6984ff038c2a072bf05e18b88e3a049f6273a9735e0bc74",
+      "blob_sha": "bfbd0dc7ab05ec28d859a6b829f328942011d28c"
+    },
+    {
+      "path": "tests/focused-chart.test.cjs",
+      "bytes": 2862,
+      "sha256": "d934425946f8c9299ec40cf8efc018d316d2648e814a6d8e2cdbdb9f5ff790c7",
+      "blob_sha": "4264468b1bbf539c68cecdc6c2bd2bb7ddbe8c37"
+    },
+    {
+      "path": "tests/four-lane-drums.test.cjs",
+      "bytes": 12776,
+      "sha256": "447834c24ecfacdbdc30a7b671d64ecf684318c27e9bca5f299628a3cb1e654f",
+      "blob_sha": "9e8671fa099a1efe70456e654834c1ead60cc21c"
+    },
+    {
+      "path": "tests/full-band-sources.test.cjs",
+      "bytes": 8747,
+      "sha256": "9087cf06a6c0593d7a5e24ffe4c63938ba00e8e51dda2879ff9e6836a99b8764",
+      "blob_sha": "f00cb5e17b7b870cc2096a421e44a286801fd0d4"
+    },
+    {
+      "path": "tests/guitar-chords.test.cjs",
+      "bytes": 4777,
+      "sha256": "699dc160c937ad89588755539e7ee86f898d9f0068b5c2f4a30dfa482ec069d4",
+      "blob_sha": "4dac78700205d2fb559ebde0ba41875ea99d6c62"
+    },
+    {
+      "path": "tests/guitar-fret-review.test.cjs",
+      "bytes": 4330,
+      "sha256": "8ca65d30679c24012d23f5e75cc45e57354a58cad44b26565f5b67a103d99796",
+      "blob_sha": "73139139766e5c2e8bffde4c68fa8b49866bfa00"
+    },
+    {
+      "path": "tests/guitar-guide.test.cjs",
+      "bytes": 1851,
+      "sha256": "a65f871220bea7ea2634b105e31188dbbd93727aa51bf5d17d2d9170d87688d6",
+      "blob_sha": "1b3afbda0b2495ac0eaf10bebfa9cf4024cacea4"
+    },
+    {
+      "path": "tests/guitar-hero-sources.test.cjs",
+      "bytes": 10928,
+      "sha256": "435f3240669889081901f1ecd17a10c655c5acef949171b9e8713ada772fab35",
+      "blob_sha": "8ed2d3cbbfa649aa464b72af5c4dc4e58e7b1403"
+    },
+    {
+      "path": "tests/hat-kicks.test.cjs",
+      "bytes": 2017,
+      "sha256": "683278c118a4a5049ed42254fd8720912eb25d5622e5bf27798a15a3c6d4980f",
+      "blob_sha": "34eddf8e2fb3272e621f28dcad5a9f9b181dac1f"
+    },
+    {
+      "path": "tests/helpers/bundled-audio.cjs",
+      "bytes": 1991,
+      "sha256": "de00280d0b8536978eca5cb65ea73900de88c232795a69d8e54acd6ae75f29ab",
+      "blob_sha": "e7df2009282f60d48cee34ad084478397f176eff"
+    },
+    {
+      "path": "tests/helpers/community-fixture.cjs",
+      "bytes": 4357,
+      "sha256": "33026b1a2a90c1266743f1d1c20ae9ebf4c6340a71a91c00c30bc1c3ae42b9c0",
+      "blob_sha": "51651d03cf091b884aa5358c3007683418c0b539"
+    },
+    {
+      "path": "tests/helpers/drum-kit-fixtures.cjs",
+      "bytes": 775,
+      "sha256": "283053696e23caee03154874c91a69e24e1c7043b538e05c7b7a773b04cf1401",
+      "blob_sha": "ed061ceaa0ab6d0682e6253225e9f8d404878eca"
+    },
+    {
+      "path": "tests/helpers/editor-recording.cjs",
+      "bytes": 8522,
+      "sha256": "ab8e556b71321b064bd39bc0e11fdb375f0448063850923ea4e55118ab243fa3",
+      "blob_sha": "62a4ede05f96baef07dbd3bf0cc7abe31b03ce9d"
+    },
+    {
+      "path": "tests/helpers/reference-container.cjs",
+      "bytes": 1257,
+      "sha256": "49097db184cbc3439ed019589c64ba11ce384cc95a57600980e214d105f64425",
+      "blob_sha": "b963336034e2ca989ba518198c1db0076b517d63"
+    },
+    {
+      "path": "tests/helpers/score-fixture.cjs",
+      "bytes": 1871,
+      "sha256": "d2de234fa0c8c745e63b400091aed97210c356293837ba8365820786d938c9af",
+      "blob_sha": "4e2259ef16ed2dbd82be0100cef4e6ade80a99cc"
+    },
+    {
+      "path": "tests/helpers/song-storage.cjs",
+      "bytes": 2672,
+      "sha256": "7af8d48f5ca92d81090a86eb9b59d129fe49a5bab72e8d893b7905a7acebd44d",
+      "blob_sha": "e275e07b18c12f80b653ae9d0e7c6b9df467b065"
+    },
+    {
+      "path": "tests/hero-reference.test.cjs",
+      "bytes": 7999,
+      "sha256": "5d3903ac8adc6506cc42bde8e7ec1f67a998dff4b8ceb08e52649c068a29381c",
+      "blob_sha": "2eebc043044e4186154272b7e5c9d46efe2a3bbf"
+    },
+    {
+      "path": "tests/hi-hat.test.cjs",
+      "bytes": 4096,
+      "sha256": "da21788304cda75e86bb44018fe38054414163a23dca66415b1626a76e3717f9",
+      "blob_sha": "1d4555b4e8778e82c2e6e99bc9dedcfaba39f791"
+    },
+    {
+      "path": "tests/highway-styles.test.cjs",
+      "bytes": 5184,
+      "sha256": "363dff55b0fea062e3357eba0b07fe9ac45c8696e22f4d0d9eb0e6ce601c1bdd",
+      "blob_sha": "a1cc460ab9356fe4582601c58acd30480f514048"
+    },
+    {
+      "path": "tests/independent-timing.test.cjs",
+      "bytes": 3205,
+      "sha256": "322b915ab6966c3e67b274bfe9e4c0f45a2319b99170a0b3c0589a41a2311c80",
+      "blob_sha": "979799f0ded0992d52b2212082f97819ee2e7ebe"
+    },
+    {
+      "path": "tests/instrument-audio-isolation.test.cjs",
+      "bytes": 1495,
+      "sha256": "f730aaa843f61e0e075d16fde14019fdc8e75c4a7beaf596634336390a13419e",
+      "blob_sha": "7b5def92494fdd68eb9822466f401f5b255a9da1"
+    },
+    {
+      "path": "tests/isolated-drum-mapping.test.cjs",
+      "bytes": 2264,
+      "sha256": "b643528ec4567b9778f550621b72a64aa328a3a9b72987d45036357e652ebf48",
+      "blob_sha": "08b354d96e4ad258fa1de4ac2d155f2165b0f025"
+    },
+    {
+      "path": "tests/kick-metal-clicks.test.cjs",
+      "bytes": 2376,
+      "sha256": "f689c8542ab39c8b3e14b621780e896fd1805a2fc47ece946ff06667941c44b6",
+      "blob_sha": "ab9b44347c1d5e6c10ae0767d9c61150215ee0b6"
+    },
+    {
+      "path": "tests/kick-tom-overtones.test.cjs",
+      "bytes": 2271,
+      "sha256": "73a07779dff97359aaf618780605752fdab088ecd8053adef72166a77673d4c4",
+      "blob_sha": "a465199516fa907fab4d0d827b799ef746455b62"
+    },
+    {
+      "path": "tests/learning-tools.test.cjs",
+      "bytes": 9911,
+      "sha256": "8b12da082790a473b3f225e6d9520d3867c74d450d453f8a9e414404ee74da93",
+      "blob_sha": "92371dce94b91018cb321fe729ea6a4ef1b2962b"
+    },
+    {
+      "path": "tests/legacy-chart-import.test.cjs",
+      "bytes": 2635,
+      "sha256": "b08af6c7ce46bfa66aa5dfd907fc5f216a2bafa3a468093934cc5e02f752fc6c",
+      "blob_sha": "7f30777fea7224f37c2af6fc686e26c84c645a2e"
+    },
+    {
+      "path": "tests/live-drum-recording-sounds.test.cjs",
+      "bytes": 6542,
+      "sha256": "bd852f2c78e5a5ebfe68ce49e85cd9b0b629e34b734c81d870edaa34678d12c0",
+      "blob_sha": "28f7d49f7637d3d9302ad9c4c0e1106261975829"
+    },
+    {
+      "path": "tests/live-instrument-tabs.test.cjs",
+      "bytes": 5305,
+      "sha256": "20f1420d6dca91320bca924d8b4375c2c0fdda7a845613a448d491e912d80e28",
+      "blob_sha": "7e42ff0c1bc381c735119a939f1f22c84263714c"
+    },
+    {
+      "path": "tests/long-song-audio.test.cjs",
+      "bytes": 8648,
+      "sha256": "164ffa73bcd1c741083ab7e90a5905a2b5ddad2480cdd7732bd685ad4a9a341b",
+      "blob_sha": "4938c5c62f3321518f1cf4670095265aa5327a11"
+    },
+    {
+      "path": "tests/lyric-recording.test.cjs",
+      "bytes": 10444,
+      "sha256": "06b74fac4ea67ff7bca2cb498a4ab2891af134ac0a22c3cee5bda0efd4735012",
+      "blob_sha": "b7b511f83e2408d568676d6aff840a766ccdbbcd"
+    },
+    {
+      "path": "tests/lyric-timing-game.test.cjs",
+      "bytes": 10271,
+      "sha256": "44f53a1691d2586a527c32c7069fd188835d781bbc7c7907b6719cf51e466d2a",
+      "blob_sha": "1364ab4027fdb044afc40c9fa4fb0aa42ce7e798"
+    },
+    {
+      "path": "tests/lyric-timing.test.cjs",
+      "bytes": 8007,
+      "sha256": "da5813640d404e4a24037f537805bb35c422048317a0e9f775cb3901c8ff574e",
+      "blob_sha": "8df9678d7af7297344580532177c02225c2a7373"
+    },
+    {
+      "path": "tests/manual-recording-preservation.test.cjs",
+      "bytes": 750,
+      "sha256": "c1a46be964202e6fbefbb8fbc49813bbb6f02310f2df86bbd431a066ddec2ed9",
+      "blob_sha": "f23eaf36b0def783faee1085cca8362bbdebc6c6"
+    },
+    {
+      "path": "tests/melody-parts.test.cjs",
+      "bytes": 3408,
+      "sha256": "a2fc424991d81bb4e2ee622277439727815da6a3685b70bffde01302a41bb055",
+      "blob_sha": "19a1c363016b77f852e5d0e87665e18989b375fa"
+    },
+    {
+      "path": "tests/missing-chart-audio.test.cjs",
+      "bytes": 11453,
+      "sha256": "05b0d1dd4f1b3e2a331dcacb9df27911942ee1477812d6d43d194b2bb8e17a6d",
+      "blob_sha": "4e980adb90278fa40678ece2dc07691fd69f8729"
+    },
+    {
+      "path": "tests/missing-part-selection.test.cjs",
+      "bytes": 5895,
+      "sha256": "3a3d7a2600ef60eff7b7160ab50d3b36c15ab1140bc1cb9d78947650249f3005",
+      "blob_sha": "23e8c4a54ad19b6b22d76985db1f8a82c4d6f90d"
+    },
+    {
+      "path": "tests/music-video-entry.test.cjs",
+      "bytes": 1212,
+      "sha256": "643939589c0f643bb5e69476c4f4f6b2582af2f89c7afd6c5eac4c052b31f07b",
+      "blob_sha": "1bb7387feffe5ed0f9f49f8cb6140e6ffd1bf2a0"
+    },
+    {
+      "path": "tests/music-video-search.test.cjs",
+      "bytes": 1963,
+      "sha256": "533079333b7ab6fbf45c0ec11a9fc2f9baa5fdb1acda525278910bfc8a554ba1",
+      "blob_sha": "59ea6732b86b98a4a55862beb0b25ecf49f1c329"
+    },
+    {
+      "path": "tests/note-colors.test.cjs",
+      "bytes": 4767,
+      "sha256": "ab9997bff862e0591c7029b54dfd14c8d4a9432aa399032fb161636fb52d8fb4",
+      "blob_sha": "981988abefe0d1f3271046ed8e33efd67cdde50e"
+    },
+    {
+      "path": "tests/open-hat-identity.test.cjs",
+      "bytes": 3154,
+      "sha256": "71b6e3b6bb3634bfd780d82fa900b50a38a11a7e011e51abaa039c591aff8255",
+      "blob_sha": "84bb42e24b7ed67eab26d0346f383bdaa238e839"
+    },
+    {
+      "path": "tests/optional-upload-audio.test.cjs",
+      "bytes": 6842,
+      "sha256": "98649bb58738d6deda74b4e3f718a3942ce40b55ea065cda8a4504cbae860bbf",
+      "blob_sha": "6347805e33ac69486a354a32700dca048856e3b2"
+    },
+    {
+      "path": "tests/original-songs.test.cjs",
+      "bytes": 3508,
+      "sha256": "96c15b4a546ed166a94a7d69d57c144a1c808317ae8d54e97b522391aaa62f9f",
+      "blob_sha": "30d2bfb326ea3cefcf55f7640440591496fcd28a"
+    },
+    {
+      "path": "tests/part-charts.test.cjs",
+      "bytes": 8651,
+      "sha256": "3d37c005822fc535ca7598d2caef6e5ab4150dbc54c990271d1ec4cf5f05f849",
+      "blob_sha": "e485043fa362f5c02bf0550a38e5cfb1774c2347"
+    },
+    {
+      "path": "tests/pause-menu.test.cjs",
+      "bytes": 11486,
+      "sha256": "f1b3a1e9967edf56605e8b4e163d1ff38b06388122a9d348a470aeb030663b8a",
+      "blob_sha": "bcdaf7d91f9988d6852326f361a9a6debaedcd34"
+    },
+    {
+      "path": "tests/pitch-colors.test.cjs",
+      "bytes": 3417,
+      "sha256": "a0f9b6154fb1d236a9611592c3dda16454768f55d0afa6442123cc196e98d90a",
+      "blob_sha": "6cb749b9a73923c57e1bd28ce20562aedaf84236"
+    },
+    {
+      "path": "tests/play-parts.test.cjs",
+      "bytes": 9448,
+      "sha256": "486ed8fd61ae9095ceee8eb832e464efdf020b228ef562e1866456ad3c418e11",
+      "blob_sha": "ab74e2f14439dc7bc68a5feb87dcdfb9d4b83070"
+    },
+    {
+      "path": "tests/practice-results.test.cjs",
+      "bytes": 11350,
+      "sha256": "a15f4a5d014130c18d9c511aa7f3258a352fad77f8147d2eb473ccbafe6072b4",
+      "blob_sha": "f0ed582977507690985cf5d16277b2c0eeaeeb26"
+    },
+    {
+      "path": "tests/preview-timing.test.cjs",
+      "bytes": 2602,
+      "sha256": "7bcad308d22da4c05c7bf45014eedc59361cebfc457bcac7de1681b4c436c7b8",
+      "blob_sha": "90818be6ddaccca00e77c6dba7d6dca22ed9dff6"
+    },
+    {
+      "path": "tests/public-demos.test.cjs",
+      "bytes": 4483,
+      "sha256": "c4d0eb7f1fbd8f814c0a3449d7f41cee264fdc3e15189d4281cd21ab363e8e0a",
+      "blob_sha": "423d81c2a341bc15c988cd3a2a7e13d63380e9a3"
+    },
+    {
+      "path": "tests/quiet-notes.test.cjs",
+      "bytes": 5164,
+      "sha256": "b37f611f947074c22e1f9a964e409f824a0e0085c4eb40bf15aa4b62b70f09c8",
+      "blob_sha": "ef5fe85f50462ceac3adbb2fc7da1d0020e46802"
+    },
+    {
+      "path": "tests/recorded-chart-end.test.cjs",
+      "bytes": 4079,
+      "sha256": "2e5c118b81ed6bcb00c270c78710852939b79bb48af1b996561745893d29cde9",
+      "blob_sha": "fdd4899336700b969c83b6a8943b970994f3700c"
+    },
+    {
+      "path": "tests/recorded-playback-option.test.cjs",
+      "bytes": 6754,
+      "sha256": "d7eec4483b1b6e3dc1219190c392f84a63a35ff40acfe4c2a0bf783adb2fef49",
+      "blob_sha": "c8fe6c031e6911af6b84e1899c17cc00530e6a0f"
+    },
+    {
+      "path": "tests/recorded-song-results.test.cjs",
+      "bytes": 6669,
+      "sha256": "f6592651bfa2a9d1d12118f0af4d263e8172830b2cd6441735cc21640fcc47f8",
+      "blob_sha": "98be6a22f9522e1619abd6f40f06c936ab24b182"
+    },
+    {
+      "path": "tests/recording-alignment.test.cjs",
+      "bytes": 3473,
+      "sha256": "ea09e35ea33af8a7a4184d2c56342c2cb81d9f5dd2e0ba8f50e6721b0bb29fb2",
+      "blob_sha": "c03bb8fd7b3afad44e43b06d89586b20c8629f6f"
+    },
+    {
+      "path": "tests/reference-charts.test.cjs",
+      "bytes": 11667,
+      "sha256": "43d2f97895744a6dddbda5d26cd10ac7f901fb2c571c55dc7ddd0aec8b59b293",
+      "blob_sha": "0b0a74fccddb9411fac7825f3c473c9c2e692447"
+    },
+    {
+      "path": "tests/reference-updates.test.cjs",
+      "bytes": 1988,
+      "sha256": "28487ec393f7cbe2dd14131c357dd64b1bab35812ba9dd129c549392f661ca7d",
+      "blob_sha": "7381e0758534660192f38a85a3d081bd29028b5a"
+    },
+    {
+      "path": "tests/requested-public-demos.test.cjs",
+      "bytes": 1813,
+      "sha256": "e6efcaa1d269972529a1105abd4587f011f94f8e67fea2a02cc7e44be417cdb9",
+      "blob_sha": "6982e2806fb4e15f8214aec054353433eccf2e3b"
+    },
+    {
+      "path": "tests/required-upload-match.test.cjs",
+      "bytes": 6942,
+      "sha256": "290f1af3be41347990e6a38cf2736ea537f54acf19a828ed9e04f13753551884",
+      "blob_sha": "4262b1c5f272f4291b7db88932378c2dbaf5c93c"
+    },
+    {
+      "path": "tests/reset-shortcut.test.cjs",
+      "bytes": 3443,
+      "sha256": "9c31f978322235a7918076d0eadac75e4d59b10598a2f3be1c4538d78b87dcc8",
+      "blob_sha": "3041cbe7343c76631adc01bb5f926b8751b872ae"
+    },
+    {
+      "path": "tests/retry-bundled-audio.test.cjs",
+      "bytes": 2617,
+      "sha256": "570c0e6b72e82c573c54cf26dac7b90b01f4f9dc4edd4fc8faec258b78d04144",
+      "blob_sha": "78987d9b500cf9ce80acfa94c4c5e7ae5d5995b2"
+    },
+    {
+      "path": "tests/reviewed-band-source.test.cjs",
+      "bytes": 5489,
+      "sha256": "e16e4595fc14ca06c57179c1270904908cc70b39fb3e1d6e02c1db0d243d73bb",
+      "blob_sha": "17c0d0b356d8836fb99357b6695146cdf1d0e08f"
+    },
+    {
+      "path": "tests/roam-reference.test.cjs",
+      "bytes": 10440,
+      "sha256": "c4b615d4c087102f2ecce8393b350734852d9b90dcd7206337b37cd1f808058b",
+      "blob_sha": "6d0f9bdbf12fb6212723e09af489e490ead57182"
+    },
+    {
+      "path": "tests/search-instrument-boundaries.test.cjs",
+      "bytes": 2804,
+      "sha256": "bfee6da7f6893aab9ec3fb5f814e5d3d8622e2b9f8a5f259d87a1ea8124b1cb7",
+      "blob_sha": "89f3655c9caa5cf31a1163e49d931d53dcfa283b"
+    },
+    {
+      "path": "tests/separate-orange-drums.test.cjs",
+      "bytes": 4927,
+      "sha256": "3544164f420fc383c5501bd1feceec41585be5016632c7c5fb36ce21c98125f6",
+      "blob_sha": "87062f67b2dc041df58e1c739e9cab1420399291"
+    },
+    {
+      "path": "tests/setlist-duplicates.test.cjs",
+      "bytes": 1249,
+      "sha256": "487a6fc0e3788842f64d5ddf34718bf13f0ea6d32ed6af8531bd34431b805981",
+      "blob_sha": "884ad74e8a46688398c4c33adb021886101424e0"
+    },
+    {
+      "path": "tests/setlist-video.test.cjs",
+      "bytes": 11353,
+      "sha256": "75f6e7f280256225ebe7fe93ac0fc3151423dbbe4dc1457a91e6828ba8b88c4d",
+      "blob_sha": "ec6b4fcf2265dbbbe2dbc9a763059954dcb04e1e"
+    },
+    {
+      "path": "tests/sheet-music.test.cjs",
+      "bytes": 12702,
+      "sha256": "23cf653edf08cec128d994671c27348bd46a646e59200518720d474822dc7927",
+      "blob_sha": "40f99a84b363839b725ccdb3a4696d239fcea07e"
+    },
+    {
+      "path": "tests/snare-metal-identity.test.cjs",
+      "bytes": 2068,
+      "sha256": "25db7d38707f3905a95260414b3ab2645e5c3f05773c2d3ef07f35f6ef143b6f",
+      "blob_sha": "083f66532bb320b4ccba893622c96f54a1bd93c8"
+    },
+    {
+      "path": "tests/snare-rolls.test.cjs",
+      "bytes": 1797,
+      "sha256": "82a3c0d3003d8bf6030d9fd9bc95f40e911950689d41638646d2692162ea3e04",
+      "blob_sha": "030dfa375e7b2f6b7007edf7406c14cb3151dc59"
+    },
+    {
+      "path": "tests/song-drum-sounds.test.cjs",
+      "bytes": 12583,
+      "sha256": "360b6318cc0663e8a6298ee439c463b38be0239ee613245adec1f3aa16262ecd",
+      "blob_sha": "8344e9c7ccd669e9a42cb41fc1751d9d2d5393f5"
+    },
+    {
+      "path": "tests/song-lyrics-api.test.cjs",
+      "bytes": 2613,
+      "sha256": "35466587bb465891dc2f782d46515c69c79e61ffbef10b22623d04578fda6375",
+      "blob_sha": "3088a3f3af4abb0e0e848f2bf611e36a7434aa22"
+    },
+    {
+      "path": "tests/song-lyrics-game.test.cjs",
+      "bytes": 11295,
+      "sha256": "d6469d56b0eda2f9b077d203fe86098c2665b94b854230df5c41ab95c283dd87",
+      "blob_sha": "1aca7944a6f1048b5271564f41781c2677e4510c"
+    },
+    {
+      "path": "tests/song-sections.test.cjs",
+      "bytes": 10154,
+      "sha256": "a917aa27dbffe5470ad619e8aefeccc28375020a6e73a24a604a067760b603a5",
+      "blob_sha": "f7a7cca534db2dcb0fbdcfa5849220b0351c33ee"
+    },
+    {
+      "path": "tests/stem-separation.test.cjs",
+      "bytes": 7826,
+      "sha256": "d4bedacefa824f24e12a9074540d028f5fc29b8da545268f601934e92aa7385c",
+      "blob_sha": "29f6a806ef36d404d556b8720718356cac43ecdc"
+    },
+    {
+      "path": "tests/storage-connection.test.cjs",
+      "bytes": 8051,
+      "sha256": "f8f180b2b4a19417a306e39095f2967e44cc3d69b305b89ef5561a986d2c4bcc",
+      "blob_sha": "38b5c8db80a4a5883c0fac6ab67f42c95a5c1144"
+    },
+    {
+      "path": "tests/storage-offline.test.cjs",
+      "bytes": 14624,
+      "sha256": "7f6c32912d0fb1947ccbd3e17c6ec37f54d1e32943be67125ace450f2b5b8d7c",
+      "blob_sha": "bc711ce240a21c7482fb433aeb9ad95b7d3f72de"
+    },
+    {
+      "path": "tests/title-only-search.test.cjs",
+      "bytes": 18920,
+      "sha256": "f076056270e816bc1306b43905f6b7773e247f115ee60bd7d503f66ff0521ba7",
+      "blob_sha": "d7b3895c25a410272ea2ab1ea1fdea2133ea53c5"
+    },
+    {
+      "path": "tests/tom-recovery.test.cjs",
+      "bytes": 1921,
+      "sha256": "292210a8e0150d75e6529243acc03e986287b60811334b3e8840ecf5c1c3746b",
+      "blob_sha": "3a843934a42d8095e9883f819bedcaa151666129"
+    },
+    {
+      "path": "tests/track-two-reference.test.cjs",
+      "bytes": 6927,
+      "sha256": "ec1cf96cd32eb6a525092c21b9abd58573eb4061181b42f81def999ab050a281",
+      "blob_sha": "e1b5c41273b62ac0c8ca4da7f9097b87a262e33c"
+    },
+    {
+      "path": "tests/update-repair.test.cjs",
+      "bytes": 3697,
+      "sha256": "3dbab5ed52d235b44f073990b48684111a20cdee5e1dc0b16894f3e9d0b05e8b",
+      "blob_sha": "06487d1e48599bb9e016438e2a9c991971b9aa8e"
+    },
+    {
+      "path": "tests/upgrades.test.cjs",
+      "bytes": 3873,
+      "sha256": "a3402e0c64f128cebb0aab2b3020ff8f0690f50db30a9e54c801ed86541f4552",
+      "blob_sha": "ecb7077e6444bbfca4a61b67dbfe538c35c25ed4"
+    },
+    {
+      "path": "tests/upload-flow.test.cjs",
+      "bytes": 147364,
+      "sha256": "3555f54a58bf2a382c82235ffdbac0bd7360717f07cd4b0ec083e09c0db69d0b",
+      "blob_sha": "08e17415dbd3cde0506fe026e4511e5e46e2d82c"
+    },
+    {
+      "path": "tests/upload-instrument.test.cjs",
+      "bytes": 6045,
+      "sha256": "f3fedb98ffc2e2a51ad007c3bce66ca6b7a85eb559be83f71a9ee4ea782d51e4",
+      "blob_sha": "b72f0c90ac2aef5acd3d377750fa7c3b42caf341"
+    },
+    {
+      "path": "tests/video-backup.test.cjs",
+      "bytes": 7913,
+      "sha256": "6aba4f9f0f9d83222f490347e7ec8b0c569e3f604b86b9370ca796307eb435b7",
+      "blob_sha": "d2b580ea5225c7bbf31e477353e77c82d2bc6188"
+    },
+    {
+      "path": "tests/visitor-analytics.test.cjs",
+      "bytes": 1473,
+      "sha256": "7592ce65d728780aafa0aaa208a0ff1c2580f9d67eab296107a97aee7d91644f",
+      "blob_sha": "4531d7336ebdfa977d56e2711e3263668d1201e0"
+    },
+    {
+      "path": "tests/vocal-display.test.cjs",
+      "bytes": 13679,
+      "sha256": "f388c2de6a76eec4f813d5d112f732b69539d9c0b78d3f463b4900f0284e1df8",
+      "blob_sha": "614674a58a5f186c268acd1b0380a84540ede5f2"
+    },
+    {
+      "path": "tests/vocal-lyrics.test.cjs",
+      "bytes": 8154,
+      "sha256": "cf6b18d18a431b3cf7c8711eb9b0e9f3a02d25b3a18a3c22bf3f60fdb3baee62",
+      "blob_sha": "19da1e42b589a944dbc47de37c9cee72482712c6"
+    },
+    {
+      "path": "tests/vocal-microphone-gameplay.test.cjs",
+      "bytes": 6299,
+      "sha256": "797837f73568ba66693eb2f3c6617ce47d68ddb4594997f0445f3df7bee0c322",
+      "blob_sha": "fe4f31726bb83b0e97a2ef3e20935488c26a2903"
+    },
+    {
+      "path": "tests/vocal-microphone.test.cjs",
+      "bytes": 10788,
+      "sha256": "b1f03b7804514b8e06fed82df993b8b5d40f302201c9a3b28470eb9253546763",
+      "blob_sha": "fb3f85fd062a5491710a35050b765658cbd62a3c"
+    },
+    {
+      "path": "tests/whole-song-analysis.test.cjs",
+      "bytes": 5197,
+      "sha256": "9c9195b52c0ba7a45abf918a69ae6e4b6c1831d3c6c8e80b40eba248d4c0809f",
+      "blob_sha": "e4a16b24804f51a25c09dcff480bbbbba9ead355"
+    },
+    {
+      "path": "tests/windows-drum-helper.test.cjs",
+      "bytes": 1600,
+      "sha256": "5946c765ee62b37d02aac70acf904e05b32a715c21c609ea861fc23fb90c9dba",
+      "blob_sha": "269cce71d2f45fd82057daedb9c81ef1cfd024f3"
+    },
+    {
+      "path": "tests/youtube-background.test.cjs",
+      "bytes": 15538,
+      "sha256": "acb9e868e2d644ab64452675d4c57aa81ea77a0b449ab880c2408426b68c07e2",
+      "blob_sha": "d8a6951cfe0dd408cead71f5e5d373d1f36cfcbd"
+    },
+    {
+      "path": "tools/add-community-demos.cjs",
+      "bytes": 4777,
+      "sha256": "740217e172aa410634287e1f000088b09e0d2aeac4ab4bd5d0630873dc2ca4a4",
+      "blob_sha": "2d0fa64382ae04aeb25792f03089fb4ec293c5e0"
+    },
+    {
+      "path": "tools/apply-inbloom-score-review.py",
+      "bytes": 4529,
+      "sha256": "7f411496fa58479d87904ffa1b92784c93fa71227e0f9d42a3cb402fc6c43821",
+      "blob_sha": "ab5ac5303baa56bffa95eaba4ed340fa938512e5"
+    },
+    {
+      "path": "tools/build-inbloom-reference.py",
+      "bytes": 3772,
+      "sha256": "42a2a573d36a8936de9052d3a4ad7a06f35599071b2d279e2c75fc2c6f96decf",
+      "blob_sha": "35bde2887e260339d024b797e126cbaab93e2a51"
+    },
+    {
+      "path": "tools/build-public-demos.cjs",
+      "bytes": 3990,
+      "sha256": "f266b6f9e22cea02aef5d2d19f3a2b2018b80af5803ebc163437e84661aca93b",
+      "blob_sha": "bbe252d2b4f9f7684f3b393a84879826f9421f79"
+    },
+    {
+      "path": "tools/community-demo-sources.json",
+      "bytes": 1704,
+      "sha256": "83ab528a4e835dae1284e88256f0f14c6302075d96eaf542443e767b3ab57139",
+      "blob_sha": "4963dd587ae282e1784d21a8823b19c8c749bf1a"
+    },
+    {
+      "path": "tools/inbloom-onsets.json",
+      "bytes": 28795,
+      "sha256": "3a99f52c7b489146a5581faa8c3b2f19134ecd3e0696a0909855a6d30ec87a57",
+      "blob_sha": "e610a309a1bc6d848f7d89fa14837de2ee334405"
+    },
+    {
+      "path": "tools/inbloom-score-review.json",
+      "bytes": 31304,
+      "sha256": "c9557c316dc21b405562d03dc7d16753739657241973474fa2218a246b6aef6b",
+      "blob_sha": "e6c715d8a1816be107bb97d3a6cb32fc7f31b1e1"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 800,
+      "sha256": "7199c6e4e400921e8049729840165a39f1476fa97901bed00239e7697bfe8da4",
+      "blob_sha": "be170f57ec372cc118f2d343092a53b85fc189a4"
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 3115,
+      "sha256": "6f6d890794fbe23f3e35cceb327f49d5977432a5aaf715e040a6408932da395b",
+      "blob_sha": "62c760210840bf230b9738c8d20a51f48b7dd5f0"
+    }
+  ],
+  "assets": [
+    {
+      "path": "public/assets/app-icon-192.png",
+      "bytes": 1260,
+      "sha256": "63fc3749e7152909c2a014be0006cfd90be370733bf91a424fdbc840e0caa6b0",
+      "blob_sha": "5279586d31dabc52e4fadfeb2e290ee354f5deeb",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/assets/app-icon-192.png"
+    },
+    {
+      "path": "public/assets/app-icon-512.png",
+      "bytes": 3899,
+      "sha256": "98b6d80b24561e92a3259770a81a3f70d7058068d2e66aa046aa5b025c649467",
+      "blob_sha": "758a13c18204e3db2090852fbd0958a669f21487",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/assets/app-icon-512.png"
+    },
+    {
+      "path": "public/assets/band-atlas.png",
+      "bytes": 1854626,
+      "sha256": "e9c7c4db1493b7fe61912e0baf299af8109424de26b76b1cad4cf8c209f69368",
+      "blob_sha": "f046a38c982c0e4eabc75f8fff6a4ab9624599de",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/assets/band-atlas.png"
+    },
+    {
+      "path": "public/assets/concert-stage.png",
+      "bytes": 2339600,
+      "sha256": "6f75ce5b06b18e3d7d14be36d06681f2d2def916fa3f74838dcdf68a90291dc6",
+      "blob_sha": "026b146e95d9850815c530201608e9257257121d",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/assets/concert-stage.png"
+    },
+    {
+      "path": "public/demos/consoler-of-the-lonely-v1.mp3",
+      "bytes": 4347865,
+      "sha256": "e362656d33937661a0ebf2c213290b61a17905ec50acd46cbcddf3a4a2d47d7b",
+      "blob_sha": "d16416084e43ddb52507fcf2b2b2ec2a611e1128",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/consoler-of-the-lonely-v1.mp3"
+    },
+    {
+      "path": "public/demos/frantic-drums-v2.mp3",
+      "bytes": 7518293,
+      "sha256": "121ebd467d396541a2719231b1d685515e8c91884aca574cdcac1fa673a2e2d8",
+      "blob_sha": "78c482524b7a88c276e762f075e3aa014e0e4be5",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/frantic-drums-v2.mp3"
+    },
+    {
+      "path": "public/demos/hold-up-v1.mp3",
+      "bytes": 4081938,
+      "sha256": "3004c62773f6c30597c3a7ca7dd00c02184e9c5889914395281a4c017aa7b2ec",
+      "blob_sha": "7a576e0cfcfe8ec41b3bcf565a9f6c55b55b30e1",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/hold-up-v1.mp3"
+    },
+    {
+      "path": "public/demos/in-bloom-drums-v4.mp3",
+      "bytes": 6545284,
+      "sha256": "830321c2c7061f91dd68ac82241d516aa698c3258fcf19c20d0b0ba3ac4bd10d",
+      "blob_sha": "446d631e0133eae2f6dddec8b92181da93ff0151",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/in-bloom-drums-v4.mp3"
+    },
+    {
+      "path": "public/demos/new-low-v1.mp3",
+      "bytes": 5159751,
+      "sha256": "2f47e5e8c6fb331423fc3a5f0fc5c50181be692aea30b1cd23d1cea073676521",
+      "blob_sha": "07710f474dac0f82ebe6007dcc320bdfc891ef3e",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/new-low-v1.mp3"
+    },
+    {
+      "path": "public/demos/ready-to-fall-v1.mp3",
+      "bytes": 4672306,
+      "sha256": "cb0723f1fc064530bc7353f6a460691dbbcc966a7ee669c143fa6a073675b944",
+      "blob_sha": "d4ae303db510d0e7b35ad432a4b78bb8473326ed",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/ready-to-fall-v1.mp3"
+    },
+    {
+      "path": "public/demos/roam-drums-v3.mp3",
+      "bytes": 10408481,
+      "sha256": "164838e75a16245672e194d6e04afbc0cabd0a108a16acb3fd24733ee67e0915",
+      "blob_sha": "83103071a04f01a03ef9887525fb5a492c87aa0a",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/roam-drums-v3.mp3"
+    },
+    {
+      "path": "public/demos/roam-video-excerpt-v1.mp3",
+      "bytes": 765536,
+      "sha256": "192af6ed5c6ce24dbae9135af33d4910b2a2f4dd397aaaa69e5f36fd7a458d77",
+      "blob_sha": "bf268105b91a0e2d26e51db6ae544d7d23f03252",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/roam-video-excerpt-v1.mp3"
+    },
+    {
+      "path": "public/demos/rock-and-roll-band-v1.mp3",
+      "bytes": 3656665,
+      "sha256": "5fb32f4abbc1b658c162791a925b492de9677951f7c3727c4d7b0c73c572c7ba",
+      "blob_sha": "a9f0c57a8138a4a5abdfb0b623abaccc3a590743",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/rock-and-roll-band-v1.mp3"
+    },
+    {
+      "path": "public/demos/when-im-gone-v1.mp3",
+      "bytes": 5588159,
+      "sha256": "1cc22994143e1a4b62da01c5a159b2548f83154841396ddfc927bf8b9454cdb9",
+      "blob_sha": "b3a5da8287f01a8d173df3ae501e8bb345a22f2a",
+      "url": "https://riffbound.aaronreifschneider.chatgpt.site/demos/when-im-gone-v1.mp3"
+    }
+  ]
+}

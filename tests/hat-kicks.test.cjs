@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js');
+const {analyze}=require('../public/autochart.js');
 const {fixture}=require('./fixtures/hat-kicks.cjs');
 const {measureChart}=require('./chart-metrics.cjs');
-const E=require('../dist/engine.js');
+const E=require('../public/engine.js');
 
 for(const seed of [83,927])test(`open hi-hats stay yellow and quiet double kicks survive (${seed})`,t=>{
   const input=fixture(seed),result=analyze({...input,instrument:'drums'});

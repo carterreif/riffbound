@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const W=require('../dist/reviewed-band-source.js'),C=require('../dist/community-charts.js'),A=require('../dist/song-audio.js');
+const W=require('../public/reviewed-band-source.js'),C=require('../public/community-charts.js'),A=require('../public/song-audio.js');
 const source=W.rows()[0];
 test('reviewed Wasteland source advertises separate authored arrangements and rejects other identities',async()=>{
  assert.equal(source.artist,'10 Years');assert.equal(source.name,'Wasteland');assert.equal(source.notesData.noteCounts.find(n=>n.instrument==='drums'&&n.difficulty==='expert').count,1239);

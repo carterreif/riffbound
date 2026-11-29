@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('../dist/song-audio.js'),B=require('./helpers/bundled-audio.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('../public/song-audio.js'),B=require('./helpers/bundled-audio.cjs');
 function padded({rate=22050,extra=10,tail=.00004,latePulse=false,nan=false}={}){
  const data=Float32Array.from({length:Math.ceil((5+extra)*rate)},(_,i)=>i<5*rate?.3*Math.sin(2*Math.PI*110*i/rate):tail*Math.sin(i*1.77));data[rate]=.8;
  if(latePulse)data[Math.ceil(6*rate)]=.01;if(nan)data[data.length-1]=NaN;

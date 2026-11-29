@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {buildFocusedCharts}=require('../dist/autochart.js');
+const {buildFocusedCharts}=require('../public/autochart.js');
 const {measureChart}=require('./chart-metrics.cjs');
 const build=(events,instrument='drums',beat=.5)=>buildFocusedCharts(events,instrument,beat,8,new Float32Array(800),.01)[instrument];
 const identity=notes=>notes.map(({time,lane})=>({time,lane}));

@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0];
 const {setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
-const C=require('../dist/community-charts.js'),F=require('./helpers/community-fixture.cjs');
+const C=require('../public/community-charts.js'),F=require('./helpers/community-fixture.cjs');
 const notes=[{lane:0,time:1,duration:0}],radio=(app,group,part)=>app.radios[group].find(r=>r.value===part);
 for(const mobile of [false,true])for(const part of ['drums','bass','vocals'])test(`${mobile?'mobile':'desktop'} next ${part} upload requests its own authored track while Guitar stays open`,async()=>{
  const net=F.network(),lookups=[];
@@ -53,7 +53,7 @@ test('explicit upload instrument survives playback changes, Add song and a fresh
  await fresh.upload('Fresh drums.wav');assert.deepEqual(fresh.requests,['drums']);
 });
 test('a Guitar-only catalog response cannot be used as the requested Drum chart',async()=>{
- const D=require('../dist/chart-difficulties.js'),guitar=D.build([{lane:4,time:7,duration:1}],'guitar',.5);
+ const D=require('../public/chart-difficulties.js'),guitar=D.build([{lane:4,time:7,duration:1}],'guitar',.5);
  const app=setup({chartFixture:[{lane:5,time:2,duration:0}],browserOverrides:{RiffCommunityCharts:{lookup:async q=>{
   assert.deepEqual([...q.parts],['drums']);return {charts:{guitar},imports:{guitar:{levels:['expert']}},sources:{guitar:'Wrong part'}};
  }}}});

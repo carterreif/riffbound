@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const X=require('../dist/chart-exchange.js'),L=require('../dist/song-library.js'),D=require('../dist/chart-difficulties.js');
+const X=require('../public/chart-exchange.js'),L=require('../public/song-library.js'),D=require('../public/chart-difficulties.js');
 function chart(tracks,sync='0 = B 120000',meta=''){
   return `[Song]\n{\nName = "Example"\nResolution = 192\n${meta}\n}\n[SyncTrack]\n{\n${sync}\n}\n${tracks}`;
 }

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const D=require('../dist/chart-difficulties.js'),L=require('../dist/song-library.js'),E=require('../dist/engine.js');
+const D=require('../public/chart-difficulties.js'),L=require('../public/song-library.js'),E=require('../public/engine.js');
 const path=require.resolve('./upload-flow.test.cjs'),prefix=fs.readFileSync(path,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',prefix+'\nreturn {setup,until};')(createRequire(path));
 const plain=x=>JSON.parse(JSON.stringify(x));
 function record(source='four'){

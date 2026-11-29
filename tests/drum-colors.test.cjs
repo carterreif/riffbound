@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {analyze}=require('../dist/autochart.js');
+const {analyze}=require('../public/autochart.js');
 const {fixture}=require('./fixtures/drum-colors.cjs');
 const {measureChart}=require('./chart-metrics.cjs');
 
@@ -13,6 +13,7 @@ for(const [seed,hatVolume,minimum] of [
     const f=fixture(seed,hatVolume),result=analyze({...f,instrument:'drums'});
     for(const difficulty of ['normal','expert']){
       const notes=result.charts.drums[difficulty],metrics=measureChart(f.truth,notes);
+      for(const n of notes){assert.equal(n.voiceMapped,true);assert.equal(n.drumVoice,['snare','hihat','tom','cymbal','floor','kick'][n.lane]);}
       for(const m of metrics){
         assert.equal(m.extra,0,`False notes or incorrect color ${m.lane}`);
         assert.ok(m.matched>=minimum[m.lane],`Missing strikes on color ${m.lane}: ${m.matched}/${m.expected}`);

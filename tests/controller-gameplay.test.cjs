@@ -1,13 +1,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const API=require('../dist/controller-input.js'),E=require('../dist/engine.js'),D=E.Difficulties,L=require('../dist/song-library.js');
+const API=require('../public/controller-input.js'),E=require('../public/engine.js'),D=E.Difficulties,L=require('../public/song-library.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
-function appRig({layout='five',part='drums',mobile=false,notes,storage=new Map(),missingControls=[],deviceName='Physical test controller'}={}){
+function appRig({layout='five',part='drums',mobile=false,notes,storage=new Map(),missingControls=[],deviceName='Physical test controller',browserOverrides={}}={}){
  let hub;const pad={index:0,id:deviceName,mapping:'standard',connected:true,buttons:Array.from({length:16},()=>({pressed:false,value:0})),axes:[0,0]},ports=new Map(),midi={inputs:ports};let pads=[pad],midiFailure=null;
  const browserEvents=new Map();
  class Hub extends API.Hub{constructor(options){super({...options,storage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});hub=this;}}
  const record=L.validate({id:'d'.repeat(64),title:'Controller soundcheck',artist:'Test',instrument:part,musicEnd:16,bpm:120,beat:.5,charts:{[part]:D.build(notes||[{time:1,lane:0,duration:0}],part,.5)},audioBlob:new Blob([new Uint8Array([1,2,3])]),quality:{drumLayout:layout}});
  record.audioBlob=new Blob([new Uint8Array([1,2,3])]);const savedSongs=new Map([[record.id,record]]);
- const app=setup({mobile,savedSongs,chartFixture:[],missingControls,browserOverrides:{RiffControllerInput:{...API,Hub},navigator:{getGamepads:()=>pads,requestMIDIAccess:async()=>{if(midiFailure)throw midiFailure;return midi;}},addEventListener:(event,fn)=>{const listeners=browserEvents.get(event)||[];listeners.push(fn);browserEvents.set(event,listeners);}}});
+ const app=setup({mobile,savedSongs,chartFixture:[],missingControls,browserOverrides:{RiffControllerInput:{...API,Hub},navigator:{getGamepads:()=>pads,requestMIDIAccess:async()=>{if(midiFailure)throw midiFailure;return midi;}},addEventListener:(event,fn)=>{const listeners=browserEvents.get(event)||[];listeners.push(fn);browserEvents.set(event,listeners);},...browserOverrides}});
  const button=(i,down)=>pad.buttons[i]={pressed:down,value:down?1:0};
  const open=async()=>{await until(()=>app.nodes.setlistEntries.children.length===2);await app.nodes.setlistEntries.children[1].click();assert.equal(app.nodes.trackTitle.textContent,record.title,app.nodes.statusMessage.textContent);};
  const row=a=>app.nodes.controllerMappings.children.find(n=>n.dataset.action===a);
@@ -54,7 +54,7 @@ test('device/layout selectors, clear and enable controls edit only the selected 
 });
 test('World Tour preset button scores orange cymbal and kick separately on the five-lane chart',async()=>{
  const r=appRig({notes:[{time:1,lane:3,duration:0},{time:2,lane:5,duration:0}]}),{app}=r,n=app.nodes;await r.open();await n.controllerButton.click();assert.equal(n.controllerWorldTourPreset.disabled,false);await n.controllerWorldTourPreset.click();assert.match(n.controllerStatus.textContent,/Orange RB.*Kick LB/);
- n.controllerContext.value='drums-four';await n.controllerContext.emit('change');assert.equal(n.controllerWorldTourPreset.disabled,true);n.controllerContext.value='drums-five';await n.controllerContext.emit('change');n.controllerDialog.close();await app.radios.difficulty.find(x=>x.value==='expert').emit('change');await n.playButton.click();await until(()=>n.playText.textContent==='RESTART TRACK');const start=app.sources.at(-1).when;app.tick(start+.5);
+ n.controllerContext.value='drums-four';await n.controllerContext.emit('change');assert.equal(n.controllerWorldTourPreset.disabled,false);n.controllerContext.value='drums-five';await n.controllerContext.emit('change');n.controllerDialog.close();await app.radios.difficulty.find(x=>x.value==='expert').emit('change');await n.playButton.click();await until(()=>n.playText.textContent==='RESTART TRACK');const start=app.sources.at(-1).when;app.tick(start+.5);
  r.button(5,true);app.tick(start+1);assert.equal(n.score.textContent,'000,100');r.button(5,false);app.tick(start+1.1);r.button(4,true);app.tick(start+2);app.tick(start+18);assert.match(n.resultNotes.textContent,/2 of 2 notes hit/);assert.equal(n.resultAccuracy.textContent,'100%');
 });
 test('cached version 101 HTML without the new preset button still opens setup and learns inputs',async()=>{
@@ -106,4 +106,40 @@ test('generic MIDI adapter selects EAD model once, loads all notes, and complete
  const r=appRig(),n=r.app.nodes;await r.open();const port={id:'adapter',name:'USB MIDI',manufacturer:'Test',state:'connected'};r.ports.set(port.id,port);await n.controllerButton.click();await n.controllerEnableMidi.click();assert.equal(n.controllerEadEnabled.checked,false);
  n.controllerEadModel.value='ead10-drums';await n.controllerEadModel.emit('change');assert.equal(n.controllerEadEnabled.checked,true);assert.equal(n.controllerProfile.value,'ead10-drums');assert.match(r.row('lane0').children[1].textContent,/Note 37/);assert.match(r.row('lane3').children[1].textContent,/Note 53/);r.hub.clear('midi:adapter','drums-five','lane3');await n.controllerPreset.click();assert.match(r.row('lane3').children[1].textContent,/Note 53/);assert.equal(r.hub.profileInfo('midi:adapter').effectiveProfile,'ead10-drums');
  const fresh=appRig({storage:r.storage});fresh.ports.set(port.id,{...port});await fresh.open();await fresh.app.nodes.controllerButton.click();await fresh.app.nodes.controllerEnableMidi.click();assert.equal(fresh.app.nodes.controllerEadModel.value,'ead10-drums');assert.equal(fresh.app.nodes.controllerEadEnabled.checked,true);
+});
+
+for(const layout of ['four','five'])test(`Guitar Hero preset reload keeps every ${layout}-lane pad and kick correctly mapped`,async()=>{
+ const r=appRig({layout,deviceName:'Guitar Hero Wireless Drum Kit'}),n=r.app.nodes;await r.open();await n.controllerButton.click();
+ assert.match(n.controllerPreset.textContent,/complete Guitar Hero/);
+ await n.controllerPreset.click();
+ const map=r.hub.mapping('gamepad:0','drums-'+layout);
+ for(const [action,button] of [['lane0',1],['lane1',3],['lane2',2],['lane3',5],['kick',4],[layout==='five'?'lane4':'lane3',0]])assert.ok(map[action].some(b=>b.length===1&&b[0]==='b:'+button),action+' '+button);
+ assert.deepEqual(map.kick,[['b:4']]);
+ assert.equal(map.lane3.some(b=>b.includes('b:4')),false,'pedal never becomes orange');
+});
+
+test('instrument model dropdowns load and remember kit/guitar choices with the matching layout',async()=>{
+ const r=appRig(),n=r.app.nodes;await r.open();await n.controllerButton.click();
+ n.controllerDrumModel.value='ghwor-drums';await n.controllerDrumModel.emit('change');assert.equal(r.hub.profileInfo('gamepad:0').profile,'ghwor-drums');assert.deepEqual(r.hub.mapping('gamepad:0','drums-five').kick,[['b:4']]);assert.match(n.controllerPreset.textContent,/complete Guitar Hero/);
+ n.controllerGuitarModel.value='ghwt-guitar';await n.controllerGuitarModel.emit('change');assert.equal(n.controllerContext.value,'frets');assert.ok(r.hub.mapping('gamepad:0','frets').strum.length);
+ const reload=appRig({storage:r.storage});await reload.open();await reload.app.nodes.controllerButton.click();assert.equal(reload.app.nodes.controllerGuitarModel.value,'ghwt-guitar');
+});
+
+test('nonstandard console adapters get guided controls, saved per device, without guessed presets',async()=>{
+ const r=appRig({deviceName:'PS3 guitar adapter'});r.pad.mapping='';await r.open();const n=r.app.nodes;await n.controllerButton.click();
+ n.controllerGuitarModel.value='ps3-guitar';await n.controllerGuitarModel.emit('change');assert.deepEqual(r.hub.mapping('gamepad:0','frets'),{});assert.equal(n.controllerPreset.disabled,true);assert.match(n.controllerStatus.textContent,/nonstandard/);
+ await n.controllerGuidedSetup.click();const actions=API.actions('frets');let t=.1;
+ for(let i=0;i<actions.length;i++){assert.equal(r.hub.learning.action,actions[i]);r.button(i,true);r.app.tick(t);r.app.tick(t+.1);r.button(i,false);r.app.tick(t+.2);t+=.4;}
+ assert.equal(r.hub.learning,null);assert.match(n.controllerStatus.textContent,/All controls assigned/);
+ for(const action of actions)assert.ok(r.hub.mapping('gamepad:0','frets')[action]?.length,action);
+ const reload=appRig({storage:r.storage,deviceName:'PS3 guitar adapter'});reload.pad.mapping='';await reload.open();await reload.app.nodes.controllerButton.click();assert.deepEqual(reload.hub.mapping('gamepad:0','frets'),r.hub.mapping('gamepad:0','frets'));
+});
+
+test('Stage Tour dongle preparation selects drum/guitar layouts without claiming an unverified preset',async()=>{
+ const r=appRig({deviceName:'Stage Tour PC wireless input'}),n=r.app.nodes;await r.open();await n.controllerButton.click();
+ n.controllerDrumModel.value='stage-tour-drums';await n.controllerDrumModel.emit('change');assert.equal(n.controllerContext.value,'drums-four');assert.deepEqual(r.hub.mapping('gamepad:0','drums-four'),{});assert.equal(n.controllerPreset.disabled,true);assert.match(n.controllerStatus.textContent,/not yet verified/);
+ await n.controllerGuidedSetup.click();assert.equal(r.hub.learning.action,'lane0');await n.controllerCancelLearn.click();assert.equal(r.hub.learning,null);
+ n.controllerGuitarModel.value='stage-tour-guitar';await n.controllerGuitarModel.emit('change');assert.equal(n.controllerContext.value,'frets');assert.deepEqual(r.hub.mapping('gamepad:0','frets'),{});assert.match(n.controllerStatus.textContent,/Bass/);
+ await r.learn('lane0',0,.2);assert.deepEqual(r.hub.mapping('gamepad:0','frets').lane0,[['b:0']]);
+ const reload=appRig({storage:r.storage,deviceName:'Stage Tour PC wireless input'});await reload.open();await reload.app.nodes.controllerButton.click();assert.equal(reload.hub.profileInfo('gamepad:0').profile,'stage-tour-guitar');assert.deepEqual(reload.hub.mapping('gamepad:0','frets').lane0,[['b:0']]);
 });

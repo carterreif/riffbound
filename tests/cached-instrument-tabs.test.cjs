@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module');
-const D=require('../dist/chart-difficulties.js');
+const D=require('../public/chart-difficulties.js');
 const adapter=require.resolve('./upload-flow.test.cjs'),code=fs.readFileSync(adapter,'utf8').split('\ntest(')[0];
 const {setup,until}=new Function('require',code+'\nreturn {setup,until};')(createRequire(adapter));
 const fixture=part=>D.build([{lane:part==='drums'?5:0,time:1,duration:0},{lane:part==='drums'?0:2,time:2,duration:0}],part,.5);

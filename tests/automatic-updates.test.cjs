@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(require.resolve('../dist/offline.js'),'utf8');
+const source=fs.readFileSync(require.resolve('../public/offline.js'),'utf8');
 const flush=async()=>{for(let i=0;i<8;i++)await new Promise(resolve=>setImmediate(resolve));};
 function setup({waiting=true,online=true,registerError=false,registerPending=false,firstInstall=false,cacheReady=false,saveError=null,silentSave=false,version='v37',label='Game version 39',reloadStorage=new Map(),reloadStorageBlocked=false,reloadWriteBlocked=false}={}){
   const events=()=>({listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);},removeEventListener(type,fn){this.listeners[type]=(this.listeners[type]||[]).filter(f=>f!==fn);},emit(type,data={}){return Promise.all((this.listeners[type]||[]).map(fn=>fn(data)));}});
@@ -67,8 +67,8 @@ test('update button stays visible, reports the installed version, and checks aga
   assert.equal(s.nodes.reloadGameButton.textContent,'Use updated game');assert.equal(s.reloads,0);
 });
 test('stale version-100 HTML reports the loaded release from the real offline manifest',async()=>{
- const sandbox={self:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../dist/offline-assets.js'),'utf8'),sandbox);
- const s=setup({waiting:false,cacheReady:true,version:sandbox.self.RiffOfflineAssets.version,label:'Game version 100'});await flush();assert.equal(s.nodes.gameVersion.textContent,'Game version 140');assert.equal(s.nodes.offlineVersion.textContent,'Game version 140');assert.match(s.nodes.offlineStatus.textContent,/No new update found.*Game version 140/);assert.equal(s.reloads,0);
+ const sandbox={self:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../public/offline-assets.js'),'utf8'),sandbox);
+ const s=setup({waiting:false,cacheReady:true,version:sandbox.self.RiffOfflineAssets.version,label:'Game version 100'});await flush();assert.equal(s.nodes.gameVersion.textContent,'Game version 257');assert.equal(s.nodes.offlineVersion.textContent,'Game version 257');assert.match(s.nodes.offlineStatus.textContent,/No new update found.*Game version 257/);assert.equal(s.reloads,0);
 });
 test('future releases update both version labels without HTML edits; invalid versions do not claim an old release',async()=>{
  for(const version of ['riffbound-offline-v104-1','v104']){const s=setup({waiting:false,version,label:'Game version 100'});await flush();assert.equal(s.nodes.offlineVersion.textContent,'Game version 104');assert.equal(s.nodes.gameVersion.textContent,'Game version 104');}

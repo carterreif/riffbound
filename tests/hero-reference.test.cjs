@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{createRequire}=require('node:module'),crypto=require('node:crypto');
-const R=require('../dist/reference-charts.js'),U=require('../dist/reference-updates.js'),A=require('../dist/autochart.js'),E=require('../dist/engine.js'),L=require('../dist/song-library.js');
+const R=require('../public/reference-charts.js'),U=require('../public/reference-updates.js'),A=require('../public/autochart.js'),E=require('../public/engine.js'),L=require('../public/song-library.js');
 const id='b6c80b6694186a1f820f7bdd610a4c41bae0c2437e1f6acfe2e67fb312b42cdd',musicEnd=261.66857142857145;
 const reference=()=>R.match(id,musicEnd),charts=()=>A.buildMatchedCharts(reference(),musicEnd).drums;
 test('Hero reference selects only the verified studio recording and returns independent data',()=>{
@@ -29,7 +29,7 @@ test('existing estimate is replaced once; audio, guitar and its tempo map remain
  for(const modify of [s=>s.id='e'.repeat(64),s=>s.quality.imports.drums={id:'player-authored'},s=>s.quality.chartAdjustments={drums:50},s=>s.musicEnd+=1]){const s=structuredClone({...original,audioBlob:null});modify(s);assert.equal(U.upgrade(s),s);}
 });
 test('authored Hero reference is loaded by page, worker and offline package',()=>{
- const html=fs.readFileSync(require.resolve('../dist/index.html'),'utf8'),worker=fs.readFileSync(require.resolve('../dist/reference-charts.js'),'utf8'),offline=fs.readFileSync(require.resolve('../dist/offline-assets.js'),'utf8');
+ const html=fs.readFileSync(require.resolve('../public/index.html'),'utf8'),worker=fs.readFileSync(require.resolve('../public/reference-charts.js'),'utf8'),offline=fs.readFileSync(require.resolve('../public/offline-assets.js'),'utf8');
  assert.ok(html.indexOf('src="hero-reference.js"')<html.indexOf('src="reference-charts.js"'));assert.match(worker,/importScripts\('hero-reference\.js'\)/);assert.match(offline,/'hero-reference\.js'/);
 });
 const adapterFile=require.resolve('./upload-flow.test.cjs'),adapterCode=fs.readFileSync(adapterFile,'utf8').split('\ntest(')[0],{setup,until}=new Function('require',adapterCode+'\nreturn {setup,until};')(createRequire(adapterFile));
