@@ -417,6 +417,11 @@
     <label class="select-label" for="resetShortcut">Reset / restart key<select id="resetShortcut" aria-describedby="resetShortcutHelp resetShortcutStatus"><option value="KeyR">R (default)</option><option value="F2">F2</option><option value="Backspace">Backspace</option><option value="off">Off — disable keyboard reset</option></select></label>
     <p id="resetShortcutHelp" class="secondary">Restarts the current song or practice section with a fresh score. Applies to every instrument and saves on this device. Retry and pause-menu Restart remain available when the key is off.</p>
     <p id="resetShortcutStatus" class="secondary" role="status" aria-live="polite"></p>
+    <section id="drumSoundKitPanel" aria-labelledby="drumSoundKitHeading" hidden>
+      <h3 id="drumSoundKitHeading">Drum sounds for Play Track</h3>
+      <label>Drum sound kit<select id="drumSoundKitSource" aria-describedby="drumSoundKitStatus"><option value="shared">Riffbound acoustic kit · built in</option><option id="drumSoundKitPersonal" value="personal" disabled>My saved kit · save one below first</option><option value="song">Song samples / original sounds</option></select></label>
+      <p id="drumSoundKitStatus" class="secondary" role="status" aria-live="polite">The built-in acoustic kit is available to everyone, including mobile. Select Drums, then Play Track.</p>
+    </section>
     <details id="reusableDrumKit"><summary>Reusable drum sound kit · all songs</summary>
       <p>Upload one recording of your whole kit and take a sample for each color. Save it once to use it for Drums on any song, including while recording notes. While Use saved kit on every song is on, this kit supplies the drum sounds for Play Track, previews and recording. Older song samples are kept for when this kit is off. Missing kit colors use built-in drums. Audio drum recognition uses your real kit sound to avoid feedback.</p>
       <div class="drum-color-guide" role="group" aria-label="Drum audio color assignments"><span style="--drum-color:#ff5269">Red · Snare</span><span style="--drum-color:#ffe45e">Yellow · Hi-hat</span><span style="--drum-color:#54baff">Blue · Tom</span><span style="--drum-color:#68e477">Green · Floor tom</span><span style="--drum-color:#ffac48">Orange · Cymbal</span><span style="--drum-color:#bd88ff">Purple · Kick</span></div>
@@ -562,6 +567,7 @@
   <script src="audio-clock.js"></script>
   <script src="drum-sounds.js"></script>
   <script src="song-drum-sounds.js"></script>
+  <script src="shared-drum-kit.js"></script>
   <script src="drum-kit-library.js"></script>
   <script src="song-sections.js"></script>
   <script src="playback-tools.js"></script>

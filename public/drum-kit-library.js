@@ -5,6 +5,7 @@ const Sounds=typeof module!=='undefined'&&module.exports?require('./song-drum-so
 const VOICES=['snare','hihat','tom','cymbal','floor','kick'],ID='0'.repeat(64),MAX_BYTES=20*1024*1024,MAX_META=3*1024*1024,CHUNK=32768;
 const LABELS=['Red · Snare','Yellow · Hi-hat','Blue · Tom','Orange · Cymbal','Green · Floor tom','Purple · Kick'];
 const COLORS=['#ff5269','#ffe45e','#54baff','#ffac48','#68e477','#bd88ff'];
+const SOURCE_KEY='riffbound-drum-sound-source-v1';
 function validate(value){
  if(value?.format!=='riffbound-drum-kit-v1'||typeof value.name!=='string'||!value.name.trim()||value.name.length>80||typeof value.enabled!=='boolean')throw Error('Choose a valid Riffbound drum kit backup.');
  const bank=Sounds.read(value.bank,ID);if(!bank||!Object.keys(bank.voices).length||Object.values(bank.voices).some(clip=>!clip.uploaded))throw Error('Assign at least one drum sound before saving the kit.');
@@ -43,11 +44,25 @@ function createStore(indexedDB){
 }
 function pack(record){return new Blob([JSON.stringify(validate(record))],{type:'application/json'});}
 async function unpack(file){if(!file||file.size<1||file.size>MAX_META)throw Error('Choose a drum kit backup up to 3 MB.');let value;try{value=JSON.parse(await file.text());}catch{throw Error('This is not a readable .riffkit backup.');}return validate(value);}
-function mount({document,getAudioContext,onChange=()=>{},store=createStore(root.indexedDB)}){
+function mount({document,getAudioContext,onChange=()=>{},store=createStore(root.indexedDB),sharedKit=null,preferences=null}){
  const $=id=>document.getElementById(id);if(!$('reusableDrumKit')||!Sounds)return null;
  let source=null,hits=[],filename='',draft=Sounds.empty(ID),saved=null,dirty=false,busy=true,replacing=false,player=null,previewGeneration=0,url=null;
+ const shared=sharedKit?validate(sharedKit):null;let selectedSource=null;
+ if(shared)try{const value=preferences?.getItem(SOURCE_KEY);if(['shared','personal','song'].includes(value))selectedSource=value;}catch{}
  const status=text=>{$('drumKitStatus').textContent=text;};
  function stop(){previewGeneration++;player?.stop();}
+ function chooseSource(value,{remember=true}={}){
+   selectedSource=value;
+   if(shared&&remember)try{preferences?.setItem(SOURCE_KEY,value);}catch{}
+   onChange(shared?(value==='shared'?active(shared):value==='personal'?active(saved):null):active(saved));
+ }
+ function sourceFields(){
+   if($('drumSoundKitPanel'))$('drumSoundKitPanel').hidden=!shared;
+   if(!$('drumSoundKitSource'))return;
+   $('drumSoundKitSource').disabled=busy||!shared;$('drumSoundKitSource').value=selectedSource||'shared';
+   if($('drumSoundKitPersonal')){$('drumSoundKitPersonal').disabled=!saved;$('drumSoundKitPersonal').textContent=saved?'My saved kit · '+saved.name:'My saved kit · save one below first';}
+   if($('drumSoundKitStatus'))$('drumSoundKitStatus').textContent=selectedSource==='personal'?'Your saved kit supplies the drum sounds for Play Track, previews and recording.':selectedSource==='song'?'Uses this song’s own saved drum sounds and the original pre-song sounds.':'Riffbound acoustic kit is ready for everyone, including mobile. Select Drums and Play Track to hear its separate pad and kick sounds. No audio upload is needed.';
+ }
  function selectedPad(){const voice=$('drumKitPad').value,index=VOICES.indexOf(voice);if(index<0)throw Error('Choose a drum color before assigning audio.');return {voice,label:LABELS[index],color:COLORS[index]};}
  function targetFields(){
    if(!$('drumKitTarget'))return;
@@ -55,10 +70,11 @@ function mount({document,getAudioContext,onChange=()=>{},store=createStore(root.
  }
  function fields(){
    targetFields();
+   sourceFields();
    const count=Object.keys(draft.voices).length,has=count>0;
    if($('drumKitUploadMode'))$('drumKitUploadMode').disabled=busy;
    if($('drumKitReplace')){$('drumKitReplace').hidden=!saved;$('drumKitReplace').disabled=busy;}
-   if($('drumKitSaved'))$('drumKitSaved').textContent=saved?'Saved kit: '+saved.name+' · '+Object.keys(saved.bank.voices).length+' sounds · '+(saved.enabled?'enabled for every song':'saved, currently off'):'No kit saved yet.';
+   if($('drumKitSaved'))$('drumKitSaved').textContent=saved?'Saved kit: '+saved.name+' · '+Object.keys(saved.bank.voices).length+' sounds · '+(saved.enabled&&(!shared||selectedSource==='personal')?'enabled for every song':'saved, currently off'):'No kit saved yet.';
    if($('drumKitSource'))$('drumKitSource').textContent=source?'New recording: '+filename+' · '+source.duration.toFixed(2)+' s · '+hits.length+' possible hits':'No new recording selected. '+(saved?'Your saved samples are loaded below.':'Upload a recording to take samples.');
    if($('drumKitDraftStatus'))$('drumKitDraftStatus').textContent=(replacing?'Replacement draft':'Sample draft')+' · '+count+' of 6 colors assigned.'+(replacing?' Your saved kit stays active until the replacement saves.':'')+(source&&!has?' Split only a six-hit recording, or assign a sample to each color before saving.':'');
    if($('drumKitSplitStatus'))$('drumKitSplitStatus').textContent=source?splitHint(hits):'Automatic splitting is available for exactly six separate hits in the shown color order. Other recordings use the sample range controls below.';
@@ -67,7 +83,7 @@ function mount({document,getAudioContext,onChange=()=>{},store=createStore(root.
    for(const id of ['drumKitRecording','drumKitName','drumKitVolume','drumKitBackupFile'])$(id).disabled=busy;
    for(const id of ['drumKitPad','drumKitHit','drumKitStart','drumKitEnd','drumKitPreviewRange','drumKitAssign'])$(id).disabled=busy||!source;
    $('drumKitSplit').disabled=busy||!source||hits.length!==6;$('drumKitSave').disabled=busy||!has;$('drumKitExport').disabled=busy||!has;$('drumKitEnabled').disabled=busy||!saved;$('drumKitReset').disabled=busy;
-   $('drumKitEnabled').checked=!!saved?.enabled;
+   $('drumKitEnabled').checked=!!saved?.enabled&&(!shared||selectedSource==='personal');
    for(const voice of VOICES){const clip=draft.voices[voice];$('drumKitVoice_'+voice).textContent=clip?clip.name+' · '+(clip.frames/clip.rate).toFixed(2)+' s':'No sample assigned';$('drumKitPreview_'+voice).disabled=busy||!clip;$('drumKitRemove_'+voice).disabled=busy||!clip;}
  }
  function rangeFor(index){const from=hits[index]??0,to=Math.min(source.duration,from+5,(hits[index+1]??source.duration)-.01);$('drumKitStart').value=from.toFixed(3);$('drumKitEnd').value=Math.max(from+.025,to).toFixed(3);draw();}
@@ -88,13 +104,17 @@ function mount({document,getAudioContext,onChange=()=>{},store=createStore(root.
  $('drumKitSplit').onclick=()=>{if(busy||!source)return;try{stop();draft=orderedKit(source,hits,filename);dirty=true;fields();status('Six colors assigned in the shown order. Preview each sample, correct any range, then Save kit & use on every song.');}catch(error){status(error.message);}};
  for(const voice of VOICES){$('drumKitPreview_'+voice).onclick=()=>{if(!busy&&draft.voices[voice])audition(voice,draft.voices[voice]);};$('drumKitRemove_'+voice).onclick=()=>{if(busy||!draft.voices[voice])return;stop();const clips={...draft.voices};delete clips[voice];draft={...draft,voices:clips};dirty=true;fields();status('Sample removed from the draft. Save the kit to keep this change.');};}
  for(const id of ['drumKitName','drumKitVolume'])$(id).oninput=()=>{stop();dirty=true;};
- $('drumKitSave').onclick=async()=>{if(busy)return;stop();busy=true;fields();try{const replacement=replacing,next=await store.save(record());saved=next;draft=next.bank;replacing=false;$('drumKitName').value=next.name;dirty=false;onChange(active(next));status((replacement?'Replaced saved kit with ':'Saved ')+next.name+' · This kit now plays for Drums on every song and in the recorder. Older song samples are kept and are used when this kit is off.');}catch(error){status('Could not save the kit: '+error.message+' Your draft and previous active kit are kept.');}finally{busy=false;fields();}};
- $('drumKitEnabled').onchange=async()=>{if(busy||!saved)return;const enabled=$('drumKitEnabled').checked;stop();busy=true;fields();try{saved=await store.save({...saved,enabled});onChange(active(saved));status(enabled?'Reusable kit on for every song.':'Reusable kit off. Its samples are saved for later.');}catch(error){status('Could not change kit use: '+error.message);}finally{busy=false;fields();}};
+ $('drumKitSave').onclick=async()=>{if(busy)return;stop();busy=true;fields();try{const replacement=replacing,next=await store.save(record());saved=next;draft=next.bank;replacing=false;$('drumKitName').value=next.name;dirty=false;chooseSource('personal');status((replacement?'Replaced saved kit with ':'Saved ')+next.name+' · This kit now plays for Drums on every song and in the recorder. Older song samples are kept and are used when this kit is off.');}catch(error){status('Could not save the kit: '+error.message+' Your draft and previous active kit are kept.');}finally{busy=false;fields();}};
+ $('drumKitEnabled').onchange=async()=>{if(busy||!saved)return;const enabled=$('drumKitEnabled').checked;stop();busy=true;fields();try{saved=await store.save({...saved,enabled});chooseSource(enabled?'personal':'song');status(enabled?'Reusable kit on for every song.':'Reusable kit off. Its samples are saved for later.');}catch(error){status('Could not change kit use: '+error.message);}finally{busy=false;fields();}};
+ if($('drumSoundKitSource'))$('drumSoundKitSource').onchange=async()=>{
+   if(busy||!shared)return;const next=$('drumSoundKitSource').value;if(!['shared','personal','song'].includes(next)||next==='personal'&&!saved){fields();return;}
+   stop();busy=true;fields();try{if(next==='personal'&&!saved.enabled)saved=await store.save({...saved,enabled:true});chooseSource(next);status(next==='shared'?'Riffbound acoustic kit selected for Drums on every song.':next==='personal'?'Your saved drum kit selected for every song.':'Song drum sounds selected. Your reusable kit is kept.');}catch(error){status('Could not change drum sounds: '+error.message+' Your previous selection is kept.');}finally{busy=false;fields();}
+ };
  $('drumKitExport').onclick=()=>{if(busy)return;try{if(url)root.URL.revokeObjectURL(url);url=root.URL.createObjectURL(pack(record()));const link=$('drumKitDownload');link.href=url;link.download=(record().name.replace(/[^a-z0-9_-]+/gi,'-')||'My-drum-kit')+'.riffkit';link.hidden=false;link.click?.();status('Kit backup ready. If the download did not start, use the Download drum kit backup link.');}catch(error){status(error.message);}};
  $('drumKitBackupFile').onchange=async()=>{const input=$('drumKitBackupFile'),file=input.files?.[0];if(!file||busy)return;stop();busy=true;fields();try{stage(await unpack(file));status('Drum kit backup opened in your draft. Preview it, then Save kit & use on every song.');}catch(error){status(error.message+' Your current kit is kept.');}finally{busy=false;input.value='';fields();}};
  $('controllerDialog').addEventListener('close',stop);document.addEventListener?.('visibilitychange',()=>{if(document.hidden)stop();});root.addEventListener?.('blur',stop);
- const ready=store.get().then(value=>{saved=value;if(value){draft=value.bank;$('drumKitName').value=value.name;$('drumKitVolume').value=String(Math.round(value.bank.volume*100));onChange(active(value));status(value.enabled?'Saved reusable kit loaded · '+value.name+' · enabled for every song.':'Saved kit loaded · enable it to use it for every song.');}else status('Upload one kit recording, assign its colors, then save it for all songs.');}).catch(error=>status(error.message+' You can still prepare and export a kit.')).finally(()=>{busy=false;fields();draw();});
+ const ready=store.get().then(value=>{saved=value;if(value){draft=value.bank;$('drumKitName').value=value.name;$('drumKitVolume').value=String(Math.round(value.bank.volume*100));if(!shared)onChange(active(value));status(value.enabled?'Saved reusable kit loaded · '+value.name+' · enabled for every song.':'Saved kit loaded · enable it to use it for every song.');}else status('Upload one kit recording, assign its colors, then save it for all songs.');if(shared){let choice=selectedSource||(value?(value.enabled?'personal':'song'):'shared');if(choice==='personal')choice=!value?'shared':value.enabled?'personal':'song';chooseSource(choice,{remember:false});status(choice==='shared'?'Riffbound acoustic kit ready · select Drums and Play Track.':choice==='personal'?'Your saved kit is selected for Drums on every song.':'Song drum sounds selected. Your saved kit is kept.');}}).catch(error=>{if(shared)chooseSource(selectedSource==='song'?'song':'shared',{remember:false});status(error.message+' You can still prepare and export a kit.');}).finally(()=>{busy=false;fields();draw();});
  fields();return {ready,get dirty(){return dirty;},get busy(){return busy;},stop};
 }
-const api={ID,VOICES,LABELS,COLORS,validate,active,detectHits,segment,splitHint,orderedKit,createStore,pack,unpack,mount};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RiffDrumKitLibrary=api;
+const api={ID,VOICES,LABELS,COLORS,SOURCE_KEY,validate,active,detectHits,segment,splitHint,orderedKit,createStore,pack,unpack,mount};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RiffDrumKitLibrary=api;
 })(typeof window!=='undefined'?window:globalThis);

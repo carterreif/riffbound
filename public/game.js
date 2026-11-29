@@ -1685,6 +1685,8 @@
     try{
       ensureAudio();
       await audioContext.resume();master.gain.value=vocalBackingVolume();
+      if(instrument==='drums')await drumKitManager?.ready;
+      if(playback!==playbackGeneration)return;
       if(instrument==='drums')try{prepareSongDrumSounds();if(preSongDrumSounds)prepareDrumSounds();}catch{}
       if(!song&&!musicBuffer)musicBuffer=await composeTrack(audioContext);
       if(playback!==playbackGeneration)return;
@@ -2057,7 +2059,7 @@
     $('controllerVocalSong')?.addEventListener('change',()=>{controllerVocalSongChoice=$('controllerVocalSong').value;vocalSongMessage='';refreshControllerVocalMic();});
     $('controllerVocalMicUse')?.addEventListener('click',useVocalMicrophone);
   }
-  drumKitManager=window.RiffDrumKitLibrary?.mount({document,getAudioContext:()=>({context:ensureAudio(),destination:master}),onChange:kit=>{stopDrumSounds();resetSongDrumPlayer();reusableDrumKit=kit;}})||null;
+  drumKitManager=window.RiffDrumKitLibrary?.mount({document,getAudioContext:()=>({context:ensureAudio(),destination:master}),sharedKit:window.RiffSharedDrumKit,preferences:localStorage,onChange:kit=>{stopDrumSounds();resetSongDrumPlayer();reusableDrumKit=kit;}})||null;
   manualEditor=window.RiffChartEditor?.mount({
     getContext:()=>({song,instrument,difficulty,playStyle:effectiveMode(),position:Number($('previewPosition').value)||0,lyricsIdentity:song?existingChartIdentity():null}),
     getAudioContext:()=>({context:ensureAudio(),destination:master}),

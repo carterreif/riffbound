@@ -1,5 +1,15 @@
 # Play to chart (v225)
 
+## Shared acoustic kit for everyone (v258)
+
+The owner-approved corrected acoustic samples are bundled as Riffbound acoustic kit. A new player automatically receives this six-voice kit for Drums in Play Track, chart/take previews and recording; keyboard, mobile touch, controllers and MIDI use the existing sample player and color mapping. Four-lane Green uses Floor tom; five-lane Orange and Green stay separate, with independent Kick in either layout. Real audio-drum recognition retains its own acoustic sound and suppresses sampler feedback.
+
+Controllers / Drums → Drum sounds for Play Track adds a Drum sound kit dropdown for the shared kit, a personal saved kit, or the song’s own samples/original sounds. Existing enabled personal kits and explicit disabled-kit states retain their previous choice on upgrade. Choosing a sound source saves a small browser preference, stops old sample tails and clears the gameplay sampler cache. Personal samples remain available when another source is selected. Saving or enabling a personal kit selects it; disabling it restores the song’s own sound behavior. Missing/blocked personal storage still allows the bundled kit to play.
+
+The shipped classic script contains only the six owner-shared corrected clips. It adds no microphone request or autoplay. Offline game caching includes the samples, and new players need no upload or kit import. Play Track resumes browser audio from the player gesture, then waits for kit-source restoration before scheduling the song. Song backing audio, charts, scores and timing retain their normal behavior.
+
+Checks cover the actual shipped sample bank and classic-script export, anonymous fresh players, source preferences, personal-kit preservation/failure recovery, keyboard and mobile Play Track across all colors/Kick in four/five lanes, recording feedback, pause cleanup and delayed storage initialization.
+
 ## Safe drum sample splitting (v257)
 
 Automatic color-order splitting now requires exactly six detected hits in both Controllers / Drums and the chart editor. Previously, a file with repeated hi-hat/tom hits, quiet handling noise or ringing could fill several colors with the first six detections, before later floor-tom and kick sounds were reached. Ambiguous files keep the split button disabled, show the detected count and direct the player to choose a hit or sample range for each color. The splitter itself also refuses extra detections, preserving the draft and active saved kit if invoked directly. Six-hit recordings still require the explicitly shown Snare, Hi-hat, Tom, Cymbal, Floor tom, Kick order; the splitter does not infer instrument identities.
