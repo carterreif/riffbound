@@ -1,44 +1,113 @@
-name: Import Riffbound v31 source extras
+name: Back up Riffbound v257 source
 
-# Retry after validating all staged archive segments.
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/import-riffbound-source.yml'
+      - '.riffbound-import-v257/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: riffbound-source-backup
+  cancel-in-progress: false
 
 jobs:
   import-source:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Reassemble and extract source extras
-        shell: bash
-        run: |
-          set -euo pipefail
-          cat .riffbound-import/part*.b64 | base64 -d > /tmp/riffbound-source.tar.xz
-          python - <<'PY'
-          import tarfile
-          with tarfile.open('/tmp/riffbound-source.tar.xz', 'r:xz') as archive:
-              archive.extractall('.')
-          PY
-          rm -rf .riffbound-import
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-      - name: Commit full source tree
+      - name: Verify and extract the v257 source snapshot
         shell: bash
         run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
-          fi
-          git commit -m "Add Riffbound v31 development source"
-          git push origin HEAD:main
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, tarfile
+          archive = Path('.riffbound-import-v257/source.tar.xz')
+          expected = '6b45f04286f6e7fbf317e3e0d2d314c7c692943d024aed14d8e05bce8ed0ce73'
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+              raise SystemExit('The source snapshot hash does not match.')
+          with tarfile.open(archive, 'r:xz') as bundle:
+              for member in bundle.getmembers():
+                  path = Path(member.name)
+                  if path.is_absolute() or '..' in path.parts or '.git' in path.parts or not member.isfile():
+                      raise SystemExit('Unsafe source archive member: ' + member.name)
+              bundle.extractall('.', filter='data')
+          PY
+
+      - name: Restore and verify the public game assets
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, shutil, time, urllib.request
+          manifest = json.loads(Path('tools/github-backup-v257.json').read_text())
+          for asset in manifest['assets']:
+              target = Path(asset['path'])
+              if target.is_absolute() or '..' in target.parts or not asset['path'].startswith('public/'):
+                  raise SystemExit('Unsafe asset destination.')
+              if not asset['url'].startswith('https://riffbound.aaronreifschneider.chatgpt.site/'):
+                  raise SystemExit('Unexpected asset source.')
+              def matches(path):
+                  return path.is_file() and path.stat().st_size == asset['bytes'] and hashlib.sha256(path.read_bytes()).hexdigest() == asset['sha256']
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if matches(target):
+                  continue
+              historical = Path('dist') / target.relative_to('public')
+              if matches(historical):
+                  shutil.copyfile(historical, target)
+              else:
+                  for attempt in range(3):
+                      try:
+                          with urllib.request.urlopen(asset['url'], timeout=90) as response:
+                              data = response.read(asset['bytes'] + 1)
+                          if len(data) != asset['bytes'] or hashlib.sha256(data).hexdigest() != asset['sha256']:
+                              raise ValueError('Downloaded asset hash does not match.')
+                          target.write_bytes(data)
+                          break
+                      except Exception:
+                          if attempt == 2:
+                              raise
+                          time.sleep(attempt + 1)
+              if not matches(target):
+                  raise SystemExit('Incomplete asset: ' + asset['path'])
+              print('Verified ' + asset['path'])
+          for entry in manifest['files']:
+              path = Path(entry['path'])
+              if not path.is_file() or path.stat().st_size != entry['bytes'] or hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
+                  raise SystemExit('Source file verification failed: ' + entry['path'])
+          PY
+
+      - name: Check the drum-kit and recording fixes
+        run: node --test tests/drum-kit-library.test.cjs tests/custom-drum-sounds.test.cjs tests/song-drum-sounds.test.cjs tests/automatic-updates.test.cjs tests/drum-sounds.test.cjs tests/editor-take-preview.test.cjs tests/editor-performance.test.cjs
+
+      - name: Commit the verified source and working drum kit
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, subprocess
+          manifest = json.loads(Path('tools/github-backup-v257.json').read_text())
+          files = [entry['path'] for entry in manifest['files'] + manifest['assets']]
+          files.append('tools/github-backup-v257.json')
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '--'] + files, check=True)
+          subprocess.run(['git', 'rm', '-r', '--ignore-unmatch', '.riffbound-import-v257'], check=True)
+          changed = subprocess.run(['git', 'diff', '--cached', '--quiet']).returncode
+          if changed:
+              subprocess.run(['git', 'commit', '-m', 'Back up Riffbound v257 source and corrected drum kit'], check=True)
+              subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          else:
+              print('The current source and drum kit are already saved.')
+          PY
