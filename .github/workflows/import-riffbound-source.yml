@@ -45,47 +45,20 @@ jobs:
               bundle.extractall('.', filter='data')
           PY
 
-      - name: Restore and verify the public game assets
+      - name: Verify the game assets and source files
         shell: bash
         run: |
           python - <<'PY'
           from pathlib import Path
-          import hashlib, json, shutil, time, urllib.request
+          import hashlib, json
           manifest = json.loads(Path('tools/github-backup-v257.json').read_text())
-          for asset in manifest['assets']:
-              target = Path(asset['path'])
-              if target.is_absolute() or '..' in target.parts or not asset['path'].startswith('public/'):
-                  raise SystemExit('Unsafe asset destination.')
-              if not asset['url'].startswith('https://riffbound.aaronreifschneider.chatgpt.site/'):
-                  raise SystemExit('Unexpected asset source.')
-              def matches(path):
-                  return path.is_file() and path.stat().st_size == asset['bytes'] and hashlib.sha256(path.read_bytes()).hexdigest() == asset['sha256']
-              target.parent.mkdir(parents=True, exist_ok=True)
-              if matches(target):
-                  continue
-              historical = Path('dist') / target.relative_to('public')
-              if matches(historical):
-                  shutil.copyfile(historical, target)
-              else:
-                  for attempt in range(3):
-                      try:
-                          with urllib.request.urlopen(asset['url'], timeout=90) as response:
-                              data = response.read(asset['bytes'] + 1)
-                          if len(data) != asset['bytes'] or hashlib.sha256(data).hexdigest() != asset['sha256']:
-                              raise ValueError('Downloaded asset hash does not match.')
-                          target.write_bytes(data)
-                          break
-                      except Exception:
-                          if attempt == 2:
-                              raise
-                          time.sleep(attempt + 1)
-              if not matches(target):
-                  raise SystemExit('Incomplete asset: ' + asset['path'])
-              print('Verified ' + asset['path'])
-          for entry in manifest['files']:
+          for entry in manifest['assets'] + manifest['files']:
               path = Path(entry['path'])
+              if path.is_absolute() or '..' in path.parts or '.git' in path.parts:
+                  raise SystemExit('Unsafe backup path.')
               if not path.is_file() or path.stat().st_size != entry['bytes'] or hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
-                  raise SystemExit('Source file verification failed: ' + entry['path'])
+                  raise SystemExit('Backup verification failed: ' + entry['path'])
+          print('Verified all ' + str(len(manifest['assets']) + len(manifest['files'])) + ' game, source and drum-kit files.')
           PY
 
       - name: Check the drum-kit and recording fixes
