@@ -1,0 +1,11 @@
+# Recording synchronization (v263)
+
+Recording previously saved notes against AudioContext.currentTime, which can lead the song reaching the speaker. Gameplay already used RiffAudioClock.audibleTime. A player tapping along to the audible beat could therefore save every note late; faster drum feedback in v262 did not correct this separate timestamp mismatch.
+
+All four recording instruments now use that same audible clock for capture, count-in display and the highway. The clock prefers getOutputTimestamp and falls back to reported baseLatency plus outputLatency. Touch and keyboard input retain their event timestamps when a busy frame delays delivery. Existing detector ages, capture latency, manual input adjustment, snap, seeks and playback speed still apply once. Render completion waits for the remaining audible tail, while Stop cancels pending completion. Previously saved chart times are not changed automatically.
+
+When a sampled drum kit is enabled and decoded song audio is available, editor previews play the backing buffer and samples through the same audio context. Samples are scheduled ahead at their exact backing-track times rather than after the visible hit line. Preview position uses the audible clock. Pause cancels queued hits; rate changes restart both sources at the current song position; section loops and last-take boundaries remain optional and bounded. Other previews retain their existing audio/visual fallback.
+
+Regression tests model 140 ms of output delay and queued events at normal and half speed, with count-ins, seeks, all four instruments, rapid mobile hits, detector latency and manual adjustment. They also verify accurate timestamp preference, cancellation at the song tail, and sample/backing synchronization through preview, rate changes and loops. Existing save/export, kit colors, recording feedback and playback tests remain covered. No physical phone-speaker timing measurement was possible in this environment.
+
+Device QA: update to v263, leave **Move input earlier** at **0**, record a fresh short drum take while following the song, then use **Preview last take** and **Save edits → Play Track**. Listen for alignment using the same output device. Export a backup before manually retiming older takes if needed.

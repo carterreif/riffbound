@@ -1,6 +1,6 @@
 # Riffbound
 
-> **Current source: Riffbound v262.** Drum chart recording now prepares the selected kit before playback and keeps live touch, keyboard and controller hits free of sample extraction and duplicate canvas rendering. Song-sample copying runs after Stop, and the covered stage pauses rendering while controller input continues. Original audio, note timestamps, saved charts and the Stage Tour setup remain intact. See [recording sound latency](docs/recording-drum-latency.md).
+> **Current source: Riffbound v263.** Recording follows the audible song clock used by gameplay, compensating device output delay and queued touch/key delivery. Sampled drum previews schedule the backing track and kit on one audio clock. This fixes late new takes without rewriting saved charts. See [recording synchronization](docs/recording-song-sync.md) and [recording sound latency](docs/recording-drum-latency.md).
 
 Version 128 adds **HIGHWAY STYLE** above Backgrounds / video: the original Riffbound surface plus twelve original designs inspired by Guitar Hero I, II, III, Rocks the 80s, Aerosmith, World Tour, Metallica, Smash Hits, GH5, Van Halen, Band Hero and Warriors of Rock. The dropdown works with Guitar, Drums, Bass and Vocals, including four/five-lane drums, and saves globally in browser preferences. Changes apply without restarting a song or changing chart timing, scoring, lane colors or background video. Artwork is procedural and original, with dark surfaces and clipped decorative motifs; no game textures are extracted. The offline cache revision is 128-1.
 

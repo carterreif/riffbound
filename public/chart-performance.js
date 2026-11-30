@@ -5,6 +5,7 @@ const voices=['snare','hihat','tom','cymbal','floor','kick'];
 const clone=notes=>notes.map(note=>({...note}));
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const round=value=>Math.round(value*1000)/1000;
+const audioClock=root.RiffAudioClock||(typeof module!=='undefined'&&module.exports?require('./audio-clock.js'):null);
 function createTake({part,lanes,end,base=[],style='tap',offsetMs=0,snap=0,pitchBase=48,rate=1}){
   const notes=clone(base),original=notes.length,pressed=new Map(),sustains=new Map(),occupied=new Set(base.map(n=>n.lane+':'+Math.round(n.time*1000)));
   const threshold=.12*rate;let candidate=null,sung=null,lastVoice=-Infinity,finished=false;
@@ -151,23 +152,31 @@ class Microphone{
   }
 }
 
-// The song buffer and its input timestamps share an AudioContext clock. The
-// count-in is scheduled before the recording position, not inside its notes.
+// Capture follows the song reaching the speakers, just like gameplay. The
+// render clock can lead audible playback by a noticeable amount on phones.
 class Transport{
-  constructor({context,destination,buffer,onEnded=()=>{}}){Object.assign(this,{context,destination:destination||context.destination,buffer,onEnded});this.generation=0;this.source=null;this.clicks=[];this.offset=0;this.rate=1;this.startAt=Infinity;}
-  get audible(){return !!this.source&&this.context.state==='running'&&this.context.currentTime>=this.startAt;}
-  get position(){return this.source?clamp(this.offset+(this.context.currentTime-this.startAt)*this.rate,this.offset,this.buffer.duration):this.offset;}
-  get beatsRemaining(){return this.source?Math.min(this.beats,Math.max(0,Math.ceil((this.startAt-this.context.currentTime)*this.rate/this.beat))):0;}
+  constructor({context,destination,buffer,onEnded=()=>{},now=()=>root.performance?.now?.(),setTimer=(fn,ms)=>root.setTimeout(fn,ms),clearTimer=id=>root.clearTimeout(id)}){Object.assign(this,{context,destination:destination||context.destination,buffer,onEnded,now,setTimer,clearTimer});this.generation=0;this.source=null;this.clicks=[];this.offset=0;this.rate=1;this.startAt=Infinity;this.endTimer=null;}
+  get outputTime(){return audioClock?audioClock.audibleTime(this.context,this.now()):this.context.currentTime;}
+  get audible(){return !!this.source&&this.context.state==='running'&&this.outputTime>=this.startAt;}
+  get position(){return this.source?clamp(this.offset+(this.outputTime-this.startAt)*this.rate,this.offset,this.buffer.duration):this.offset;}
+  get beatsRemaining(){return this.source?Math.min(this.beats,Math.max(0,Math.ceil((this.startAt-this.outputTime)*this.rate/this.beat))):0;}
   async start({offset=0,rate=1,beats=4,beat=.5}={}){
     this.stop();const generation=this.generation;this.offset=offset;this.rate=rate;this.beat=beat;this.beats=beats;
     await this.context.resume();if(generation!==this.generation)return false;
     this.startAt=this.context.currentTime+.08+beats*beat/rate;const source=this.context.createBufferSource();source.buffer=this.buffer;source.playbackRate.value=rate;source.connect(this.destination);this.source=source;
-    source.onended=()=>{if(generation===this.generation&&this.source===source){this.offset=this.buffer.duration;this.source=null;source.disconnect();this.onEnded();}};
+    source.onended=()=>{
+      if(generation!==this.generation||this.source!==source)return;
+      const complete=()=>{if(generation!==this.generation||this.source!==source)return;if(this.endTimer!==null)this.clearTimer(this.endTimer);this.endTimer=null;this.offset=this.buffer.duration;this.source=null;source.disconnect();this.onEnded();};
+      // onended reports render completion. Keep accepting the final hits until
+      // that audio has reached the output; Stop cancels this pending callback.
+      const tail=clamp(this.context.currentTime-this.outputTime,0,.5);
+      if(tail>0)this.endTimer=this.setTimer(complete,Math.ceil(tail*1000));else complete();
+    };
     source.start(this.startAt,offset);
     for(let i=0;i<beats;i++){const oscillator=this.context.createOscillator(),gain=this.context.createGain(),at=this.startAt-(beats-i)*beat/rate;oscillator.frequency.value=i===beats-1?880:660;gain.gain.setValueAtTime(.07,at);gain.gain.exponentialRampToValueAtTime(.001,at+.045);oscillator.connect(gain);gain.connect(this.destination);oscillator.start(at);oscillator.stop(at+.05);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};this.clicks.push(oscillator);}
     return true;
   }
-  stop(){if(this.source)this.offset=this.position;this.generation++;if(this.source){this.source.onended=null;try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}for(const click of this.clicks)try{click.stop();}catch{}this.clicks=[];}
+  stop(){if(this.source)this.offset=this.position;this.generation++;if(this.endTimer!==null)this.clearTimer(this.endTimer);this.endTimer=null;if(this.source){this.source.onended=null;try{this.source.stop();}catch{}this.source.disconnect();this.source=null;}for(const click of this.clicks)try{click.stop();}catch{}this.clicks=[];}
 }
 const api={createTake,detectPitch,pitchName,pitchFeedback,captureOptions,usbMic,Singer,Microphone,Transport};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RiffChartPerformance=api;
 })(typeof window!=='undefined'?window:globalThis);
