@@ -687,7 +687,7 @@
   <div class="tool-actions"><button id="editorRecordStart" class="upload-button" type="button">Start recording</button><button id="editorRecordStop" class="quiet" type="button" disabled>Stop recording</button><span id="editorRecordCount" aria-live="off">0 notes recorded</span></div>
   <label class="check-option"><input id="editorAutoPreviewTake" type="checkbox" checked>Preview this take after Stop recording · optional</label>
   <p id="editorRecordState" role="status" aria-live="polite">Choose an instrument and start a take.</p>
-  <p class="secondary">Blank highway replaces only this difficulty when saved. Other saved difficulties and parts keep their notes. A new instrument gets playable difficulties from your first take. The recording follows the current position and audio speed; section repeat is turned off while recording.</p>
+  <p class="secondary">Choose Save as separate chart to keep your take alongside the original. Save edits and Add to setlist update this song’s selected difficulty; a blank highway replaces its notes. Other saved difficulties and parts keep their notes. A new instrument gets playable difficulties from your first take. The recording follows the current position and audio speed; section repeat is turned off while recording.</p>
  </section>
 
  <section id="editorLyricsPanel" class="editor-lyrics-panel" aria-labelledby="editorLyricsHeading" hidden>
@@ -706,7 +706,7 @@
  </details>
 
  <div id="editorCaptureBar" class="editor-capture-bar" hidden><strong id="editorCaptureLabel">Recording</strong><span id="editorCaptureCount" aria-live="off">0 notes</span><button id="editorCaptureStop" class="quiet" type="button">Stop recording</button></div>
- <div id="editorTakeReview" class="editor-take-review" hidden><button id="editorPreviewTake" class="upload-button" type="button">Preview last take</button><button id="editorAddToSetlist" class="upload-button" type="button" disabled>Add to setlist</button><span id="editorTakeRange" role="status" aria-live="polite"></span><p class="secondary">Add to setlist saves audio + charts and returns to Your setlist. Save edits keeps the editor open.</p></div>
+ <div id="editorTakeReview" class="editor-take-review" hidden><button id="editorPreviewTake" class="upload-button" type="button">Preview last take</button><button id="editorSaveTakeCopy" class="upload-button" type="button" disabled>Save as separate chart</button><button id="editorAddToSetlist" class="quiet" type="button" disabled>Add to setlist</button><span id="editorTakeRange" role="status" aria-live="polite"></span><p class="secondary" id="editorTakeSaveHelp">Save as separate chart creates a new setlist entry and keeps the original unchanged. Add to setlist updates this song instead.</p></div>
  <div id="editorLyricsGuide" class="vocal-lyric-guide" hidden><strong id="editorLyricsGuideLabel">Lyrics</strong><p id="editorLyricsCurrent"></p><p id="editorLyricsNext" class="secondary"></p><p id="editorHeardWords" class="secondary" aria-live="polite"></p></div>
  <canvas id="editorCanvas" width="900" height="430" role="img" tabindex="0" aria-label="Editable chart timeline"></canvas>
  <div id="editorRecordPads" class="editor-record-pads" aria-label="Play notes into your chart" hidden></div>
@@ -714,7 +714,9 @@
  <div class="editor-controls"><label>Note time (seconds)<input id="editorTime" type="number" min="0" step="0.001"></label><label>Lane<select id="editorLane"></select></label><label id="editorDurationLabel">Sustain (seconds)<input id="editorDuration" type="number" min="0" step="0.001" value="0"></label><button id="editorAddAtTime" class="quiet">Add at entered time</button><button id="editorUpdate" class="quiet" disabled>Update selected note</button><button id="editorDelete" class="quiet">Delete selected</button></div>
  <div class="tool-actions"><button id="editorNudgeEarlier" class="quiet">← 10 ms earlier</button><button id="editorNudgeLater" class="quiet">10 ms later →</button><button id="editorUndo" class="quiet">Undo</button><button id="editorRedo" class="quiet">Redo</button></div>
  <details><summary>Notes in this section · select to edit</summary><div id="editorNotes" class="editor-note-list"></div></details>
- <p id="editorStatus" role="status" aria-live="polite"></p><div class="tool-actions"><button id="editorSave" class="upload-button">Save edits</button><button id="editorExport" class="quiet">Export Riffpack backup</button></div><p class="secondary">Edits stay in a draft until Save edits succeeds. Close to discard unsaved edits. Save, then export a backup to keep a copy.</p>
+ <p id="editorStatus" role="status" aria-live="polite"></p>
+ <div id="editorCopyOptions" class="editor-copy-options"><label for="editorCopyTitle">Separate chart name</label><input id="editorCopyTitle" type="text" maxlength="500"><button id="editorSaveCopy" class="upload-button" type="button" disabled>Save as separate chart</button><p class="secondary">Saves your draft with its song audio as a new entry in Your setlist. Your original chart stays unchanged.</p></div>
+ <div class="tool-actions"><button id="editorSave" class="quiet">Save edits</button><button id="editorExport" class="quiet">Export Riffpack backup</button></div><p class="secondary" id="editorSaveHelp">Edits stay in a draft until saved. Save edits updates this song’s selected chart. Save as separate chart keeps both versions. Close to discard unsaved edits. Export a backup after saving to keep a portable copy.</p>
 </dialog>
 
   <script src="chart-instructions.js"></script>

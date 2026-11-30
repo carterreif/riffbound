@@ -13,7 +13,7 @@
     const groups=[],savedIds=new Set(saved.map(t=>t.id));
     const rank=t=>(t.id===selectedId?1000:0)+(savedIds.has(t.id)?100:0)+(t.chartOnly?0:10)+Object.keys(t.charts||{}).length;
     for(const track of [...demos,...saved]){
-      const id=identity(track),group=groups.find(g=>g.track.id===track.id||id.title&&g.identity.title===id.title&&(!id.artist||!g.identity.artist||id.artist===g.identity.artist));
+      const id=identity(track),group=groups.find(g=>g.track.id===track.id||!track.quality?.chartCopy&&!g.track.quality?.chartCopy&&id.title&&g.identity.title===id.title&&(!id.artist||!g.identity.artist||id.artist===g.identity.artist));
       if(!group){groups.push({track,identity:id});continue;}
       if(rank(track)>rank(group.track))group.track=track;
       if(!group.identity.artist&&id.artist)group.identity.artist=id.artist;

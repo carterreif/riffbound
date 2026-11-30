@@ -294,3 +294,5 @@
 
 #reusableDrumKit .custom-drum-row>strong{display:block;color:var(--drum-color);margin-bottom:6px}
 .drum-color-guide{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.drum-color-guide>span{color:var(--drum-color);border:1px solid var(--drum-color);border-radius:6px;padding:7px 10px;font-size:.88rem;font-weight:700;background:#080c12}.drum-color-target{border-left:3px solid var(--drum-color);color:var(--drum-color);padding:10px 12px;background:#ffffff06;overflow-wrap:anywhere}
+
+.editor-copy-options{display:grid;gap:10px;margin:18px 0;padding:16px;border:1px solid var(--acid);border-radius:8px;background:#141d15}.editor-copy-options input{width:100%;min-width:0;box-sizing:border-box;padding:12px;background:#10171f;color:#eef2ed;border:1px solid #53616b;border-radius:5px;font-size:16px}.editor-copy-options button{min-height:44px;white-space:normal}.editor-copy-options p{margin:0;overflow-wrap:anywhere}#editorSaveHelp,#editorTakeSaveHelp{overflow-wrap:anywhere}

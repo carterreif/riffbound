@@ -1013,7 +1013,7 @@
         const buffer=await ensureAudio().decodeAudioData(await restored.audioBlob.arrayBuffer());if(song!==current)return;
         if(Math.abs(buffer.duration-current.musicEnd)>.75)throw Error('This audio length does not match the found chart. Choose the matching recording.');
         let prior;try{prior=await Library.get(restored.id);}catch{}if(song!==current)return;
-        const quality={...prior?.quality,...current.quality};for(const key of ['imports','sources','communityReferences','chartTimings','chartAdjustments','timingReviews','audioReviews','mixAnalysis','methods'])quality[key]={...prior?.quality?.[key],...current.quality?.[key]};
+        const quality={...prior?.quality,...restored.quality};for(const key of ['imports','sources','communityReferences','chartTimings','chartAdjustments','timingReviews','audioReviews','mixAnalysis','methods'])quality[key]={...prior?.quality?.[key],...current.quality?.[key]};
         for(const part of Object.keys(current.charts))for(const key of ['chartAdjustments','timingReviews','audioReviews','mixAnalysis'])if(!Object.hasOwn(current.quality?.[key]||{},part))delete quality[key][part];
         const checked=Library.validate({...current,...restored,charts:{...prior?.charts,...current.charts},quality,musicEnd:buffer.duration});song={...checked,audioBlob:restored.audioBlob,buffer,analysisSamples:null};
         refreshSong();showMessage('Audio attached. Preview to check the chart’s timing against this recording.');
@@ -1035,7 +1035,7 @@
       const buffer=await ensureAudio().decodeAudioData(await audio.blob.arrayBuffer()),hash=await crypto.subtle.digest('SHA-256',await audio.blob.arrayBuffer());
       if(Math.abs(buffer.duration-audio.duration)>.2)throw Error('The prepared audio could not be decoded completely.');
       if(generation!==uploadGeneration||song!==owner)return;
-      const id=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''),quality={...owner.quality,packageAudio:{sourceMd5:md5,files:audio.files,sampleRate:audio.sampleRate}};delete quality.audioRecovery;
+      const audioId=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''),id=owner.quality?.chartCopy?owner.id:audioId,quality={...owner.quality,...(owner.quality?.chartCopy?{chartCopy:{...owner.quality.chartCopy,audioId}}:{}),packageAudio:{sourceMd5:md5,files:audio.files,sampleRate:audio.sampleRate}};delete quality.audioRecovery;
       song={...Library.validate({...owner,id,chartOnly:false,musicEnd:buffer.duration,quality}),buffer,audioBlob:audio.blob,analysisSamples:null};const recovered=song;state='idle';newSession();refreshSong();updateUi(0);await saveSong();
       if(generation!==uploadGeneration||song!==recovered)return;
       if(savedSong===song&&owner.id!==song.id)try{await Library.remove(owner.id);await refreshSetlist();}catch{}
@@ -1244,7 +1244,7 @@
     if(!file||busy()||importingBackup)return;importingBackup=true;$('libraryStatus').textContent='Reading your backup…';
     try{
       const record=await Library.unpack(file),hash=record.chartOnly?null:await crypto.subtle.digest('SHA-256',await record.audioBlob.arrayBuffer());
-      const id=hash?Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''):record.id;if(id!==record.id)throw Error('The audio in this backup is damaged or does not match its song.');
+      const id=hash?Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join(''):record.id;if(id!==(record.chartOnly?record.id:Library.audioIdentity(record)))throw Error('The audio in this backup is damaged or does not match its song.');
       if(!await openSong(record)||song?.id!==record.id)return;
       await saveSong();
       let videoMessage='';
@@ -2096,19 +2096,26 @@
     getDrumKit:()=>reusableDrumKit,
     getDrumKitReady:()=>drumKitManager?.ready,
     onInputState:()=>{clearHeld();controllerInput?.setContext(controllerContext());},
-    onAddedToSetlist:()=>{$('setlistSearch').value='';renderSetlist();setSaveStatus('Added to your setlist · Song audio and recorded charts saved on this device.');$('setlistHeading').scrollIntoView?.({block:'start',behavior:'smooth'});},
+    onAddedToSetlist:saved=>{$('setlistSearch').value='';renderSetlist();setSaveStatus(saved?.quality?.chartCopy?'Separate chart added to your setlist · The original chart is unchanged.':'Added to your setlist · Song audio and recorded charts saved on this device.');$('setlistHeading').scrollIntoView?.({block:'start',behavior:'smooth'});},
     getAudioDrumReady:()=>!!(audioDrums?.enabled&&audioDrums?.ready&&audioDrums?.stream&&audioDrums?.context?.state==='running'),
-    apply:async({owner,part,level,notes,recorded,lyrics,songDrumSounds,customDrumSounds})=>{
+    apply:async({owner,part,level,notes,recorded,lyrics,songDrumSounds,customDrumSounds,separateChart=false,copyTitle})=>{
       if(song!==owner)throw Error('The open song changed. Reopen the editor.');
       const quality={...song.quality,manualEdits:{...song.quality?.manualEdits,[part]:{...song.quality?.manualEdits?.[part],[level]:{...song.quality?.manualEdits?.[part]?.[level],updatedAt:Date.now(),notes:notes.length,...(recorded?{recorded}:{} )}}}};
       if(part==='vocals'&&lyrics&&VocalLyrics){quality.vocalLyrics=VocalLyrics.read(lyrics,song.musicEnd);quality.lyricTimingEdited=true;}
       if(part==='drums'&&songDrumSounds!==undefined&&window.RiffSongDrumSounds)quality.songDrumSounds=window.RiffSongDrumSounds.read(songDrumSounds,song.id);
       if(part==='drums'&&customDrumSounds!==undefined&&window.RiffSongDrumSounds)quality.customDrumSounds=window.RiffSongDrumSounds.read(customDrumSounds,song.id);
       const existing=song.charts[part],firstTake=recorded&&!Object.values(existing||{}).some(notes=>notes.length);
-      const candidate={...song,instrument:recorded?part:song.instrument,charts:{...song.charts,[part]:{...(firstTake||!existing?D.build(notes,part,song.beat):existing),[level]:notes}},quality};
+      let candidate={...song,instrument:recorded?part:song.instrument,charts:{...song.charts,[part]:{...(firstTake||!existing?D.build(notes,part,song.beat):existing),[level]:notes}},quality};
+      if(separateChart){
+        if(!Library.separateChart)throw Error('Check for a game update before saving a separate chart. Your original is unchanged.');
+        const base=String(copyTitle??`${song.title.slice(0,465)} — My ${partName(part)} chart`).trim(),names=new Set(setlistSongs.map(track=>track.title.toLocaleLowerCase()));let title=base,index=2;
+        if(!base||base.length>500)throw Error('Give the separate chart a name up to 500 characters.');
+        while(names.has(title.toLocaleLowerCase())){const suffix=` (${index++})`;title=base.slice(0,500-suffix.length)+suffix;}
+        candidate=await Library.separateChart(candidate,{part,level,title});
+      }
       const checked=Library.validate(candidate),next={...candidate,charts:checked.charts,quality:checked.quality};
       pendingSaves++;updateButtons();
-      try{await Library.save({...next,instrument:recorded?part:instrument});song=next;savedSong=next;if(recorded){instrument=part;difficulty=level;}newSession();refreshSong();updateUi(0);setSaveStatus('Manual chart edits saved on this device.');await refreshSetlist();return next;}
+      try{await Library.save({...next,instrument:recorded||separateChart?part:instrument},{createOnly:separateChart});song=next;savedSong=next;if(recorded||separateChart){instrument=part;difficulty=level;}newSession();refreshSong();updateUi(0);setSaveStatus(separateChart?'Separate chart saved · The original chart is unchanged.':'Manual chart edits saved on this device.');await refreshSetlist();return next;}
       finally{pendingSaves--;updateButtons();}
     },
     exportBackup:()=>exportSong()

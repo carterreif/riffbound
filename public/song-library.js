@@ -16,19 +16,42 @@
     return {ok:true,code:'AUDIO_READY',bytes,message:`Audio attached · ${(bytes/1024/1024).toFixed(1)} MB`};
   }
   function requireAudio(blob){const status=audioStatus(blob);if(!status.ok){const error=Error(status.message);error.code=status.code;throw error;}return blob;}
+  function copyIdentity(value,chartOnly=false){
+    if(value==null)return null;
+    const validId=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id);
+    if(value.version!==1||!validId(value.sourceId)||!(chartOnly&&value.audioId===null||validId(value.audioId))||!['guitar','drums','bass','vocals'].includes(value.part)||!Difficulties.LEVELS.includes(value.level)||!Number.isSafeInteger(value.createdAt)||value.createdAt<0)throw Error('The separate chart identity is invalid.');
+    return {version:1,sourceId:value.sourceId,audioId:value.audioId,part:value.part,level:value.level,createdAt:value.createdAt};
+  }
+  const audioIdentity=song=>copyIdentity(song.quality?.chartCopy,song.chartOnly)?.audioId||song.id;
+  async function separateChart(song,{part=song.instrument,level='expert',title}={}){
+    const safe=validate(song);if(!['guitar','drums','bass','vocals'].includes(part)||!Difficulties.LEVELS.includes(level)||!safe.charts[part]?.[level])throw Error('Choose a playable chart to save separately.');
+    title=String(title??`${safe.title} — My ${part[0].toUpperCase()+part.slice(1)} chart`).replace(/[\u0000-\u001f\u007f]/g,' ').trim();if(!title||title.length>500)throw Error('Give the separate chart a name up to 500 characters.');
+    const id=Array.from(root.crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(id===safe.id||id===safe.quality?.chartCopy?.sourceId)throw Error('Could not create a separate chart ID. Try again; the original is unchanged.');
+    let audioId=null;if(!safe.chartOnly){const bytes=await requireAudio(song.audioBlob).arrayBuffer();audioId=Array.from(new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+    const quality=JSON.parse(JSON.stringify(safe.quality||{}));quality.chartCopy={version:1,sourceId:quality.chartCopy?.sourceId||safe.id,audioId,part,level,createdAt:Date.now()};
+    // Sample banks belong to the new entry, while their PCM and pad colors stay
+    // unchanged. Every chart/difficulty is independently owned by the copy.
+    for(const key of ['songDrumSounds','customDrumSounds'])if(quality[key])quality[key].recordingId=id;
+    if(quality.lyricRecordingMatch?.recordingId===safe.id)quality.lyricRecordingMatch.recordingId=id;
+    for(const review of Object.values(quality.audioReviews||{}))if(review?.recordingId===safe.id)review.recordingId=id;
+    return {...validate({...safe,id,title,instrument:part,quality}),audioBlob:song.audioBlob,buffer:song.buffer,analysisSamples:song.analysisSamples};
+  }
   async function reconnectAudio(song,file){
     requireAudio(file);
     // Check the actual bytes, not the filename or approximate song length.
     const bytes=await file.arrayBuffer(),audioBlob=requireAudio(new Blob([bytes],{type:file.type||song.mime||'audio/wav'}));
     const hash=await root.crypto.subtle.digest('SHA-256',bytes),id=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
-    if(!song.chartOnly&&id!==song.id)throw Error('This file does not match the song used for this chart. Select the original audio file. Your chart has not been changed.');
-    return {...song,id,chartOnly:false,audioBlob,filename:file.name||song.filename};
+    if(!song.chartOnly&&id!==audioIdentity(song))throw Error('This file does not match the song used for this chart. Select the original audio file. Your chart has not been changed.');
+    const chartCopy=copyIdentity(song.quality?.chartCopy,song.chartOnly);
+    return {...song,id:chartCopy?song.id:id,chartOnly:false,audioBlob,filename:file.name||song.filename,...(chartCopy?{quality:{...song.quality,chartCopy:{...chartCopy,audioId:id}}}:{})};
   }
   function metadata(song){
     return {id:song.id,title:song.title,filename:song.filename||song.title,mime:song.audioBlob?.type||song.mime||'',...(song.chartOnly===true?{chartOnly:true}:{}),instrument:song.instrument||'guitar',musicEnd:song.musicEnd,duration:song.musicEnd+.8,bpm:song.bpm,beat:song.beat,offset:song.offset||0,charts:song.charts,waveform:song.waveform,quality:song.quality||null,practiceSections:Sections?Sections.ranges(song.practiceSections,song.musicEnd):(Array.isArray(song.practiceSections)?song.practiceSections.slice(0,128):[]),chartVersion:song.chartVersion||1,byteLength:song.audioBlob?.size||song.byteLength||0,updatedAt:Date.now()};
   }
   function validate(data){
     if(!data||typeof data.id!=='string'||!/^[a-f0-9]{64}$/.test(data.id)||typeof data.title!=='string'||data.title.length>500)throw Error('This is not a valid Riffbound song backup.');
+    if(data.quality?.chartCopy!=null)data={...data,quality:{...data.quality,chartCopy:copyIdentity(data.quality.chartCopy,data.chartOnly)}};
     if(!Number.isFinite(data.musicEnd)||data.musicEnd<5||data.musicEnd>Difficulties.MAX_DURATION||!Number.isFinite(data.beat)||data.beat<=0||data.beat>4||!Number.isFinite(data.bpm)||data.bpm<15||data.bpm>1000)throw Error('The song timing in this backup is invalid.');
     if(!['guitar','drums','bass','vocals'].includes(data.instrument)||!data.charts?.[data.instrument])throw Error('The backup has no playable chart.');
     const charts={},imports={};
@@ -173,16 +196,17 @@
   }
   const list=()=>transaction('readonly',(tx,done)=>{const r=tx.objectStore('songs').getAll();r.onsuccess=()=>done(r.result.sort((a,b)=>b.updatedAt-a.updatedAt));});
   const get=id=>transaction('readonly',(tx,done,fail)=>readRecord(tx,id,true,record=>done(record?.audioBlob||record?.chartOnly===true?record:null),fail));
-  const save=async song=>{
+  const save=async(song,{createOnly=false}={})=>{
     const chartOnly=song.chartOnly===true&&audioStatus(song.audioBlob).code==='AUDIO_MISSING',blob=chartOnly?new Blob([]):requireAudio(song.audioBlob),current=validate(metadata({...song,chartOnly}));
     return write((tx,done,fail,audio)=>readRecord(tx,current.id,false,(previous,stored)=>{
+      if(createOnly&&(previous||stored))throw Error('A chart with this ID already exists. Try Save as separate chart again.');
       const meta={...current,charts:{...previous?.charts,...current.charts}},json=new TextEncoder().encode(JSON.stringify(meta));
       if(json.byteLength>MAX_META)throw Error('This chart is too large to save.');
       const manifest={format:FORMAT,...(chartOnly?{chartOnly:true}:{}),audioBytes:audio.byteLength,audioChunks:Math.ceil(audio.byteLength/RECORD_BYTES),metaBytes:json.byteLength,metaChunks:Math.ceil(json.byteLength/RECORD_BYTES),mime:blob.type||current.mime||''};
       const store=tx.objectStore('audio');deleteChunks(store,current.id,stored);
       putChunks(store,current.id,'audio',audio);putChunks(store,current.id,'meta',json.buffer);store.put(manifest,current.id);
       // Setlist rows stay small; the full chart and waveform live in chunks.
-      const summary={id:meta.id,title:meta.title,artist:meta.quality?.lookupIdentity?.artist||meta.quality?.chartArtist||meta.quality?.publicDemo?.artist||Object.values(meta.quality?.communityReferences||{}).find(r=>r?.artist)?.artist||'',...(chartOnly?{chartOnly:true}:{}),instrument:meta.instrument,musicEnd:meta.musicEnd,byteLength:audio.byteLength,updatedAt:meta.updatedAt,charts:Object.fromEntries(Object.keys(meta.charts).map(part=>[part,{}]))};
+      const summary={id:meta.id,title:meta.title,artist:meta.quality?.lookupIdentity?.artist||meta.quality?.chartArtist||meta.quality?.publicDemo?.artist||Object.values(meta.quality?.communityReferences||{}).find(r=>r?.artist)?.artist||'',...(chartOnly?{chartOnly:true}:{}),...(meta.quality?.chartCopy?{quality:{chartCopy:meta.quality.chartCopy}}:{}),instrument:meta.instrument,musicEnd:meta.musicEnd,byteLength:audio.byteLength,updatedAt:meta.updatedAt,charts:Object.fromEntries(Object.keys(meta.charts).map(part=>[part,{}]))};
       tx.objectStore('songs').put(summary);
     },fail),async()=>{
       const bytes=await blob.arrayBuffer();if(bytes.byteLength!==blob.size)throw Error('Could not read the attached audio. Reconnect the original audio and try saving again.');return bytes;
@@ -232,6 +256,6 @@
     const audioBlob=blob.slice(14+length,blob.size,data.mime);if(audioBlob.size>MAX_AUDIO)throw Error('This backup audio is too large.');
     return {...data,audioBlob};
   }
-  const api={list,get,save,remove,pack,unpack,validate,metadata,audioStatus,reconnectAudio};
+  const api={list,get,save,remove,pack,unpack,validate,metadata,audioStatus,reconnectAudio,audioIdentity,separateChart};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RiffLibrary=api;
 })(typeof window!=='undefined'?window:globalThis);
