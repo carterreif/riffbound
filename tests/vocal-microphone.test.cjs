@@ -32,7 +32,7 @@ const sungTone=(i,amplitude=.006,midi=55)=>{const phase=2*Math.PI*440*2**((midi-
 test('quiet USB singing that moves the meter is detected without reopening capture; Normal remains selectable',async()=>{
  const r=captureRig({signal:i=>sungTone(i)});try{
   r.mic.setSensitivity('normal');await r.mic.connect('',{profile:'gh-usb'});r.advance(50);assert.ok(r.levels.at(-1)>0);assert.equal(r.pitches.at(-1).pitch,null);assert.match(P.pitchFeedback(null,r.pitches.at(-1).measurement),/quiet/);
-  const context=r.mic.context,track=r.mic.audioTrack,requests=r.requests.length;r.mic.setSensitivity('automatic');r.advance(80);const detected=r.pitches.at(-1);assert.ok(Math.abs(detected.pitch.midi-55)<.1);assert.ok(detected.pitch.confidence>.9);assert.match(P.pitchFeedback(detected.pitch,detected.measurement),/Voice detected.*G3/);assert.ok(Math.abs(detected.at-(80-2048/48000*500))<.001);
+  const context=r.mic.context,track=r.mic.audioTrack,requests=r.requests.length;r.mic.setSensitivity('automatic');r.advance(80);const detected=r.pitches.at(-1);assert.ok(Math.abs(detected.pitch.midi-55)<.1);assert.ok(detected.pitch.confidence>.9);assert.match(P.pitchFeedback(detected.pitch,detected.measurement),/Voice detected.*G3/);assert.ok(Math.abs(detected.at-(80-4096/48000*500))<.001);
   assert.equal(r.mic.context,context);assert.equal(r.mic.audioTrack,track);assert.equal(r.requests.length,requests);assert.equal(track.readyState,'live');assert.equal(r.mic.mute.gain.value,0);
   r.mic.setSensitivity('normal');r.advance(110);assert.equal(r.pitches.at(-1).pitch,null);r.mic.setSensitivity('soft');r.advance(140);assert.ok(r.pitches.at(-1).pitch);
  }finally{r.cleanup();}

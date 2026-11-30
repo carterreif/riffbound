@@ -18,6 +18,7 @@
   const Vocal=window.RiffChartPerformance;
   let vocalMic=null,vocalSinger=Vocal?.Singer?new Vocal.Singer():null,vocalMicStandby=false,controllerMicDevices='';
   let vocalMonitorEnabled=false,vocalMonitorVolume=.6,vocalPitch=null,vocalSignal=null,vocalPitchAt=-Infinity,vocalMatched=false;
+  let vocalWords=null,vocalWordsAttempted=false,vocalHeardWords='';
   let lyricShiftOwner=null,lyricShiftReference=null,lyricShiftGuide=null,lyricShift=0,lyricShiftSaving=false,lyricShiftUnsaved=false,lyricShiftMessage='';
   let liveLyricControlsKey='',vocalMonitorControlsKey='';
   let controllerVocalSongChoice='',controllerVocalSongOwner=null,controllerVocalSongOptions='',vocalSongLoading=false,vocalSongMessage='';
@@ -1676,7 +1677,7 @@
       if(warmup){prepareDrumSounds();if(drumSounds?.play(lane,fourLaneDrums()))drumWarmupWasOpen=true;}
     }catch{}
   }
-  function stopAudio(){stopDrumSounds();drumMissPlayer?.stop();closePauseMenu();resuming=false;window.RiffBackground?.pause();playbackGeneration++;if(source){try{source.stop();}catch{}source.disconnect();source=null;}for(const node of countNodes){try{node.stop();}catch{}node.disconnect();}countNodes.length=0;}
+  function stopAudio(){stopLiveVocalWords();stopDrumSounds();drumMissPlayer?.stop();closePauseMenu();resuming=false;window.RiffBackground?.pause();playbackGeneration++;if(source){try{source.stop();}catch{}source.disconnect();source=null;}for(const node of countNodes){try{node.stop();}catch{}node.disconnect();}countNodes.length=0;}
   async function play({preview=false,offset=0,practice=false,practiceSettings=null}={}){
     if(busy())return;
     if(!preview&&vocalMicMode()&&!vocalMic?.ready){showMessage('Connect your singing microphone first, or choose Pitch pads / keys under Vocal input.');return;}
@@ -1734,6 +1735,7 @@
     updateButtons();dialog.showModal();
   }
   function pause({showMenu=true}={}){
+    stopLiveVocalWords();
     stopDrumSounds();drumMissPlayer?.stop();
     window.RiffBackground?.pause();
     if(!running()){if(showMenu)showPauseMenu();return;}frozenTime=currentTime();frozenInputTime=inputTime();previousState=state;state='paused';clearHeld();audioContext.suspend().catch(()=>{});updateButtons();
@@ -1978,6 +1980,7 @@
     for(const id of ['vocalMicMonitorHint','controllerVocalMicMonitorHint'])if($(id))$(id).textContent=!headphones?'Choose Headphones under Song playback to hear your voice without feeding it back into the mic.':vocalMonitorEnabled?'Your live voice joins the song during Play Track. Pausing or muting silences it. Browser playback may add a small delay.':'Optional live voice playback through headphones. Starts off; pauses with the song. Browser playback can add a small delay.';
   }
   function refreshLiveVocalInput(t){
+    syncLiveVocalWords(t);
     const panel=$('stageVocalInput');if(!panel)return;panel.hidden=!vocalMicMode();if(panel.hidden)return;
     const fresh=vocalMic?.ready&&performance.now()-vocalPitchAt<350,pitch=fresh?vocalPitch:null;
     $('stageVocalInputLevel').value=fresh?Number($('vocalMicLevel')?.value)||0:0;
@@ -1988,6 +1991,38 @@
     }
     if($('stageVocalInputStatus').textContent!==message)$('stageVocalInputStatus').textContent=message;
     panel.classList.toggle('voice-matched',!!pitch&&vocalMatched&&running());
+  }
+  function vocalWordsAllowed(t){return !!($('vocalWordsEnabled')?.checked&&vocalWords?.ready&&vocalMicMode()&&vocalMic?.ready&&running()&&!previewing&&t>=transportSeek&&!controllerModalOpen()&&controllerFocused&&!document.hidden);}
+  function stopLiveVocalWords(){
+    if(!vocalWordsAttempted&&!vocalWords?.active)return;
+    vocalWords?.abort();vocalWordsAttempted=false;
+    if(vocalWords?.ready&&$('vocalWordsStatus'))$('vocalWordsStatus').textContent='Words ready · listening resumes with Play Track.';
+  }
+  function refreshVocalWords(){
+    const enabled=!!$('vocalWordsEnabled')?.checked;
+    if($('vocalWordsOptions'))$('vocalWordsOptions').hidden=!enabled;
+    if($('vocalWordsEnable')){$('vocalWordsEnable').disabled=!enabled||!vocalMic?.ready||!!vocalWords?.preparing||busy();$('vocalWordsEnable').textContent=vocalWords?.preparing?'Preparing word recognition…':vocalWords?.ready?'Restart word recognition':'Enable word recognition';}
+    if($('stageVocalWords')){$('stageVocalWords').hidden=!enabled;$('stageVocalWords').textContent='Heard words · '+(vocalHeardWords||(!vocalMic?.ready?'Connect your microphone.':!vocalWords?.ready?'Enable word recognition in Controllers / drums.':vocalWords.active?'Listening…':vocalWordsAttempted?'Check word recognition in Controllers / drums.':'Ready when the song plays.'));}
+    document.body.classList.toggle('has-vocal-words',enabled&&vocalMicMode());
+  }
+  function syncLiveVocalWords(t){
+    if(!vocalWordsAllowed(t)){stopLiveVocalWords();return;}
+    if(vocalWordsAttempted)return;
+    vocalWordsAttempted=true;
+    const track=vocalMic.recognitionTrack||vocalMic.audioTrack;
+    if(!track){$('vocalWordsStatus').textContent='Reconnect the microphone to recognize words.';return;}
+    vocalWords.start(track,()=>vocalWordsAllowed(inputTime())?inputTime():null,Math.max(0,t),{microphone:$('vocalWordsInput').value==='system'||vocalMic.profile==='phone',requireTrack:true});
+    refreshVocalWords();
+  }
+  async function enableVocalWords(){
+    if(!$('vocalWordsEnabled')?.checked||!vocalMic?.ready||vocalWords?.preparing)return;
+    stopLiveVocalWords();vocalHeardWords='';
+    if(!VocalLyrics?.SpeechCapture){$('vocalWordsStatus').textContent='Word recognition could not load. Check for a game update.';return;}
+    if(!vocalWords)vocalWords=new VocalLyrics.SpeechCapture({onStatus:message=>{$('vocalWordsStatus').textContent=message;},onText:(_text,interim)=>{vocalHeardWords=String(interim||vocalWords.cues.at(-1)?.text||'').slice(-500);refreshVocalWords();},onComplete:()=>refreshVocalWords()});
+    const pending=vocalWords.prepare({mode:$('vocalWordsMode').value,language:$('vocalWordsLanguage').value});refreshVocalWords();
+    const ready=await pending;
+    if(ready)$('vocalWordsStatus').textContent='Words ready · close this panel and Play Track to sing. Saved lyric timing stays unchanged.';
+    refreshVocalWords();
   }
   function microphoneVocalLevel(track){return [difficulty,'expert','hard','medium','easy'].find(level=>{const notes=track?.charts?.vocals?.[level];return Array.isArray(notes)&&notes.length&&notes.every(note=>Number.isFinite(note.pitch));});}
   function microphoneSongs(){
@@ -2052,6 +2087,8 @@
     if(master)setVolume();
     refreshControllerVocalMic();
     refreshVocalMonitor();
+    if(!vocalMic?.ready||!vocalMicMode())stopLiveVocalWords();
+    refreshVocalWords();
   }
   function releaseVocalLane(){releaseInput('vocal:microphone');}
   function ensureVocalMic(){
@@ -2078,7 +2115,7 @@
     $('vocalPlayInput').addEventListener('change',()=>{releaseVocalLane();vocalSinger?.reset();if(!vocalMicMode())vocalMic?.stop();refreshVocalMicSetup();});
     const connect=async({fromController=false}={})=>{const mic=ensureVocalMic();if(!mic||mic.connecting||mic.ready||busy()||running())return;if(fromController)vocalMicStandby=instrument!=='vocals';const task=mic.connect($('vocalMicDevice').value,{profile:$('vocalMicProfile').value,playback:$('vocalMicPlayback').value});refreshVocalMicSetup();await task;const selected=mic.deviceId||$('vocalMicDevice').value;$('vocalMicDevice').replaceChildren(...[{name:'Default microphone',id:''},...(mic.devices||[])].map(device=>{const option=document.createElement('option');option.textContent=device.name;option.value=device.id;return option;}));$('vocalMicDevice').value=selected;if(fromController&&mic.ready)$('vocalPlayInput').value='mic';refreshVocalMicSetup();};
     $('vocalMicConnect').addEventListener('click',connect);$('pauseVocalMicReconnect')?.addEventListener('click',connect);
-    const disconnect=()=>{vocalMicStandby=false;releaseVocalLane();vocalMic?.stop();if(vocalMicMode()&&running())pause();refreshVocalMicSetup();};
+    const disconnect=()=>{stopLiveVocalWords();vocalMicStandby=false;releaseVocalLane();vocalMic?.stop();if(vocalMicMode()&&running())pause();refreshVocalMicSetup();};
     $('vocalMicDisconnect').addEventListener('click',disconnect);$('controllerVocalMicDisconnect')?.addEventListener('click',disconnect);$('controllerVocalMicConnect')?.addEventListener('click',()=>connect({fromController:true}));
     const changeSetup=id=>{if(id==='vocalMicProfile'){$('vocalMicDevice').value='';if($('vocalMicProfile').value==='phone')$('vocalMicPlayback').value='speakers';}vocalMonitorEnabled=false;vocalMicStandby=false;releaseVocalLane();vocalMic?.stop('Microphone setup changed. Tap Connect microphone to use it.');refreshVocalMicSetup();};
     for(const id of ['vocalMicProfile','vocalMicPlayback','vocalMicDevice'])$(id).addEventListener('change',()=>changeSetup(id));
@@ -2088,6 +2125,9 @@
     $('vocalMicSetupButton')?.addEventListener('click',()=>{if(busy())return;$('controllerButton').click();$('controllerVocalMic')?.scrollIntoView?.({block:'start'});});
     $('controllerVocalSong')?.addEventListener('change',()=>{controllerVocalSongChoice=$('controllerVocalSong').value;vocalSongMessage='';refreshControllerVocalMic();});
     $('controllerVocalMicUse')?.addEventListener('click',useVocalMicrophone);
+    const resetWords=()=>{stopLiveVocalWords();vocalWords?.dispose();vocalHeardWords='';$('vocalWordsStatus').textContent=$('vocalWordsEnabled').checked?'Connect your microphone, choose a recognition mode and Enable word recognition.':'Word recognition is off. Pitch singing works independently.';refreshVocalWords();};
+    for(const id of ['vocalWordsEnabled','vocalWordsMode','vocalWordsLanguage','vocalWordsInput'])$(id)?.addEventListener('change',resetWords);
+    $('vocalWordsEnable')?.addEventListener('click',enableVocalWords);
   }
   drumKitManager=window.RiffDrumKitLibrary?.mount({document,getAudioContext:()=>({context:ensureAudio(),destination:master}),sharedKit:window.RiffSharedDrumKit,preferences:localStorage,onChange:kit=>{stopDrumSounds();resetSongDrumPlayer();reusableDrumKit=kit;}})||null;
   manualEditor=window.RiffChartEditor?.mount({

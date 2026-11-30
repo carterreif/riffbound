@@ -103,13 +103,32 @@ class Microphone{
   constructor({navigator=root.navigator,createContext=()=>new (root.AudioContext||root.webkitAudioContext)({latencyHint:'interactive'}),onPitch=()=>{},onStatus=()=>{},onLevel=()=>{},onDisconnect=()=>{}}={}){Object.assign(this,{navigator,createContext,onPitch,onStatus,onLevel,onDisconnect});this.generation=0;this.stream=null;this.context=null;this.frame=0;this.connecting=false;this.devices=[];this.profile='automatic';this.playback='headphones';this.deviceId='';this.sensitivity='automatic';}
   get ready(){return !!this.stream&&this.context?.state==='running';}
   get audioTrack(){return this.stream?.getAudioTracks()[0]||null;}
+  get usb(){return this.profile==='gh-usb'||usbMic(this.audioTrack?.label);}
+  get recognitionTrack(){return this.wordOutput?.stream.getAudioTracks()[0]||this.audioTrack;}
   setMonitor(level=0){
     const gain=this.monitor?.gain,value=this.ready&&this.playback==='headphones'&&Number.isFinite(level)?clamp(level,0,1):0;
     if(gain){if(gain.setTargetAtTime)gain.setTargetAtTime(value,this.context.currentTime,.015);else gain.value=value;}
     return value;
   }
   setSensitivity(value){this.sensitivity=['automatic','normal','soft','very-soft'].includes(value)?value:'automatic';return this.sensitivity;}
-  get pitchThreshold(){if(this.sensitivity==='soft')return .002;if(this.sensitivity==='very-soft')return .001;if(this.sensitivity==='normal')return this.profile==='automatic'?.012:.008;return (this.profile==='gh-usb'||usbMic(this.audioTrack?.label)) ? .003 : this.profile==='phone' ? .008 : .006;}
+  get pitchThreshold(){if(this.sensitivity==='soft')return .002;if(this.sensitivity==='very-soft')return .001;if(this.sensitivity==='normal')return this.profile==='automatic'?.012:.008;return this.usb ? .001 : this.profile==='phone' ? .008 : .006;}
+  prepareWordTrack(){
+    const context=this.context;if(!this.usb||!context.createMediaStreamDestination||!context.createBiquadFilter||!context.createDynamicsCompressor)return;
+    // Give quiet USB speech its own filtered, levelled input. This branch never
+    // contains the backing song and never feeds the speakers or pitch scorer.
+    this.wordNodes=[];
+    try{
+      const high=context.createBiquadFilter(),low=context.createBiquadFilter(),gain=context.createGain(),compressor=context.createDynamicsCompressor();
+      this.wordNodes.push(high,low,gain,compressor);high.type='highpass';high.frequency.value=55;low.type='lowpass';low.frequency.value=5000;gain.gain.value=4;
+      compressor.threshold.value=-18;compressor.knee.value=12;compressor.ratio.value=4;compressor.attack.value=.003;compressor.release.value=.12;
+      this.wordOutput=context.createMediaStreamDestination();this.source.connect(high);high.connect(low);low.connect(gain);gain.connect(compressor);compressor.connect(this.wordOutput);
+    }catch{this.stopWordTrack();}
+  }
+  stopWordTrack(){
+    this.wordOutput?.stream.getTracks().forEach(track=>track.stop());
+    for(const node of [...(this.wordNodes||[]),this.wordOutput])try{node?.disconnect();}catch{}
+    this.wordNodes=[];this.wordOutput=null;
+  }
   async connect(deviceId='',{profile='automatic',playback='headphones'}={}){
     this.stop();const generation=++this.generation;this.profile=['automatic','gh-usb','phone'].includes(profile)?profile:'automatic';this.playback=playback==='speakers'?'speakers':'headphones';this.connecting=true;this.onStatus('Allow microphone access, then sing one clear note.');let stream,context;
     try{
@@ -131,13 +150,15 @@ class Microphone{
       if(generation!==this.generation){stream.getTracks().forEach(track=>track.stop());await context.close().catch(()=>{});return false;}
       if(context.state!=='running')throw Error('Microphone audio is paused by the device. Tap Connect microphone again when it is available.');
       this.deviceId=track.getSettings?.().deviceId||deviceId||this.devices.find(device=>device.name===track.label)?.id||'';
-      this.stream=stream;this.source=context.createMediaStreamSource(stream);this.analyser=context.createAnalyser();this.analyser.fftSize=2048;this.mute=context.createGain();this.mute.gain.value=0;
+      this.stream=stream;this.source=context.createMediaStreamSource(stream);this.analyser=context.createAnalyser();this.analyser.fftSize=this.usb?4096:2048;this.mute=context.createGain();this.mute.gain.value=0;
       this.source.connect(this.analyser);this.analyser.connect(this.mute);this.mute.connect(context.destination);
       // The optional voice output is separate from pitch analysis. It starts
       // silent on every connection and is never enabled by the recorder.
       this.monitor=context.createGain();this.monitor.gain.value=0;this.source.connect(this.monitor);this.monitor.connect(context.destination);
+      this.prepareWordTrack();
+      const latency=Number(track.getSettings?.().latency),inputDelay=Number.isFinite(latency)?clamp(latency,0,.2)*1000:0;
       const samples=new Float32Array(this.analyser.fftSize);let last=-Infinity;
-      const tick=at=>{if(generation!==this.generation)return;if(context.state==='running'&&at-last>=25){last=at;this.analyser.getFloatTimeDomainData(samples);let energy=0;for(const sample of samples)energy+=sample*sample;const rms=Math.sqrt(energy/samples.length),threshold=this.pitchThreshold;this.onLevel(Math.min(1,rms*8));this.onPitch(detectPitch(samples,context.sampleRate,{minRms:threshold}),at-samples.length/context.sampleRate*500,{rms,threshold});}this.frame=root.requestAnimationFrame(tick);};
+      const tick=at=>{if(generation!==this.generation)return;if(context.state==='running'&&at-last>=25){last=at;this.analyser.getFloatTimeDomainData(samples);let energy=0;for(const sample of samples)energy+=sample*sample;const rms=Math.sqrt(energy/samples.length),threshold=this.pitchThreshold;this.onLevel(Math.min(1,rms*8));this.onPitch(detectPitch(samples,context.sampleRate,{minRms:threshold}),at-samples.length/context.sampleRate*500-inputDelay,{rms,threshold});}this.frame=root.requestAnimationFrame(tick);};
       track.onended=()=>{if(generation===this.generation){this.stop('Microphone disconnected. Reconnect it or use Pitch keys.');this.onDisconnect();}};
       context.onstatechange=()=>{if(generation===this.generation&&['interrupted','suspended','closed'].includes(context.state)){this.stop('Microphone interrupted. Tap Connect microphone again when ready.');this.onDisconnect();}};
       this.connecting=false;this.onStatus('Microphone ready · '+(track.label||'Selected audio input')+(this.playback==='speakers'?' · Speaker echo reduction requested. Keep music volume modest.':' · Headphone playback.'));this.frame=root.requestAnimationFrame(tick);
@@ -146,6 +167,7 @@ class Microphone{
   }
   stop(message='Microphone off.'){
     this.generation++;this.connecting=false;this.monitorLevel=undefined;root.cancelAnimationFrame?.(this.frame);this.frame=0;
+    this.stopWordTrack();
     this.stream?.getTracks().forEach(track=>{track.onended=null;track.stop();});this.stream=null;
     for(const name of ['source','analyser','mute','monitor']){try{this[name]?.disconnect();}catch{}this[name]=null;}
     const context=this.context;this.context=null;if(context){context.onstatechange=null;context.close().catch(()=>{});}this.onLevel(0);this.onStatus(message);

@@ -467,6 +467,11 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
    const offset=Number($('editorRecordOffset').value);if(!Number.isFinite(offset)||Math.abs(offset)>1000){status('Use an input timing adjustment between -1000 and 1000 ms.');return;}
    stop();freezeOwnWords();cancelLyricLookup();clearInstruction();if(playhead>=context.song.musicEnd)playhead=0;const generation=++recordGeneration;recordStarting=true;fields();
    try{
+     if(ownWords())ownWordTake={model,before:lyricDraft,start:playhead,end:playhead,replace:$('editorRecordBase').value==='blank',stopped:false,acceptResults:true,committed:false,lyricsApplied:false,liveGuide:Lyrics.fromText('',{end:context.song.musicEnd}),review:{input:'sing',sungLyrics:true,recordedNotes:0,recordedWords:0,start:playhead,end:playhead},history:{kind:'sung-lyrics-take',beforeLyrics:lyricDraft,afterLyrics:lyricDraft,beforeTake:lastTake,afterTake:null,beforeTranscript:$('editorTranscript').value,afterTranscript:''}};
+     else ownWordTake=null;
+     // Start word capture in the tap itself for mobile engines that require
+     // activation. The song clock stays null through audio setup/count-in.
+     if(lyricsUI&&singing()&&$('editorRecognizeLyrics').checked){if(speechCapture?.ready)speechCapture.start(microphone.recognitionTrack||microphone.audioTrack,()=>recording&&transport?.audible?now():null,playhead,{microphone:microphone.profile==='phone',requireTrack:microphone.usb||microphone.profile==='gh-usb'});else $('editorSpeechStatus').textContent='Pitch notes are recording. Enable lyric recognition before the next take to capture words.';}
      const output=getAudioContext();
      if(part==='drums')$('editorRecordState').textContent='Preparing your drum sounds…';
      // Resume during the user gesture, then wait for saved-kit selection before
@@ -476,9 +481,6 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
      if(part==='drums')prepareRecordingDrums(output);if(singing()&&microphone?.playback==='speakers'){recordGain=output.context.createGain();recordGain.gain.value=.4;recordGain.connect(output.destination||output.context.destination);output.destination=recordGain;}transport=new P.Transport({...output,buffer:context.song.buffer,onEnded:()=>{finishTake('Song complete');draw();}});
      take=P.createTake({part,lanes,end:context.song.musicEnd,base:$('editorRecordBase').value==='draft'?model.notes:[],style:$('editorRecordStyle').value,offsetMs:offset,snap:Number($('editorSnap').value),pitchBase:Number($('editorVocalRange').value),rate:Number($('editorRate').value)});
      $('editorLoop').checked=false;$('editorView').value='highway';selected=-1;
-     if(ownWords())ownWordTake={model,before:lyricDraft,start:playhead,end:playhead,replace:$('editorRecordBase').value==='blank',stopped:false,acceptResults:true,committed:false,lyricsApplied:false,liveGuide:Lyrics.fromText('',{end:context.song.musicEnd}),review:{input:'sing',sungLyrics:true,recordedNotes:0,recordedWords:0,start:playhead,end:playhead},history:{kind:'sung-lyrics-take',beforeLyrics:lyricDraft,afterLyrics:lyricDraft,beforeTake:lastTake,afterTake:null,beforeTranscript:$('editorTranscript').value,afterTranscript:''}};
-     else ownWordTake=null;
-     if(lyricsUI&&singing()&&$('editorRecognizeLyrics').checked){if(speechCapture?.ready)speechCapture.start(microphone.audioTrack,()=>recording&&transport?.audible?now():null,playhead,{microphone:microphone.profile==='phone'});else $('editorSpeechStatus').textContent='Pitch notes are recording. Enable lyric recognition before the next take to capture words.';}
      const started=await transport.start({offset:playhead,rate:Number($('editorRate').value),beats:Number($('editorRecordCountIn').value),beat:context.song.beat});
      if(generation!==recordGeneration||!dialog.open||!started)return;
      recordStarting=false;recording=true;playing=true;fields();onInputState();$('editorRecordState').textContent='Recording '+part+' · Play after the count-in. Stop recording to review your take.';status('RECORDING · Your inputs add notes at the hit line.');canvas.focus?.({preventScroll:true});canvas.scrollIntoView?.({block:'center',behavior:'smooth'});

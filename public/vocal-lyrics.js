@@ -207,14 +207,14 @@ class SpeechCapture{
         }else if(availability!=='available')throw Error('This language is unavailable on this device. Choose another language or Browser speech service.');
       }
       if(generation!==this.generation)return false;
-      recognition.lang=language;recognition.continuous=true;recognition.interimResults=true;this.recognition=recognition;this.mode=mode;this.ready=true;this.onStatus('Words ready · listening begins only when you Start recording.');return true;
+      recognition.lang=language;recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;this.recognition=recognition;this.mode=mode;this.ready=true;this.onStatus('Words ready · listening begins with playback or recording.');return true;
     }catch(error){if(generation===this.generation)this.onStatus(error.message);return false;}finally{if(generation===this.generation)this.preparing=false;}
   }
-  start(track,position,from=0,{microphone=false}={}){
+  start(track,position,from=0,{microphone=false,requireTrack=false}={}){
     if(!this.ready||!track)return false;
     this.abort();const generation=++this.generation,recognition=this.recognition;this.active=true;this.cues=[];this.position=position;this.stoppedAt=null;this.speechAt=null;this.speechEnd=null;let seen=new Set(),restarts=0,characters=0,outside=false,failed=false;
     const time=()=>{const value=this.stoppedAt??position();return Number.isFinite(value)?Math.max(0,value):null;};
-    recognition.onstart=()=>{if(generation!==this.generation)return;seen=new Set();this.onStatus('Listening for sung words'+(microphone?' · phone / system microphone':'')+' · review them after Stop recording.');};
+    recognition.onstart=()=>{if(generation!==this.generation)return;seen=new Set();this.speechAt=null;this.speechEnd=null;outside=false;this.onStatus('Listening for sung words'+(microphone?' · phone / system microphone':' · selected microphone')+'.');};
     recognition.onspeechstart=()=>{if(generation===this.generation&&this.active){this.speechAt=time();outside=this.speechAt===null;}};
     recognition.onspeechend=()=>{if(generation===this.generation)this.speechEnd=time();};
     recognition.onresult=event=>{
@@ -230,12 +230,16 @@ class SpeechCapture{
     recognition.onerror=event=>{if(generation!==this.generation)return;if(event.error==='no-speech'&&this.active)return;failed=true;this.active=false;this.onStatus('Word recognition stopped: '+String(event.error||'unavailable')+'. Pitch notes are kept; you can paste or correct the lyrics.');this.onComplete();};
     // Mobile engines may expose speech recognition without start(audioTrack).
     // Phone mode uses their default microphone; other inputs keep track capture
-    // unless the engine explicitly rejects that overload. Permission errors
-    // never trigger a retry or a change of recognition provider.
+    // unless the engine explicitly rejects that overload. A selected USB input
+    // must not silently become the computer's unrelated default microphone.
+    // Permission errors never retry or change recognition provider.
     const begin=()=>{if(generation!==this.generation||!this.active)return;try{
-      if(microphone)recognition.start();else try{recognition.start(track);}catch(error){if(!['TypeError','NotSupportedError'].includes(error.name))throw error;microphone=true;recognition.start();}
-    }catch(error){this.active=false;this.onStatus('Word recognition could not start: '+error.message+'. Pitch recording can continue.');this.onComplete();}};
-    recognition.onend=()=>{if(generation!==this.generation||failed)return;if(this.active&&track.readyState!=='ended'&&restarts++<3&&this.schedule)this.timer=this.schedule(begin,200);else{this.active=false;this.onStatus('Word capture stopped · review the recognized draft below.');this.onComplete();}};
+      if(track.readyState==='ended')throw Error('The microphone disconnected. Reconnect it to recognize words');
+      if(microphone)recognition.start();else try{recognition.start(track);}catch(error){if(!['TypeError','NotSupportedError'].includes(error.name))throw error;if(requireTrack)throw Error('This browser cannot recognize words from the selected USB track. Use a browser with audio-track speech support, or set the USB mic as your system / browser default and choose System microphone for words in Controllers / drums');microphone=true;recognition.start();}
+    }catch(error){failed=true;this.active=false;this.onStatus('Word recognition could not start: '+error.message+'. Pitch singing can continue.');this.onComplete();}};
+    // Intros and rests can contain many silent recognition sessions. Keep
+    // listening, at a bounded rate, until the owner stops or the input ends.
+    recognition.onend=()=>{if(generation!==this.generation||failed)return;if(this.active&&track.readyState!=='ended'&&this.schedule){this.cancel?.(this.timer);const delay=Math.min(2000,250*2**Math.min(restarts++,3));this.timer=this.schedule(begin,delay);}else{this.active=false;this.onStatus('Word capture stopped.');this.onComplete();}};
     this.onText('','');begin();return this.active;
   }
   stop(time){if(!this.active)return;this.stoppedAt=Number.isFinite(time)?time:null;this.active=false;this.cancel?.(this.timer);try{this.recognition?.stop();}catch{}}

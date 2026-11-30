@@ -23,14 +23,14 @@ test('lyrics and their display option round-trip through Riffpack while audio an
  const backup=await Library.pack(song),restored=await Library.unpack(backup);assert.equal(await restored.audioBlob.text(),await audioBlob.text());assert.equal(restored.quality.vocalLyrics.enabled,false);assert.equal(restored.quality.vocalLyrics.timing,'estimated');assert.equal(L.at(restored.quality.vocalLyrics,1).current,'Original words');assert.deepEqual(restored.charts.drums,Library.validate(song).charts.drums);
 });
 function rig(){
- const instances=[],statuses=[],texts=[],scheduled=[];let time=10;
+ const instances=[],statuses=[],texts=[],scheduled=[],delays=[],cancelled=[];let time=10;
  class Recognition{
   constructor(){this.processLocally=false;this.starts=[];this.stops=0;this.aborts=0;instances.push(this);}
   static async available(){return 'available';}static async install(){return true;}
   start(track){this.starts.push(track);this.onstart?.();}stop(){this.stops++;}abort(){this.aborts++;}
  }
- const speech=new L.SpeechCapture({Recognition,onStatus:text=>statuses.push(text),onText:(text,interim)=>texts.push({text,interim}),schedule:fn=>{scheduled.push(fn);return scheduled.length;},cancel(){}}),track={readyState:'live'};
- return {Recognition,speech,track,instances,statuses,texts,scheduled,position:()=>time,setTime:value=>time=value,result(words,{final=true,index=0}={}){const result=[{transcript:words}];result.isFinal=final;const results=[];results[index]=result;instances.at(-1).onresult({resultIndex:index,results});}};
+ const speech=new L.SpeechCapture({Recognition,onStatus:text=>statuses.push(text),onText:(text,interim)=>texts.push({text,interim}),schedule:(fn,delay)=>{scheduled.push(fn);delays.push(delay);return scheduled.length;},cancel:id=>cancelled.push(id)}),track={readyState:'live'};
+ return {Recognition,speech,track,instances,statuses,texts,scheduled,delays,cancelled,position:()=>time,setTime:value=>time=value,result(words,{final=true,index=0}={}){const result=[{transcript:words}];result.isFinal=final;const results=[];results[index]=result;instances.at(-1).onresult({resultIndex:index,results});}};
 }
 test('word recognition is off until explicitly prepared, requires on-device support in local mode and uses the connected track',async()=>{
  const r=rig();assert.equal(r.instances.length,0);assert.equal(await r.speech.prepare(),true);const rec=r.instances[0];assert.equal(rec.processLocally,true);assert.equal(rec.starts.length,0);assert.equal(r.speech.start(r.track,r.position,10),true);assert.equal(rec.starts[0],r.track);rec.onspeechstart();r.setTime(12);r.result('Original words');assert.equal(r.texts.at(-1).text,'[00:10.00]Original words');r.result('Original words');assert.equal(r.speech.cues.length,1,'repeated final results are not duplicated');r.speech.dispose();assert.equal(r.speech.ready,false);assert.equal(r.speech.active,false);
@@ -38,8 +38,11 @@ test('word recognition is off until explicitly prepared, requires on-device supp
 test('final words arriving after Stop use the frozen take clock, and late results after disposal are ignored',async()=>{
  const r=rig();await r.speech.prepare();r.speech.start(r.track,r.position,10);const rec=r.instances[0];rec.onspeechstart();r.setTime(12);r.speech.stop(12);r.setTime(1);r.result('Last words');assert.equal(r.texts.at(-1).text,'[00:10.00]Last words');assert.equal(rec.stops,1);const callback=rec.onresult;r.speech.dispose();callback({resultIndex:0,results:[Object.assign([{transcript:'stale'}],{isFinal:true})]});assert.equal(r.texts.at(-1).text,'[00:10.00]Last words');
 });
-test('count-in words are ignored, interim words are not committed, and silence restarts are bounded',async()=>{
- const r=rig();await r.speech.prepare();r.setTime(null);r.speech.start(r.track,r.position,10);const rec=r.instances[0];rec.onspeechstart();r.setTime(11);r.result('count in');assert.equal(r.speech.cues.length,0);rec.onspeechstart();r.result('temporary',{final:false});assert.equal(r.speech.cues.length,0);assert.equal(r.texts.at(-1).interim,'temporary');for(let i=0;i<4;i++){rec.onend();r.scheduled.at(-1)?.();}assert.equal(rec.starts.length,4);assert.equal(r.speech.active,false);
+test('count-in words are ignored and silent intros keep listening with bounded restart backoff until stopped',async()=>{
+ const r=rig();await r.speech.prepare();r.setTime(null);r.speech.start(r.track,r.position,10);const rec=r.instances[0];rec.onspeechstart();r.setTime(11);r.result('count in');assert.equal(r.speech.cues.length,0);rec.onspeechstart();r.result('temporary',{final:false});assert.equal(r.speech.cues.length,0);assert.equal(r.texts.at(-1).interim,'temporary');for(let i=0;i<8;i++){rec.onerror({error:'no-speech'});rec.onend();r.scheduled.at(-1)();}assert.equal(rec.starts.length,9);assert.equal(r.speech.active,true);assert.deepEqual(r.delays,[250,500,1000,2000,2000,2000,2000,2000]);rec.onspeechstart();r.result('Words after a long intro');assert.equal(r.speech.cues.length,1);rec.onend();const pending=r.scheduled.at(-1),starts=rec.starts.length;r.speech.stop(12);assert.ok(r.cancelled.includes(r.scheduled.length));pending();assert.equal(rec.starts.length,starts);assert.equal(r.speech.active,false);
+});
+test('a selected USB track never silently falls back to an unrelated system mic; system input is explicit',async()=>{
+ const r=rig();await r.speech.prepare({mode:'browser'});const rec=r.instances[0];rec.start=function(...args){this.starts.push(args);if(args.length)throw TypeError('No audio-track support');this.onstart?.();};assert.equal(r.speech.start(r.track,r.position,0,{requireTrack:true}),false);assert.equal(rec.starts.length,1);assert.match(r.statuses.at(-1),/selected USB track/);assert.equal(r.scheduled.length,0);assert.equal(r.speech.start(r.track,r.position,0,{requireTrack:true,microphone:true}),true);assert.equal(rec.starts.at(-1).length,0);r.speech.dispose();
 });
 test('unsupported local recognition never silently switches to a remote service and cancellation prevents late preparation',async()=>{
  const r=rig();r.Recognition.available=undefined;assert.equal(await r.speech.prepare(),false);assert.equal(r.speech.ready,false);assert.match(r.statuses.at(-1),/On-device/);assert.equal(await r.speech.prepare({mode:'browser'}),true);assert.equal(r.instances.at(-1).processLocally,false);
