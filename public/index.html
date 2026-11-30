@@ -461,6 +461,10 @@
     <label class="controller-toggle"><input id="drumSoundsPreSongOnly" type="checkbox" aria-describedby="drumSoundsPreSongOnlyHelp"> Pre-song only · stop drum sounds at the first note</label>
     <p id="drumSoundsPreSongOnlyHelp" class="secondary">Use your selected drum kit during the count-in and intro only, like the original warm-up sounds. Uncheck to also hear your played pads during the track. Applies to Play Track and practice on desktop and mobile. Recording and chart previews keep their drum feedback.</p>
     <p id="drumSoundsPreSongOnlyStatus" class="secondary" role="status" aria-live="polite"></p>
+    <label class="controller-toggle"><input id="drumMissSounds" type="checkbox" aria-describedby="drumMissHelp"> Play miss sounds</label>
+    <p id="drumMissHelp" class="secondary">Optional short clunk when you miss a drum note or hit a wrong or extra pad during Play Track or practice. Off by default. Misses affect your score and streak either way. Warm-ups, recording and previews stay free of mistake sounds. Audio-recognized drum kits keep this feedback silent to avoid microphone feedback.</p>
+    <label>Miss sound volume · <span id="drumMissVolumeValue">40%</span><input id="drumMissVolume" type="range" min="0" max="100" step="5" value="40" aria-describedby="drumMissHelp" disabled></label>
+    <p id="drumMissStatus" class="secondary" role="status" aria-live="polite"></p>
     <label class="controller-toggle"><input id="controllerEnabled" type="checkbox" checked> Enable controllers and MIDI hits</label>
     <div class="tool-actions"><button id="controllerEnableMidi" class="upload-button">Enable MIDI inputs</button></div>
     <fieldset class="controller-ead audio-drum-panel" id="browserRb4Setup"><legend>Rock Band 4 drums · Windows browser</legend>
@@ -569,6 +573,7 @@
   <script src="engine.js"></script>
   <script src="audio-clock.js"></script>
   <script src="drum-sounds.js"></script>
+  <script src="drum-miss-sounds.js"></script>
   <script src="song-drum-sounds.js"></script>
   <script src="shared-drum-kit.js"></script>
   <script src="drum-kit-library.js"></script>

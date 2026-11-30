@@ -37,6 +37,7 @@
   let state='idle', previousState='idle', difficulty='medium', mode='tap', instrument='guitar', session=new E.Session(), held=new Set();
   let audioContext=null, master=null, musicBuffer=null, source=null, startTime=0, frozenTime=0;
   let drumSounds=null,songDrumPlayer=null,songDrumBank=null,songDrumQuality=null,songDrumOwner=null,songDrumReusable=null,reusableDrumKit=null,drumKitManager=null,preSongDrumSounds=true,drumSoundsPreSongOnly=false,drumWarmupEnd=-Infinity,drumWarmupWasOpen=false;
+  let drumMissPlayer=null,drumMissSounds=false,drumMissVolume=.4;
   let song=null,uploadGeneration=0,playbackGeneration=0,cancelAnalysis=null,cancelLookup=null,previewing=false;
   let transportSeek=0,playRate=1,practiceLoop=null,loopCycle=0,practicePass=1,frozenInputTime=0;
   let videoChartStart=Infinity,resuming=false;
@@ -61,6 +62,8 @@
     if(typeof saved.showHitTiming==='boolean')showHitTiming=saved.showHitTiming;
     if(typeof saved.preSongDrumSounds==='boolean')preSongDrumSounds=saved.preSongDrumSounds;
     if(typeof saved.drumSoundsPreSongOnly==='boolean')drumSoundsPreSongOnly=saved.drumSoundsPreSongOnly;
+    if(typeof saved.drumMissSounds==='boolean')drumMissSounds=saved.drumMissSounds;
+    if(typeof saved.drumMissVolume==='number'&&Number.isFinite(saved.drumMissVolume))drumMissVolume=Math.max(0,Math.min(1,saved.drumMissVolume));
     if(VOCAL_DISPLAYS.includes(saved.vocalDisplay))vocalDisplay=saved.vocalDisplay;
     if(VOCAL_SENSITIVITIES.includes(saved.vocalSensitivity))vocalSensitivity=saved.vocalSensitivity;
     if(Object.hasOwn(RESET_KEYS,saved.resetKey))resetKey=saved.resetKey;
@@ -274,6 +277,7 @@
     idleNotes=chartNotes();refreshBest();updateButtons();refreshChartPreview();
   }
   function judge(kind,lane,detail){
+    if(kind==='MISS'||kind==='OFF BEAT')playDrumMissSound();
     const el=$('judgment');el.textContent=kind;el.className=`judgment ${kind==='GOOD'?'good':kind==='MISS'||kind==='OFF BEAT'?'miss':''}`;
     const timing=$('hitTiming'),feedback=!previewing&&showHitTiming&&Number.isFinite(detail?.error)?T.timingFeedback?.(detail.error,playRate):null;
     if(timing){timing.textContent=feedback?.text||'';timing.className='hit-timing'+(feedback?' show '+feedback.kind:'');}
@@ -296,7 +300,7 @@
     session=new E.Session(difficulty,mode,instrument,{drumLayout:D.drumPlayLayout(song?.quality),separateDrums:true,notes:T.segment(notes,practiceLoop),musicEnd:practiceLoop?.end??song?.musicEnd??E.MUSIC_END});session.onJudge=judge;session.onMilestone=n=>{
       const el=$('streakCallout');el.textContent=`${n} NOTE STREAK`;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
     };
-    stopDrumSounds();drumWarmupEnd=session.notes.reduce((first,n)=>Math.min(first,n.time),Infinity)-session.window;
+    stopDrumSounds();drumMissPlayer?.stop();drumWarmupEnd=session.notes.reduce((first,n)=>Math.min(first,n.time),Infinity)-session.window;
     particles.length=0;flashes.fill(0);clearHeld();finishScheduled=false;
   }
   function resize(){
@@ -1253,7 +1257,7 @@
     }catch(error){$('libraryStatus').textContent=error.message;}
     finally{importingBackup=false;$('backupFile').value='';updateButtons();}
   }
-  function preferences(){try{localStorage.setItem('riffbound-preferences-v1',JSON.stringify({timingOffset,highwaySpeed,highwayStyle,vocalDisplay,vocalSensitivity,volume,muted,preMute,showHitTiming,preSongDrumSounds,drumSoundsPreSongOnly,resetKey,communityLookup,sheetMusicLookup,...(uploadTargetExplicit?{uploadInstrument}:{})}));return true;}catch{return false;}}
+  function preferences(){try{localStorage.setItem('riffbound-preferences-v1',JSON.stringify({timingOffset,highwaySpeed,highwayStyle,vocalDisplay,vocalSensitivity,volume,muted,preMute,showHitTiming,preSongDrumSounds,drumSoundsPreSongOnly,drumMissSounds,drumMissVolume,resetKey,communityLookup,sheetMusicLookup,...(uploadTargetExplicit?{uploadInstrument}:{})}));return true;}catch{return false;}}
   function stopCalibration(){
     clearTimeout(calibrationTimer);calibrationTimer=null;
     if(calibrationTest)for(const node of calibrationTest.nodes||[]){try{node.stop();node.disconnect();}catch{}}
@@ -1653,6 +1657,10 @@
   }
   const drumWarmup=time=>instrument==='drums'&&running()&&!previewing&&Number.isFinite(drumWarmupEnd)&&time<drumWarmupEnd;
   function stopDrumSounds(){drumSounds?.stop();songDrumPlayer?.stop();drumWarmupWasOpen=false;}
+  function playDrumMissSound(){
+    if(!drumMissSounds||!drumMissVolume||instrument!=='drums'||!running()||previewing||drumWarmup(inputTime())||audioDrums?.enabled||muted||!volume||controllerModalOpen()||document.hidden||!controllerFocused)return;
+    try{if(!drumMissPlayer&&window.RiffDrumMissSounds&&audioContext&&master)drumMissPlayer=window.RiffDrumMissSounds.create({context:audioContext,output:master});drumMissPlayer?.play(drumMissVolume);}catch{}
+  }
   function resetSongDrumPlayer(){songDrumPlayer?.dispose();songDrumPlayer=null;songDrumBank=null;songDrumQuality=null;songDrumOwner=null;songDrumReusable=null;}
   function prepareDrumSounds(){if(!drumSounds&&window.RiffDrumSounds&&audioContext&&master)drumSounds=window.RiffDrumSounds.create({context:audioContext,output:master});drumSounds?.prepare();}
   function prepareSongDrumSounds(){
@@ -1668,7 +1676,7 @@
       if(warmup){prepareDrumSounds();if(drumSounds?.play(lane,fourLaneDrums()))drumWarmupWasOpen=true;}
     }catch{}
   }
-  function stopAudio(){stopDrumSounds();closePauseMenu();resuming=false;window.RiffBackground?.pause();playbackGeneration++;if(source){try{source.stop();}catch{}source.disconnect();source=null;}for(const node of countNodes){try{node.stop();}catch{}node.disconnect();}countNodes.length=0;}
+  function stopAudio(){stopDrumSounds();drumMissPlayer?.stop();closePauseMenu();resuming=false;window.RiffBackground?.pause();playbackGeneration++;if(source){try{source.stop();}catch{}source.disconnect();source=null;}for(const node of countNodes){try{node.stop();}catch{}node.disconnect();}countNodes.length=0;}
   async function play({preview=false,offset=0,practice=false,practiceSettings=null}={}){
     if(busy())return;
     if(!preview&&vocalMicMode()&&!vocalMic?.ready){showMessage('Connect your singing microphone first, or choose Pitch pads / keys under Vocal input.');return;}
@@ -1726,7 +1734,7 @@
     updateButtons();dialog.showModal();
   }
   function pause({showMenu=true}={}){
-    stopDrumSounds();
+    stopDrumSounds();drumMissPlayer?.stop();
     window.RiffBackground?.pause();
     if(!running()){if(showMenu)showPauseMenu();return;}frozenTime=currentTime();frozenInputTime=inputTime();previousState=state;state='paused';clearHeld();audioContext.suspend().catch(()=>{});updateButtons();
     setAnnouncement('TAKE A BREATHER','PAUSED');$('stageStatus').textContent='PAUSED';
@@ -1891,6 +1899,18 @@
       const saved=preferences();$('drumSoundsPreSongOnlyStatus').textContent=(drumSoundsPreSongOnly?'Your selected drum sounds play during the count-in and intro only, stopping before the first playable drum note.':'Your selected drum sounds can play throughout the track.')+(saved?' Saved on this device.':' Applied for this visit.');
     });
   }
+  function refreshDrumMissControls(){
+    if($('drumMissSounds')){$('drumMissSounds').checked=drumMissSounds;$('drumMissSounds').disabled=!window.RiffDrumMissSounds;}
+    if($('drumMissVolume')){$('drumMissVolume').value=Math.round(drumMissVolume*100);$('drumMissVolume').disabled=!drumMissSounds||!window.RiffDrumMissSounds;}
+    if($('drumMissVolumeValue'))$('drumMissVolumeValue').textContent=Math.round(drumMissVolume*100)+'%';
+  }
+  function saveDrumMissSettings(){
+    drumMissPlayer?.stop();refreshDrumMissControls();const saved=preferences();
+    if($('drumMissStatus'))$('drumMissStatus').textContent=(drumMissSounds?'Drum miss sounds on · '+Math.round(drumMissVolume*100)+'% volume.':'Drum miss sounds off. Misses still affect your score and streak.')+(saved?' Saved on this device.':' Applied for this visit.');
+  }
+  $('drumMissSounds')?.addEventListener('change',()=>{drumMissSounds=$('drumMissSounds').checked;saveDrumMissSettings();});
+  $('drumMissVolume')?.addEventListener('input',()=>{const next=Number($('drumMissVolume').value)/100;if(!Number.isFinite(next))return;drumMissVolume=Math.max(0,Math.min(1,next));saveDrumMissSettings();});
+  refreshDrumMissControls();
   document.addEventListener('keydown',event=>{
     if($('chartEditorDialog')?.open)return;
     if($('backgroundDialog')?.open)return;
@@ -2124,7 +2144,7 @@
   $('chartScope').addEventListener('change',refreshChartScope);
   for(const part of PARTS)$('part'+partName(part)).addEventListener('change',refreshChartScope);
   $('buildPartsButton').addEventListener('click',buildSelectedParts);
-  function setVolume(){if(master)master.gain.setTargetAtTime(vocalBackingVolume(),audioContext.currentTime,.02);$('volume').value=Math.round((muted?0:volume)*100);$('muteButton').textContent=muted||volume===0?'♪':'♫';$('muteButton').setAttribute('aria-label',muted||volume===0?'Unmute sound':'Mute sound');refreshVocalMonitor();}
+  function setVolume(){if(master)master.gain.setTargetAtTime(vocalBackingVolume(),audioContext.currentTime,.02);if(muted||!volume)drumMissPlayer?.stop();$('volume').value=Math.round((muted?0:volume)*100);$('muteButton').textContent=muted||volume===0?'♪':'♫';$('muteButton').setAttribute('aria-label',muted||volume===0?'Unmute sound':'Mute sound');refreshVocalMonitor();}
   $('volume').addEventListener('input',event=>{const next=Math.max(0,Math.min(1,Number(event.target.value)/100));if(!Number.isFinite(next))return;if(volume>0)preMute=volume;volume=next;if(volume>0)preMute=volume;muted=volume===0;setVolume();preferences();});
   $('muteButton').addEventListener('click',()=>{if(muted||volume===0){muted=false;volume=preMute||.7;}else{preMute=volume;muted=true;}setVolume();preferences();});
   setVolume();

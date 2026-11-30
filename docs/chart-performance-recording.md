@@ -1,5 +1,11 @@
 # Play to chart (v225)
 
+## Optional drum mistake sounds (v260)
+
+Controllers / Drums adds “Play miss sounds” beside the pre-song options, with a separate 0–100% volume slider. The checkbox starts off, and both settings save on the current device. Enabling it plays an original short clunk for actual MISS and OFF BEAT judgments during drum Play Track and practice; scoring, streaks, charts, backing audio and timing retain their existing behavior. It also works while pad samples are limited to pre-song warm-up. Keyboard, mobile touch, gamepad and MIDI inputs all use the same judgment path.
+
+Simultaneous/dense mistakes share a 120 ms sound guard and at most one active clip. Warm-ups, correct notes, allowed roll strikes, recording, automatic previews and other instruments do not make mistake sounds. Audio-recognized real kits suppress the cue to avoid feeding a synthesized sound back into capture. Pause, quit, mute and disabling the option stop the current cue; zero feedback volume also silences it. The original generated clip is bundled in the offline game. Missing scripts disable the controls safely and older cached HTML remains playable.
+
 ## Optional pre-song-only drum sounds (v259)
 
 Controllers / Drums adds “Pre-song only · stop drum sounds at the first note”. Checking it enables the existing pre-song sounds and keeps the selected shared, personal or song kit audible during the count-in and intro, then silences pad samples and ringing tails when the first playable note's scoring window opens. Pads still score normally, with the backing audio and chart clock unchanged. Unchecking restores the previous whole-track sample behavior. Both settings save on the current device; a blocked preference store still applies the change for the visit.
