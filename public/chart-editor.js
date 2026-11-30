@@ -16,7 +16,7 @@ function highwayPoint({time,lane,playhead,approach,width,height,pads,kick=false}
  return {x:kick?width/2:width/2+(lane+.5-pads/2)*col,y:top+(target-top)*z,w:kick?road:col*.56,p,z,visible:p>=0&&p<=1.045};
 }
 function highwayTime({y,playhead,approach,height}){const z=Math.max(0,(y-44)/(height-122));return playhead+approach*(1-Math.sqrt(z));}
-function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>null,onInputState=()=>{},getAudioDrumReady=()=>false,onAddedToSetlist=()=>{}}){
+function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>null,getDrumKitReady=()=>null,onInputState=()=>{},getAudioDrumReady=()=>false,onAddedToSetlist=()=>{}}){
  const $=id=>document.getElementById(id),dialog=$('chartEditorDialog'),canvas=$('editorCanvas'),ctx=canvas.getContext('2d');
  let context,model,part,level,lanes=[],selected=-1,dirty=false,sourceUrl='',audio=null,frame=0,drag=null,busy=false,playing=false,playhead=0,visualAnchor=0,visualStarted=0,previewGeneration=0,instructionPlan=null;
  const P=root.RiffChartPerformance,recordUI=!!P&&!!$('editorMode'),activePads=new Map();
@@ -24,7 +24,7 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
  let lyricDraft=null,lyricsDirty=false,lyricSource='manual',lyricSourceUrl='',lyricLookup=null,lyricGeneration=0,lyricFinding=false,speechCapture=null,offerBrowserWords=false;
  let take=null,recording=false,recordStarting=false,recordGeneration=0,transport=null,microphone=null,lastTake=null,lastMicPitch='',takePreviewRange=null,recordGain=null;
  let ownWordTake=null,wordFinalizing=false,wordFinalTimer=null;
- const SongSounds=root.RiffSongDrumSounds;let drumSoundDraft=null,customDrumDraft=null,customPreviewPlayer=null,customPreviewGeneration=0,drumSoundPlayer=null,drumSoundLoaded=null,drumFeedbackPlayer=null,drumSoundOutput=null,previewDrumAt=-Infinity;const liveDrumAttempts=new Map();
+ const SongSounds=root.RiffSongDrumSounds;let drumSoundDraft=null,customDrumDraft=null,customPreviewPlayer=null,customPreviewGeneration=0,drumSoundPlayer=null,drumSoundLoaded=null,drumFeedbackPlayer=null,drumSoundOutput=null,previewDrumAt=-Infinity;
  const KitLibrary=root.RiffDrumKitLibrary;let drumAudioSource=null,drumAudioHits=[],drumAudioFilename='';
  const colors=['#ff5269','#ffe45e','#54baff','#ffac48','#68e477','#bd88ff'];
  const start=()=>Number($('editorStart').value)||0,span=()=>Number($('editorSpan').value),end=()=>Math.min(context.song.musicEnd,start()+span());
@@ -280,7 +280,7 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
  function loadDrumSounds(){
    drumAudioSource=null;drumAudioHits=[];drumAudioFilename='';
    if($('editorDrumAudio')){$('editorDrumAudio').value='';$('editorDrumAudioHit').replaceChildren();$('editorDrumAudioStart').value='0';$('editorDrumAudioEnd').value='1';$('editorDrumAudioStatus').textContent='Upload drum audio, choose each color’s sample, then record your notes. Each sample can be 0.025–5 seconds.';}
-   drumSoundPlayer?.dispose();drumFeedbackPlayer?.dispose();customPreviewPlayer?.dispose();customPreviewPlayer=null;drumSoundPlayer=null;drumFeedbackPlayer=null;drumSoundOutput=null;drumSoundLoaded=null;previewDrumAt=-Infinity;liveDrumAttempts.clear();
+   drumSoundPlayer?.dispose();drumFeedbackPlayer?.dispose();customPreviewPlayer?.dispose();customPreviewPlayer=null;drumSoundPlayer=null;drumFeedbackPlayer=null;drumSoundOutput=null;drumSoundLoaded=null;previewDrumAt=-Infinity;
    drumSoundDraft=SongSounds&&context.song.quality?.songDrumSounds?SongSounds.read(context.song.quality.songDrumSounds,context.song.id):null;
    customDrumDraft=SongSounds&&context.song.quality?.customDrumSounds?SongSounds.read(context.song.quality.customDrumSounds,context.song.id):null;
    if($('editorUseCustomDrums'))$('editorUseCustomDrums').checked=!!customDrumDraft?.enabled;
@@ -299,7 +299,7 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
    if($('editorHearDrums'))$('editorHearDrums').disabled=busy||realKit;
    if($('editorDrumFeedbackStatus'))$('editorDrumFeedbackStatus').textContent=realKit?'Audio kit selected · recording uses your real drum sound to avoid feedback.':$('editorHearDrums')?.checked===false?'Recording drum sounds off · your hits still add notes.':'Recording drum sounds on · each pad sounds immediately as you add its note.';
    const names=Object.keys(drumSoundDraft?.voices||{}).map(voice=>({hihat:'hi-hat',floor:'floor tom'}[voice]||voice));
-   $('editorDrumSoundsStatus').textContent=!drumSoundsOn()?'Copied drum sounds off. Your song audio plays normally.':names.length?'Copied '+names.join(', ')+'. Preview to check them; Save edits or Add to setlist keeps them.':'Song samples will be copied as you play; built-in drums provide immediate recording feedback until a clear sample is found. Stop refines the copied kit.';
+   $('editorDrumSoundsStatus').textContent=!drumSoundsOn()?'Copied drum sounds off. Your song audio plays normally.':names.length?'Copied '+names.join(', ')+'. Preview to check them; Save edits or Add to setlist keeps them.':'Stop recording to copy song samples at your note times. Your selected kit or the matching built-in drum sounds while you record.';
  }
  function copyDrumSamples(){
    if(!drumSoundsOn()||!context.song.buffer)return;
@@ -323,26 +323,19 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
  }
  function stopDrumFeedback(){customPreviewGeneration++;drumSoundPlayer?.stop();drumFeedbackPlayer?.stop();customPreviewPlayer?.stop();}
  function prepareRecordingDrums(output){
-   drumSoundOutput=output;liveDrumAttempts.clear();prepareDrumPlayer(output);
+   drumSoundOutput=output;prepareDrumPlayer(output);
    if($('editorHearDrums')?.checked!==false&&$('editorDrumInput').value!=='audio'&&root.RiffDrumSounds){
      if(!drumFeedbackPlayer)drumFeedbackPlayer=root.RiffDrumSounds.create({context:output.context,output:output.destination||output.context.destination});
      drumFeedbackPlayer.prepare();
    }
  }
- function playRecordedDrum(lane,time){
+ function playRecordedDrum(lane){
    if(part!=='drums'||$('editorHearDrums')?.checked===false||$('editorDrumInput').value==='audio'||document.hidden)return;
    if(sampledDrumsOn()&&(getDrumKit()?.enabled?getDrumKit().volume:Number($('editorDrumSoundsVolume').value)/100)<=0)return;
    try{
-     if(sampledDrumsOn()&&drumSoundOutput){
-       const four=lanes.length===5,voice=SongSounds.voiceForLane(lane,four);
-       if(drumSoundsOn()&&voice&&!(customDrumsOn()&&customDrumDraft?.voices[voice])&&!drumSoundDraft?.voices[voice]&&time-(liveDrumAttempts.get(voice)??-Infinity)>=.2){
-         liveDrumAttempts.set(voice,time);const found=SongSounds.extract(context.song.buffer,voice,time);
-         if(found){const {score,...clip}=found;drumSoundDraft={...(drumSoundDraft||SongSounds.empty(context.song.id)),enabled:true,volume:Number($('editorDrumSoundsVolume').value)/100,voices:{...drumSoundDraft?.voices,[voice]:clip}};
-           prepareDrumPlayer(drumSoundOutput,{keepActive:true});
-         }
-       }
-       if(drumSoundPlayer?.play(lane,four))return;
-     }
+     // The start gesture prepares the complete selected bank. Live inputs only
+     // schedule a prepared sound; sample extraction waits until the take stops.
+     if(sampledDrumsOn()&&drumSoundOutput&&drumSoundPlayer?.play(lane,lanes.length===5))return;
    }catch{}
    drumFeedbackPlayer?.play(lane,lanes.length===5);
  }
@@ -405,10 +398,12 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
    const age=Number.isFinite(options.ageSeconds)?Math.max(0,options.ageSeconds):0,latency=Number.isFinite(options.latencyMs)?Math.max(0,Math.min(1000,options.latencyMs))/1000:0;
    if(age>.3)return false;const time=now()-(age+latency)*transport.rate;if(time<transport.offset)return false;
    const added=take.input(action,down,owner,time),lane=action==='kick'?5:/^lane[0-4]$/.test(action)?Number(action.slice(4)):null;
-   if(added&&down&&part==='drums'&&options.source!=='audio')playRecordedDrum(lane,time);
+   if(added&&down&&part==='drums'&&options.source!=='audio')playRecordedDrum(lane);
    if(down&&lanes.includes(lane))activePads.set(owner,lane);else if(!down)activePads.delete(owner);
    for(const button of $('editorRecordPads').children)button.classList.toggle('active',[...activePads.values()].includes(Number(button.dataset.recordLane)));
-   $('editorRecordCount').textContent=take.count+' notes recorded';$('editorCaptureCount').textContent=take.count+' notes';if(added)draw();return true;
+   // The recording animation loop paints these notes on the next display frame.
+   // Avoid a second full canvas render inside every touch/controller callback.
+   $('editorRecordCount').textContent=take.count+' notes recorded';$('editorCaptureCount').textContent=take.count+' notes';return true;
  }
  function finishTake(message='Take stopped'){
    if(!recording&&!recordStarting)return;const position=now(),startedAt=transport?.offset??position,count=take?.count||0,notes=take?.finish(position);let completed=null,issue='';recordGeneration++;
@@ -451,7 +446,13 @@ function mount({getContext,apply,exportBackup,getAudioContext,getDrumKit=()=>nul
    const offset=Number($('editorRecordOffset').value);if(!Number.isFinite(offset)||Math.abs(offset)>1000){status('Use an input timing adjustment between -1000 and 1000 ms.');return;}
    stop();freezeOwnWords();cancelLyricLookup();clearInstruction();if(playhead>=context.song.musicEnd)playhead=0;const generation=++recordGeneration;recordStarting=true;fields();
    try{
-     const output=getAudioContext();if(part==='drums')prepareRecordingDrums(output);if(singing()&&microphone?.playback==='speakers'){recordGain=output.context.createGain();recordGain.gain.value=.4;recordGain.connect(output.destination||output.context.destination);output.destination=recordGain;}transport=new P.Transport({...output,buffer:context.song.buffer,onEnded:()=>{finishTake('Song complete');draw();}});
+     const output=getAudioContext();
+     if(part==='drums')$('editorRecordState').textContent='Preparing your drum sounds…';
+     // Resume during the user gesture, then wait for saved-kit selection before
+     // preparing all six sounds and scheduling the backing track/count-in.
+     await Promise.all([output.context.resume(),part==='drums'?getDrumKitReady():null]);
+     if(generation!==recordGeneration||!dialog.open)return;
+     if(part==='drums')prepareRecordingDrums(output);if(singing()&&microphone?.playback==='speakers'){recordGain=output.context.createGain();recordGain.gain.value=.4;recordGain.connect(output.destination||output.context.destination);output.destination=recordGain;}transport=new P.Transport({...output,buffer:context.song.buffer,onEnded:()=>{finishTake('Song complete');draw();}});
      take=P.createTake({part,lanes,end:context.song.musicEnd,base:$('editorRecordBase').value==='draft'?model.notes:[],style:$('editorRecordStyle').value,offsetMs:offset,snap:Number($('editorSnap').value),pitchBase:Number($('editorVocalRange').value),rate:Number($('editorRate').value)});
      $('editorLoop').checked=false;$('editorView').value='highway';selected=-1;
      if(ownWords())ownWordTake={model,before:lyricDraft,start:playhead,end:playhead,replace:$('editorRecordBase').value==='blank',stopped:false,acceptResults:true,committed:false,lyricsApplied:false,liveGuide:Lyrics.fromText('',{end:context.song.musicEnd}),review:{input:'sing',sungLyrics:true,recordedNotes:0,recordedWords:0,start:playhead,end:playhead},history:{kind:'sung-lyrics-take',beforeLyrics:lyricDraft,afterLyrics:lyricDraft,beforeTake:lastTake,afterTake:null,beforeTranscript:$('editorTranscript').value,afterTranscript:''}};

@@ -2094,6 +2094,7 @@
     getContext:()=>({song,instrument,difficulty,playStyle:effectiveMode(),position:Number($('previewPosition').value)||0,lyricsIdentity:song?existingChartIdentity():null}),
     getAudioContext:()=>({context:ensureAudio(),destination:master}),
     getDrumKit:()=>reusableDrumKit,
+    getDrumKitReady:()=>drumKitManager?.ready,
     onInputState:()=>{clearHeld();controllerInput?.setContext(controllerContext());},
     onAddedToSetlist:()=>{$('setlistSearch').value='';renderSetlist();setSaveStatus('Added to your setlist · Song audio and recorded charts saved on this device.');$('setlistHeading').scrollIntoView?.({block:'start',behavior:'smooth'});},
     getAudioDrumReady:()=>!!(audioDrums?.enabled&&audioDrums?.ready&&audioDrums?.stream&&audioDrums?.context?.state==='running'),
@@ -2329,6 +2330,9 @@
   }
   function frame(now){
     if(controllerInput){controllerInput.setContext(controllerContext());controllerInput.setBlocked(controllerModalOpen(!!manualEditor?.inputContext)||busy()||!!document.hidden||!controllerFocused||!!editingInput(document.activeElement));controllerInput.poll(now);}
+    // Keep polling controllers/MIDI for the recorder, but give its own canvas
+    // the frame budget instead of painting the covered stage and game highway.
+    if(manualEditor?.recording){lastFrame=now;requestAnimationFrame(frame);return;}
     const dt=Math.min(.06,(now-lastFrame)/1000||.016);lastFrame=now;const t=currentTime();
     const warmup=preSongDrumSounds&&!audioDrums?.enabled&&!muted&&drumWarmup(inputTime());if(!warmup&&drumWarmupWasOpen)stopDrumSounds();drumWarmupWasOpen=warmup;
     if(running()){
