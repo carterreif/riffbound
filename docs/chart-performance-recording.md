@@ -1,5 +1,11 @@
 # Play to chart (v225)
 
+## Optional pre-song-only drum sounds (v259)
+
+Controllers / Drums adds “Pre-song only · stop drum sounds at the first note”. Checking it enables the existing pre-song sounds and keeps the selected shared, personal or song kit audible during the count-in and intro, then silences pad samples and ringing tails when the first playable note's scoring window opens. Pads still score normally, with the backing audio and chart clock unchanged. Unchecking restores the previous whole-track sample behavior. Both settings save on the current device; a blocked preference store still applies the change for the visit.
+
+The option applies to Play Track and practice, including keyboard, controller/MIDI and mobile touch inputs through their common sound path. Chart previews and recording feedback retain their sounds. Tests compare the emitted shared samples for every available pad and Kick in four/five lanes on desktop/mobile, verify the first calibrated hit still scores without a sample, preserve the song audio, check preference restoration and confirm automatic chart preview remains audible.
+
 ## Shared acoustic kit for everyone (v258)
 
 The owner-approved corrected acoustic samples are bundled as Riffbound acoustic kit. A new player automatically receives this six-voice kit for Drums in Play Track, chart/take previews and recording; keyboard, mobile touch, controllers and MIDI use the existing sample player and color mapping. Four-lane Green uses Floor tom; five-lane Orange and Green stay separate, with independent Kick in either layout. Real audio-drum recognition retains its own acoustic sound and suppresses sampler feedback.

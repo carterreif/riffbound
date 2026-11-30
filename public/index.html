@@ -458,6 +458,9 @@
     <label class="controller-toggle"><input id="preSongDrumSounds" type="checkbox" checked> Pre-song drum sounds</label>
     <p class="secondary">Press Play Track, then play your pads during the count-in or intro before the first drum note. Each pad and kick makes its own sound; warm-up hits do not count toward your score. Uses your game volume. Controller, MIDI, keyboard and touch pads are supported. Audio-recognized acoustic drums use their own kit sound.</p>
     <p id="preSongDrumSoundsStatus" class="secondary" role="status" aria-live="polite"></p>
+    <label class="controller-toggle"><input id="drumSoundsPreSongOnly" type="checkbox" aria-describedby="drumSoundsPreSongOnlyHelp"> Pre-song only · stop drum sounds at the first note</label>
+    <p id="drumSoundsPreSongOnlyHelp" class="secondary">Use your selected drum kit during the count-in and intro only, like the original warm-up sounds. Uncheck to also hear your played pads during the track. Applies to Play Track and practice on desktop and mobile. Recording and chart previews keep their drum feedback.</p>
+    <p id="drumSoundsPreSongOnlyStatus" class="secondary" role="status" aria-live="polite"></p>
     <label class="controller-toggle"><input id="controllerEnabled" type="checkbox" checked> Enable controllers and MIDI hits</label>
     <div class="tool-actions"><button id="controllerEnableMidi" class="upload-button">Enable MIDI inputs</button></div>
     <fieldset class="controller-ead audio-drum-panel" id="browserRb4Setup"><legend>Rock Band 4 drums · Windows browser</legend>

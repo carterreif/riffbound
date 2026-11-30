@@ -36,7 +36,7 @@
   const fretButtons=[...document.querySelectorAll('[data-lane]')];
   let state='idle', previousState='idle', difficulty='medium', mode='tap', instrument='guitar', session=new E.Session(), held=new Set();
   let audioContext=null, master=null, musicBuffer=null, source=null, startTime=0, frozenTime=0;
-  let drumSounds=null,songDrumPlayer=null,songDrumBank=null,songDrumQuality=null,songDrumOwner=null,songDrumReusable=null,reusableDrumKit=null,drumKitManager=null,preSongDrumSounds=true,drumWarmupEnd=-Infinity,drumWarmupWasOpen=false;
+  let drumSounds=null,songDrumPlayer=null,songDrumBank=null,songDrumQuality=null,songDrumOwner=null,songDrumReusable=null,reusableDrumKit=null,drumKitManager=null,preSongDrumSounds=true,drumSoundsPreSongOnly=false,drumWarmupEnd=-Infinity,drumWarmupWasOpen=false;
   let song=null,uploadGeneration=0,playbackGeneration=0,cancelAnalysis=null,cancelLookup=null,previewing=false;
   let transportSeek=0,playRate=1,practiceLoop=null,loopCycle=0,practicePass=1,frozenInputTime=0;
   let videoChartStart=Infinity,resuming=false;
@@ -60,6 +60,7 @@
     if(Highways&&typeof saved.highwayStyle==='string')highwayStyle=Highways.get(saved.highwayStyle).id;
     if(typeof saved.showHitTiming==='boolean')showHitTiming=saved.showHitTiming;
     if(typeof saved.preSongDrumSounds==='boolean')preSongDrumSounds=saved.preSongDrumSounds;
+    if(typeof saved.drumSoundsPreSongOnly==='boolean')drumSoundsPreSongOnly=saved.drumSoundsPreSongOnly;
     if(VOCAL_DISPLAYS.includes(saved.vocalDisplay))vocalDisplay=saved.vocalDisplay;
     if(VOCAL_SENSITIVITIES.includes(saved.vocalSensitivity))vocalSensitivity=saved.vocalSensitivity;
     if(Object.hasOwn(RESET_KEYS,saved.resetKey))resetKey=saved.resetKey;
@@ -1252,7 +1253,7 @@
     }catch(error){$('libraryStatus').textContent=error.message;}
     finally{importingBackup=false;$('backupFile').value='';updateButtons();}
   }
-  function preferences(){try{localStorage.setItem('riffbound-preferences-v1',JSON.stringify({timingOffset,highwaySpeed,highwayStyle,vocalDisplay,vocalSensitivity,volume,muted,preMute,showHitTiming,preSongDrumSounds,resetKey,communityLookup,sheetMusicLookup,...(uploadTargetExplicit?{uploadInstrument}:{})}));return true;}catch{return false;}}
+  function preferences(){try{localStorage.setItem('riffbound-preferences-v1',JSON.stringify({timingOffset,highwaySpeed,highwayStyle,vocalDisplay,vocalSensitivity,volume,muted,preMute,showHitTiming,preSongDrumSounds,drumSoundsPreSongOnly,resetKey,communityLookup,sheetMusicLookup,...(uploadTargetExplicit?{uploadInstrument}:{})}));return true;}catch{return false;}}
   function stopCalibration(){
     clearTimeout(calibrationTimer);calibrationTimer=null;
     if(calibrationTest)for(const node of calibrationTest.nodes||[]){try{node.stop();node.disconnect();}catch{}}
@@ -1661,8 +1662,9 @@
   function playDrumSound(lane,{preview=false}={}){
     if(instrument!=='drums'||!running()||previewing&&!preview||audioDrums?.enabled||muted||!volume||controllerModalOpen()||document.hidden||!controllerFocused)return;
     const warmup=drumWarmup(inputTime());if(warmup&&!preSongDrumSounds)return;
+    if(drumSoundsPreSongOnly&&!warmup&&!preview){if(drumWarmupWasOpen)stopDrumSounds();return;}
     try{
-      prepareSongDrumSounds();if(songDrumBank?.enabled&&songDrumBank.volume===0)return;if(songDrumPlayer?.play(lane,fourLaneDrums()))return;
+      prepareSongDrumSounds();if(songDrumBank?.enabled&&songDrumBank.volume===0)return;if(songDrumPlayer?.play(lane,fourLaneDrums())){if(warmup)drumWarmupWasOpen=true;return;}
       if(warmup){prepareDrumSounds();if(drumSounds?.play(lane,fourLaneDrums()))drumWarmupWasOpen=true;}
     }catch{}
   }
@@ -1880,6 +1882,14 @@
   if($('preSongDrumSounds')){
     $('preSongDrumSounds').checked=preSongDrumSounds;$('preSongDrumSounds').disabled=!window.RiffDrumSounds;
     $('preSongDrumSounds').addEventListener('change',()=>{preSongDrumSounds=$('preSongDrumSounds').checked;if(!preSongDrumSounds)stopDrumSounds();const saved=preferences();$('preSongDrumSoundsStatus').textContent=(preSongDrumSounds?'Pre-song drum sounds on.':'Pre-song drum sounds off.')+(saved?' Saved on this device.':' Applied for this visit.');});
+  }
+  if($('drumSoundsPreSongOnly')){
+    $('drumSoundsPreSongOnly').checked=drumSoundsPreSongOnly;
+    $('drumSoundsPreSongOnly').addEventListener('change',()=>{
+      drumSoundsPreSongOnly=$('drumSoundsPreSongOnly').checked;stopDrumSounds();
+      if(drumSoundsPreSongOnly){preSongDrumSounds=true;if($('preSongDrumSounds'))$('preSongDrumSounds').checked=true;}
+      const saved=preferences();$('drumSoundsPreSongOnlyStatus').textContent=(drumSoundsPreSongOnly?'Your selected drum sounds play during the count-in and intro only, stopping before the first playable drum note.':'Your selected drum sounds can play throughout the track.')+(saved?' Saved on this device.':' Applied for this visit.');
+    });
   }
   document.addEventListener('keydown',event=>{
     if($('chartEditorDialog')?.open)return;
