@@ -11,6 +11,7 @@
   Object.assign(MODEL_PROFILES,CONSOLE_PROFILES);
   Object.assign(PROFILES,{'ps2-guitar':'PlayStation 2 Guitar Hero guitar · PC adapter','ps3-guitar':'PlayStation 3 Guitar Hero guitar · receiver','wii-guitar':'Wii Guitar Hero guitar · PC adapter','ps2-drums':'PlayStation 2 Guitar Hero drums · PC adapter','ps3-drums':'PlayStation 3 Guitar Hero drums · receiver','wii-drums':'Wii Guitar Hero drums · PC adapter'});
   const STAGE_PROFILES=['stage-tour-guitar','stage-tour-drums','stage-tour-drums-wired'];
+  const isStageDrums=profile=>profile==='stage-tour-drums'||profile==='stage-tour-drums-wired';
   Object.assign(PROFILES,{'stage-tour-guitar':'Stage Tour Kramer guitar / bass · PC dongle (setup required)','stage-tour-drums':'Stage Tour PC Drums (Coming Soon) · wireless USB dongle'});
   const MIDI_KIT_PROFILES=['yamaha-midi','roland-midi','alesis-midi','ghwor-midi'];
   Object.assign(PROFILES,{'stage-tour-drums-wired':'Stage Tour PC Drums (Coming Soon) · wired USB-C','rb4-drums':'Rock Band 4 Drums · controller / PC adapter','yamaha-midi':'Yamaha electronic drums · GM-compatible MIDI','roland-midi':'Roland electronic drums · TD-07 MIDI defaults','alesis-midi':'Alesis electronic drums · Crimson MIDI defaults','ghwor-midi':'Guitar Hero Warriors of Rock · compatible MIDI OUT'});
@@ -149,15 +150,30 @@
       for(const a of actions(context)){if(a!==action&&map[a]?.some(old=>overlap(old,b)))moved=true;if(map[a])map[a]=map[a].filter(old=>!overlap(old,b));}
       map[action]=[...(map[action]||[]),b].slice(-8);profiles[context]=map;this.profiles.set(d.key,profiles);this.release(d);d.ready=false;this.save();return moved;
     }
+    assignStageGreenCymbal(id,binding){
+      const d=this.devices.get(id),b=cleanBinding(binding);
+      if(!d||d.kind!=='gamepad'||!isStageDrums(this.profileInfo(id).effectiveProfile)||!b||b.some(t=>t.startsWith('n:')))return {ok:false,error:'Choose a connected Stage Tour drum device first.'};
+      const contexts=['drums-four','drums-five'],maps=contexts.map(c=>structuredClone(this.mapping(id,c)));
+      for(let i=0;i<contexts.length;i++){
+        const map=maps[i];
+        for(const [action,bindings] of Object.entries(map))if(action!=='lane3'&&bindings.some(old=>overlap(old,b)))return {ok:false,error:'This input is already assigned to another pad or control. The green cymbal must send a separate input from the green floor-tom pad. No assignments changed.'};
+        if(!map.lane3?.some(old=>overlap(old,b))){if((map.lane3?.length||0)>=8)return {ok:false,error:'This cymbal lane already has eight inputs. Clear an unused input before adding the green cymbal. No assignments changed.'};(map.lane3??=[]).push(b);}
+      }
+      const profiles=this.profiles.get(d.key)||{};contexts.forEach((c,i)=>profiles[c]=maps[i]);this.profiles.set(d.key,profiles);this.release(d);d.ready=false;this.save();return {ok:true};
+    }
+    learnStageGreenCymbal(id,now=0){
+      const d=this.devices.get(id);if(!d||d.kind!=='gamepad'||!isStageDrums(this.profileInfo(id).effectiveProfile))return false;
+      if(!this.learn(id,'drums-five','lane3',now))return false;this.learning.assignment='stage-green-cymbal';this.onChange();return true;
+    }
     clear(id,context,action){const d=this.devices.get(id);if(!d)return;const p=this.profiles.get(d.key)||{},map=structuredClone(this.mapping(id,context));delete map[action];p[context]=map;this.profiles.set(d.key,p);this.release(d);d.ready=false;this.save();}
     usePreset(id,context,name='standard'){const d=this.devices.get(id);if(!d||name==='ghwt-xbox360'&&!d.standard)return false;const map=preset(d.kind,context,name);if(!map)return false;this.cancelLearn();const p=this.profiles.get(d.key)||{};p[context]=map;this.profiles.set(d.key,p);this.release(d);d.ready=false;this.save();return true;}
     clearProfile(id,context){const d=this.devices.get(id);if(!d)return;this.cancelLearn();const p=this.profiles.get(d.key)||{};p[context]={};this.profiles.set(d.key,p);this.release(d);d.ready=false;this.save();}
     learn(id,context,action,now=0){this.cancelLearn();const d=this.devices.get(id);if(!d||!actions(context).includes(action))return false;this.release(d);this.learning={id,context,action,expires:now+10000,ready:d.kind==='midi'||d.tokens.size===0,candidate:[],changed:now};this.onChange();return true;}
     cancelLearn(){if(!this.learning)return;this.learning=null;this.onChange();}
-    finishLearn(binding){const l=this.learning;if(!l)return;this.learning=null;const moved=this.assign(l.id,l.context,l.action,binding);this.onLearn({...l,binding,moved});}
+    finishLearn(binding){const l=this.learning;if(!l)return;this.learning=null;if(l.assignment==='stage-green-cymbal'){const result=this.assignStageGreenCymbal(l.id,binding);this.onChange();this.onLearn({...l,binding,...result});return;}const moved=this.assign(l.id,l.context,l.action,binding);this.onLearn({...l,binding,moved});}
     updateActions(d,next){const desired=new Set(next);for(const a of [...d.active])if(!desired.has(a)){d.active.delete(a);this.onAction(a,false,`${d.id}:${a}`);}for(const a of ACTIONS)if(desired.has(a)&&!d.active.has(a)){d.active.add(a);this.onAction(a,true,`${d.id}:${a}`);}}
     poll(now=0){
-      if(this.learning&&now>=this.learning.expires){this.learning=null;this.onLearn({timeout:true});this.onChange();}
+      if(this.learning&&now>=this.learning.expires){const expired=this.learning;this.learning=null;this.onLearn({...expired,timeout:true});this.onChange();}
       const previousError=this.gamepadError;let pads;
       try{pads=Array.from(this.navigator.getGamepads?.()||[]);this.gamepadError=typeof this.navigator.getGamepads==='function'?'':'This browser cannot read game controllers. Try desktop Chrome or Edge. MIDI is enabled separately below.';}
       catch{pads=[];this.gamepadError='Controller access is blocked. Open Riffbound directly in a browser tab and allow controller access.';}
@@ -212,5 +228,5 @@
       this.updateActions(d,all);
     }
   }
-  return {useRb4BrowserDevice,Hub,MIDI_KIT_PROFILES,STAGE_PROFILES,CONSOLE_PROFILES,baseProfile,MODEL_PROFILES,STORAGE_KEY,CONTEXTS,PROFILES,EAD_PROFILES,isEad,profileChoices,detectProfile,builtin,actions,labels,bindingLabel,preset,matches};
+  return {useRb4BrowserDevice,Hub,MIDI_KIT_PROFILES,STAGE_PROFILES,isStageDrums,CONSOLE_PROFILES,baseProfile,MODEL_PROFILES,STORAGE_KEY,CONTEXTS,PROFILES,EAD_PROFILES,isEad,profileChoices,detectProfile,builtin,actions,labels,bindingLabel,preset,matches};
 });
