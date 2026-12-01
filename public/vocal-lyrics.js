@@ -210,24 +210,24 @@ class SpeechCapture{
       recognition.lang=language;recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=3;this.recognition=recognition;this.mode=mode;this.ready=true;this.onStatus('Words ready · listening begins with playback or recording.');return true;
     }catch(error){if(generation===this.generation)this.onStatus(error.message);return false;}finally{if(generation===this.generation)this.preparing=false;}
   }
-  start(track,position,from=0,{microphone=false,requireTrack=false}={}){
+  start(track,position,from=0,{microphone=false,requireTrack=false,inputLabel=''}={}){
     if(!this.ready||!track)return false;
-    this.abort();const generation=++this.generation,recognition=this.recognition;this.active=true;this.cues=[];this.position=position;this.stoppedAt=null;this.speechAt=null;this.speechEnd=null;let seen=new Set(),restarts=0,characters=0,outside=false,failed=false;
+    this.abort();const generation=++this.generation,recognition=this.recognition;this.active=true;this.listening=false;this.cues=[];this.position=position;this.stoppedAt=null;this.speechAt=null;this.speechEnd=null;let seen=new Set(),restarts=0,characters=0,outside=false,failed=false;
     const time=()=>{const value=this.stoppedAt??position();return Number.isFinite(value)?Math.max(0,value):null;};
-    recognition.onstart=()=>{if(generation!==this.generation)return;seen=new Set();this.speechAt=null;this.speechEnd=null;outside=false;this.onStatus('Listening for sung words'+(microphone?' · phone / system microphone':' · selected microphone')+'.');};
+    recognition.onstart=()=>{if(generation!==this.generation)return;this.listening=true;seen=new Set();this.speechAt=null;this.speechEnd=null;outside=false;this.onStatus('Listening for sung words · '+(inputLabel||(microphone?'phone / system microphone':'selected microphone'))+'.');};
     recognition.onspeechstart=()=>{if(generation===this.generation&&this.active){this.speechAt=time();outside=this.speechAt===null;}};
     recognition.onspeechend=()=>{if(generation===this.generation)this.speechEnd=time();};
     recognition.onresult=event=>{
       if(generation!==this.generation)return;let interim='';
       for(let i=event.resultIndex||0;i<event.results.length;i++){
         const result=event.results[i],words=String(result?.[0]?.transcript||'').trim().slice(0,500);
-        if(!result.isFinal){interim+=words+' ';continue;}if(seen.has(i))continue;seen.add(i);const end=time();
+        if(!result.isFinal){if(!outside&&time()!==null)interim+=words+' ';continue;}if(seen.has(i))continue;seen.add(i);const end=time();
         if(words&&end!==null&&!outside&&this.cues.length<MAX_CUES&&characters+words.length+16<=MAX_TEXT){const start=this.speechAt??(this.speechEnd??end)-Math.min(5,words.split(/\s+/).length*.4);this.cues.push({time:round(Math.max(from,Math.min(start,end))),text:words});characters+=words.length+16;restarts=0;}
         this.speechAt=null;this.speechEnd=null;outside=false;
       }
       this.onText(transcriptText(this.cues),interim.trim());
     };
-    recognition.onerror=event=>{if(generation!==this.generation)return;if(event.error==='no-speech'&&this.active)return;failed=true;this.active=false;this.onStatus('Word recognition stopped: '+String(event.error||'unavailable')+'. Pitch notes are kept; you can paste or correct the lyrics.');this.onComplete();};
+    recognition.onerror=event=>{if(generation!==this.generation)return;this.listening=false;if(event.error==='no-speech'&&this.active){this.onStatus('No words heard yet · sing or speak closer to your microphone.');return;}failed=true;this.active=false;this.onStatus('Word recognition stopped: '+String(event.error||'unavailable')+'. Pitch notes are kept; you can paste or correct the lyrics.');this.onComplete();};
     // Mobile engines may expose speech recognition without start(audioTrack).
     // Phone mode uses their default microphone; other inputs keep track capture
     // unless the engine explicitly rejects that overload. A selected USB input
@@ -236,14 +236,14 @@ class SpeechCapture{
     const begin=()=>{if(generation!==this.generation||!this.active)return;try{
       if(track.readyState==='ended')throw Error('The microphone disconnected. Reconnect it to recognize words');
       if(microphone)recognition.start();else try{recognition.start(track);}catch(error){if(!['TypeError','NotSupportedError'].includes(error.name))throw error;if(requireTrack)throw Error('This browser cannot recognize words from the selected USB track. Use a browser with audio-track speech support, or set the USB mic as your system / browser default and choose System microphone for words in Controllers / drums');microphone=true;recognition.start();}
-    }catch(error){failed=true;this.active=false;this.onStatus('Word recognition could not start: '+error.message+'. Pitch singing can continue.');this.onComplete();}};
+    }catch(error){failed=true;this.active=false;this.listening=false;this.onStatus('Word recognition could not start: '+error.message+'. Pitch singing can continue.');this.onComplete();}};
     // Intros and rests can contain many silent recognition sessions. Keep
     // listening, at a bounded rate, until the owner stops or the input ends.
-    recognition.onend=()=>{if(generation!==this.generation||failed)return;if(this.active&&track.readyState!=='ended'&&this.schedule){this.cancel?.(this.timer);const delay=Math.min(2000,250*2**Math.min(restarts++,3));this.timer=this.schedule(begin,delay);}else{this.active=false;this.onStatus('Word capture stopped.');this.onComplete();}};
-    this.onText('','');begin();return this.active;
+    recognition.onend=()=>{if(generation!==this.generation||failed)return;this.listening=false;if(this.active&&track.readyState!=='ended'&&this.schedule){this.cancel?.(this.timer);const delay=Math.min(2000,250*2**Math.min(restarts++,3));this.timer=this.schedule(begin,delay);}else{this.active=false;this.onStatus('Word capture stopped.');this.onComplete();}};
+    this.onStatus('Starting word recognition…');this.onText('','');begin();return this.active;
   }
-  stop(time){if(!this.active)return;this.stoppedAt=Number.isFinite(time)?time:null;this.active=false;this.cancel?.(this.timer);try{this.recognition?.stop();}catch{}}
-  abort(){this.active=false;this.cancel?.(this.timer);this.generation++;try{this.recognition?.abort();}catch{}}
+  stop(time){if(!this.active)return;this.stoppedAt=Number.isFinite(time)?time:null;this.active=false;this.listening=false;this.cancel?.(this.timer);try{this.recognition?.stop();}catch{}}
+  abort(){this.active=false;this.listening=false;this.cancel?.(this.timer);this.generation++;try{this.recognition?.abort();}catch{}}
   dispose(){this.abort();this.recognition=null;this.ready=false;this.preparing=false;}
 }
 const api={fromText,read,fromChart,timingReference,alignToChart,at,indexAt,displayPhrases,lookup,matchRecording,transcriptText,timingLines,retime,alignFirst,mergeTake,SpeechCapture,MAX_TEXT};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RiffVocalLyrics=api;

@@ -417,9 +417,10 @@
         <div id="vocalWordsOptions" hidden>
           <label>Word recognition<select id="vocalWordsMode"><option value="local">On-device · audio stays here</option><option value="browser">Browser speech service · may send audio</option></select></label>
           <label>Language<select id="vocalWordsLanguage"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option><option value="pt-BR">Portuguese (Brazil)</option></select></label>
-          <label>Microphone for words<select id="vocalWordsInput"><option value="selected">Selected singing microphone</option><option value="system">System microphone · set USB mic as default first</option></select></label>
-          <p id="vocalWordsHelp" class="secondary">Choose a mode, then Enable word recognition. Close this panel and Play Track to listen. Browser speech service may send microphone audio to your browser’s provider; on-device mode stays local and needs browser support. Use headphones so the song’s singer stays out of your mic. Singing can be harder to transcribe than speech; Heard words shows only what was recognized.</p>
-          <button id="vocalWordsEnable" class="quiet" type="button" disabled>Enable word recognition</button>
+          <label>Microphone for words<select id="vocalWordsInput"><option value="automatic">Automatic · same singing microphone</option><option value="selected">Direct selected input · USB voice stream</option><option value="system">System microphone · set USB mic as default first</option></select></label>
+          <p id="vocalWordsHelp" class="secondary">Choose a mode, then Enable word recognition. Use Test words and speak a few words before playing. Automatic uses the system input only when it matches your singing mic. Browser speech service may send microphone audio to your browser’s provider; on-device mode stays local and needs browser support. Phone / external speaker works with your selected USB mic; keep the song volume modest to reduce pickup of the recorded singer. Singing can be harder to transcribe than speech.</p>
+          <div class="tool-actions"><button id="vocalWordsEnable" class="quiet" type="button" disabled>Enable word recognition</button><button id="vocalWordsTest" class="quiet" type="button" disabled>Test words · no song</button></div>
+          <p id="vocalWordsHeard" class="secondary" aria-live="off">Test words shows what your microphone actually recognizes.</p>
         </div>
         <p id="vocalWordsStatus" class="secondary" role="status" aria-live="polite">Word recognition is off. Pitch singing works independently.</p>
       </details>

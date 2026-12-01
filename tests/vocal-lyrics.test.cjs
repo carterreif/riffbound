@@ -51,3 +51,6 @@ test('unsupported local recognition never silently switches to a remote service 
 test('permission and service errors preserve pitch independence and prevent automatic restart',async()=>{
  const r=rig();await r.speech.prepare({mode:'browser'});r.speech.start(r.track,r.position);r.instances[0].onerror({error:'not-allowed'});r.instances[0].onend();assert.equal(r.scheduled.length,0);assert.equal(r.speech.active,false);assert.match(r.statuses.join(' '),/Pitch notes are kept/);
 });
+test('starting a speech session does not claim listening until the browser confirms start',async()=>{
+ const r=rig();await r.speech.prepare();const rec=r.instances[0];rec.start=function(track){this.starts.push(track);};r.speech.start(r.track,r.position);assert.equal(r.speech.active,true);assert.equal(r.speech.listening,false);assert.match(r.statuses.at(-1),/Starting/);rec.onstart();assert.equal(r.speech.listening,true);rec.onerror({error:'no-speech'});assert.equal(r.speech.listening,false);assert.match(r.statuses.at(-1),/No words heard/);r.speech.abort();assert.equal(r.speech.listening,false);assert.equal(r.speech.active,false);
+});

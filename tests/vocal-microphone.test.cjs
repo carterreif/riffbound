@@ -14,7 +14,7 @@ test('an early matching sung sustain stays held before its exact onset instead o
 });
 function captureRig({devices=[{kind:'audioinput',deviceId:'internal',label:'Built-in microphone'},{kind:'audioinput',deviceId:'usb-gh',label:'Guitar Hero USB microphone'}],interrupted=false,signal=i=>.1*Math.sin(i)}={}){
  const requests=[],tracks=[],statuses=[],frames=new Map(),levels=[],pitches=[];let serial=0,disconnects=0;const node=()=>({connect(){},disconnect(){}}),context={state:'running',sampleRate:48000,destination:{},resume:async()=>{},close:async()=>{context.state='closed';},createGain:()=>({...node(),gain:{value:1}}),createMediaStreamSource:node,createAnalyser:()=>({...node(),fftSize:2048,getFloatTimeDomainData:array=>{for(let i=0;i<array.length;i++)array[i]=signal(i);}})};
- const navigator={mediaDevices:{getUserMedia:async options=>{requests.push(options);const id=options.audio.deviceId?.exact||'internal',track={label:devices.find(d=>d.deviceId===id)?.label||'Default mic',readyState:'live',getSettings:()=>({deviceId:id}),stop(){this.readyState='ended';}};tracks.push(track);return {getAudioTracks:()=>[track],getTracks:()=>[track]};},enumerateDevices:async()=>devices}};
+ const navigator={mediaDevices:{getUserMedia:async options=>{requests.push(options);const id=options.audio.deviceId?.exact||'internal',device=devices.find(d=>d.deviceId===id),track={label:device?.label||'Default mic',readyState:'live',getSettings:()=>({deviceId:id,...(device?.groupId?{groupId:device.groupId}:{})}),stop(){this.readyState='ended';}};tracks.push(track);return {getAudioTracks:()=>[track],getTracks:()=>[track]};},enumerateDevices:async()=>devices}};
  const prior={requestAnimationFrame:global.requestAnimationFrame,cancelAnimationFrame:global.cancelAnimationFrame};global.requestAnimationFrame=fn=>{frames.set(++serial,fn);return serial;};global.cancelAnimationFrame=id=>frames.delete(id);
  const mic=new P.Microphone({navigator,createContext:()=>context,onStatus:message=>statuses.push(message),onLevel:value=>levels.push(value),onPitch:(pitch,at,measurement)=>pitches.push({pitch,at,measurement}),onDisconnect:()=>disconnects++});
  return {mic,requests,tracks,statuses,context,levels,pitches,advance(at){const pending=[...frames.entries()];for(const [id,fn]of pending){frames.delete(id);fn(at);}},get disconnects(){return disconnects;},cleanup(){mic.stop();global.requestAnimationFrame=prior.requestAnimationFrame;global.cancelAnimationFrame=prior.cancelAnimationFrame;}};
@@ -61,4 +61,15 @@ test('optional live voice output is independent of pitch detection, is bounded a
 });
 test('speaker mode cannot enable a live voice output even through a stale monitoring request',async()=>{
  const r=captureRig();try{await r.mic.connect('internal',{profile:'phone',playback:'speakers'});assert.equal(r.mic.setMonitor(.6),0);assert.equal(r.mic.monitor.gain.value,0);assert.equal(r.mic.mute.gain.value,0);}finally{r.cleanup();}
+});
+test('native speech routing verifies the default USB input and rejects different, missing or stale input identities',async()=>{
+ const cases=[
+  {defaultName:'Default - Rock Band USB mic',selectedName:'Rock Band USB mic',defaultGroup:'rb',group:'rb',matches:true},
+  {defaultName:'Default - Built-in microphone',selectedName:'Rock Band USB mic',defaultGroup:'internal',group:'rb',matches:false},
+  {defaultName:'Default - Rock Band USB mic',selectedName:'Rock Band USB mic',defaultGroup:'other',group:'rb',matches:false},
+  {defaultName:'Default - Rock Band USB mic',selectedName:'Rock Band USB mic',matches:true},
+  {defaultName:'Default - Another USB microphone',selectedName:'Rock Band USB mic',matches:false},
+  {selectedName:'Rock Band USB mic',matches:false}
+ ];
+ for(const item of cases){const devices=[{kind:'audioinput',deviceId:'usb-gh',label:item.selectedName,groupId:item.group||''},...(item.defaultName?[{kind:'audioinput',deviceId:'default',label:item.defaultName,groupId:item.defaultGroup||''}]:[])],r=captureRig({devices});try{assert.equal(r.mic.systemDefaultMatches,false);await r.mic.connect('usb-gh',{profile:'gh-usb',playback:'speakers'});assert.equal(r.mic.systemDefaultMatches,item.matches,item.defaultName);r.mic.stop();assert.equal(r.mic.systemDefaultMatches,false);}finally{r.cleanup();}}
 });

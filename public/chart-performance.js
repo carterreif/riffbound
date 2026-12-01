@@ -105,6 +105,15 @@ class Microphone{
   get audioTrack(){return this.stream?.getAudioTracks()[0]||null;}
   get usb(){return this.profile==='gh-usb'||usbMic(this.audioTrack?.label);}
   get recognitionTrack(){return this.wordOutput?.stream.getAudioTracks()[0]||this.audioTrack;}
+  get systemDefaultMatches(){
+    if(!this.ready)return false;
+    const settings=this.audioTrack?.getSettings?.()||{},input=this.devices.find(device=>device.id===settings.deviceId);
+    if(settings.deviceId==='default')return true;
+    const group=settings.groupId||input?.groupId,defaultGroup=this.defaultInput?.groupId;
+    if(group&&defaultGroup)return group===defaultGroup;
+    const name=value=>String(value||'').replace(/^default\s*[-–:]\s*/i,'').trim().toLocaleLowerCase();
+    return !!this.defaultInput?.name&&!!this.audioTrack?.label&&name(this.defaultInput.name)===name(this.audioTrack.label);
+  }
   setMonitor(level=0){
     const gain=this.monitor?.gain,value=this.ready&&this.playback==='headphones'&&Number.isFinite(level)?clamp(level,0,1):0;
     if(gain){if(gain.setTargetAtTime)gain.setTargetAtTime(value,this.context.currentTime,.015);else gain.value=value;}
@@ -137,7 +146,7 @@ class Microphone{
       const options={profile:this.profile,playback:this.playback};stream=await this.navigator.mediaDevices.getUserMedia(captureOptions(deviceId,options));
       const resumeError=await resumed;if(resumeError)throw resumeError;
       if(generation!==this.generation){stream.getTracks().forEach(track=>track.stop());await context.close().catch(()=>{});return false;}
-      try{this.devices=(await this.navigator.mediaDevices.enumerateDevices()).filter(device=>device.kind==='audioinput').map(device=>({id:device.deviceId,name:device.label||'Microphone'}));}catch{}
+      try{this.devices=(await this.navigator.mediaDevices.enumerateDevices()).filter(device=>device.kind==='audioinput').map(device=>({id:device.deviceId,name:device.label||'Microphone',groupId:device.groupId||''}));this.defaultInput=this.devices.find(device=>device.id==='default')||null;}catch{}
       if(generation!==this.generation){stream.getTracks().forEach(track=>track.stop());await context.close().catch(()=>{});return false;}
       if(!deviceId&&this.profile!=='automatic'){
         const target=this.devices.find(device=>this.profile==='gh-usb'?usbMic(device.name):/built.?in|internal|iphone|ipad|phone|microphone array/i.test(device.name)&&!usbMic(device.name));
@@ -167,6 +176,7 @@ class Microphone{
   }
   stop(message='Microphone off.'){
     this.generation++;this.connecting=false;this.monitorLevel=undefined;root.cancelAnimationFrame?.(this.frame);this.frame=0;
+    this.defaultInput=null;
     this.stopWordTrack();
     this.stream?.getTracks().forEach(track=>{track.onended=null;track.stop();});this.stream=null;
     for(const name of ['source','analyser','mute','monitor']){try{this[name]?.disconnect();}catch{}this[name]=null;}

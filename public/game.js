@@ -18,7 +18,7 @@
   const Vocal=window.RiffChartPerformance;
   let vocalMic=null,vocalSinger=Vocal?.Singer?new Vocal.Singer():null,vocalMicStandby=false,controllerMicDevices='';
   let vocalMonitorEnabled=false,vocalMonitorVolume=.6,vocalPitch=null,vocalSignal=null,vocalPitchAt=-Infinity,vocalMatched=false;
-  let vocalWords=null,vocalWordsAttempted=false,vocalHeardWords='';
+  let vocalWords=null,vocalWordsAttempted=false,vocalHeardWords='',vocalWordsTesting=false,vocalWordsTestTimer=null,vocalWordsTestAt=0,vocalWordsFailed=false,vocalWordsMessage='';
   let lyricShiftOwner=null,lyricShiftReference=null,lyricShiftGuide=null,lyricShift=0,lyricShiftSaving=false,lyricShiftUnsaved=false,lyricShiftMessage='';
   let liveLyricControlsKey='',vocalMonitorControlsKey='';
   let controllerVocalSongChoice='',controllerVocalSongOwner=null,controllerVocalSongOptions='',vocalSongLoading=false,vocalSongMessage='';
@@ -1693,6 +1693,10 @@
     stopAudio();newSession();showMessage('');
     const playback=playbackGeneration;
     state='loading';updateButtons();updateUi(practiceLoop?.start??0);setAnnouncement('PLUGGING IN THE AMPS','TUNING UP…');
+    if($('resultDialog').open)$('resultDialog').close();
+    // Keep browser speech activation inside the Play click, before any awaits.
+    // The transcript clock stays closed through loading and the count-in.
+    if(!preview)beginLiveVocalWords();
     try{
       ensureAudio();
       await audioContext.resume();master.gain.value=vocalBackingVolume();
@@ -1707,8 +1711,6 @@
         await window.RiffBackground.prepare({time:videoPosition(seek),rate:playRate});
         if(playback!==playbackGeneration)return;
       }
-      // Close sheets before starting, including restart from the results screen.
-      if($('resultDialog').open)$('resultDialog').close();
       const audioStart=audioContext.currentTime+.15+lead;startTime=audioStart;transportSeek=seek;
       source=audioContext.createBufferSource();source.buffer=song?.chartOnly?audioContext.createBuffer(1,Math.ceil(song.musicEnd*8000),8000):song?.buffer??musicBuffer;
       const playingSource=source;
@@ -1746,6 +1748,7 @@
     if(state!=='paused'||resuming)return;
     if(!previewing&&vocalMicMode()&&!vocalMic?.ready){showMessage('Reconnect your microphone before resuming.');if($('pauseStatus'))$('pauseStatus').textContent='Reconnect your microphone before resuming.';return;}
     const playback=playbackGeneration;resuming=true;updateButtons();if($('pauseStatus'))$('pauseStatus').textContent='';
+    if(!previewing)beginLiveVocalWords();
     try{
       if(window.RiffBackground?.prepare)await window.RiffBackground.prepare({time:videoPosition(previousState==='countin'?Math.max(frozenInputTime,transportSeek):frozenInputTime),rate:playRate});
       if(state!=='paused'||playback!==playbackGeneration)return;
@@ -1992,36 +1995,53 @@
     if($('stageVocalInputStatus').textContent!==message)$('stageVocalInputStatus').textContent=message;
     panel.classList.toggle('voice-matched',!!pitch&&vocalMatched&&running());
   }
-  function vocalWordsAllowed(t){return !!($('vocalWordsEnabled')?.checked&&vocalWords?.ready&&vocalMicMode()&&vocalMic?.ready&&running()&&!previewing&&t>=transportSeek&&!controllerModalOpen()&&controllerFocused&&!document.hidden);}
-  function stopLiveVocalWords(){
+  function vocalWordsCanListen(){return !!($('vocalWordsEnabled')?.checked&&vocalWords?.ready&&vocalMic?.ready&&controllerFocused&&!document.hidden&&(vocalWordsTesting?$('controllerDialog')?.open&&!running():vocalMicMode()&&!previewing&&(running()||state==='loading'&&vocalWordsAttempted||state==='paused'&&resuming&&vocalWordsAttempted)&&!controllerModalOpen()));}
+  function vocalWordsAllowed(t){return vocalWordsCanListen()&&!vocalWordsTesting&&running()&&t>=transportSeek;}
+  function stopLiveVocalWords(message=''){
+    if(vocalWordsTestTimer!==null){clearTimeout(vocalWordsTestTimer);vocalWordsTestTimer=null;}
+    vocalWordsTesting=false;
     if(!vocalWordsAttempted&&!vocalWords?.active)return;
     vocalWords?.abort();vocalWordsAttempted=false;
-    if(vocalWords?.ready&&$('vocalWordsStatus'))$('vocalWordsStatus').textContent='Words ready · listening resumes with Play Track.';
+    if(vocalWords?.ready&&!vocalWordsFailed){vocalWordsMessage=message||'Words ready · press Play Track or Resume to listen.';if($('vocalWordsStatus'))$('vocalWordsStatus').textContent=vocalWordsMessage;}
+    refreshVocalWords();
   }
   function refreshVocalWords(){
     const enabled=!!$('vocalWordsEnabled')?.checked;
     if($('vocalWordsOptions'))$('vocalWordsOptions').hidden=!enabled;
     if($('vocalWordsEnable')){$('vocalWordsEnable').disabled=!enabled||!vocalMic?.ready||!!vocalWords?.preparing||busy();$('vocalWordsEnable').textContent=vocalWords?.preparing?'Preparing word recognition…':vocalWords?.ready?'Restart word recognition':'Enable word recognition';}
-    if($('stageVocalWords')){$('stageVocalWords').hidden=!enabled;$('stageVocalWords').textContent='Heard words · '+(vocalHeardWords||(!vocalMic?.ready?'Connect your microphone.':!vocalWords?.ready?'Enable word recognition in Controllers / drums.':vocalWords.active?'Listening…':vocalWordsAttempted?'Check word recognition in Controllers / drums.':'Ready when the song plays.'));}
+    if($('vocalWordsTest')){$('vocalWordsTest').disabled=!enabled||!vocalMic?.ready||!vocalWords?.ready||running()||busy();$('vocalWordsTest').textContent=vocalWordsTesting?'Stop word test':'Test words · no song';}
+    if($('vocalWordsHeard'))$('vocalWordsHeard').textContent=vocalHeardWords?'Heard: '+vocalHeardWords:vocalWordsTesting?'Say a few words into your singing microphone…':'Test words shows what your microphone actually recognizes.';
+    if($('stageVocalWords')){$('stageVocalWords').hidden=!enabled;$('stageVocalWords').textContent='Heard words · '+(vocalHeardWords||(!vocalMic?.ready?'Connect your microphone.':vocalWordsFailed?vocalWordsMessage:!vocalWords?.ready?'Enable word recognition in Controllers / drums.':vocalWords.active?vocalWordsMessage||'Starting word recognition…':'Ready when you press Play Track.'));}
     document.body.classList.toggle('has-vocal-words',enabled&&vocalMicMode());
   }
   function syncLiveVocalWords(t){
-    if(!vocalWordsAllowed(t)){stopLiveVocalWords();return;}
-    if(vocalWordsAttempted)return;
+    if(!vocalWordsCanListen())stopLiveVocalWords();
+  }
+  function beginLiveVocalWords({test=false}={}){
+    if(!$('vocalWordsEnabled')?.checked||!vocalWords?.ready||!vocalMic?.ready||!controllerFocused||document.hidden||(!test&&(!vocalMicMode()||previewing||controllerModalOpen())))return false;
+    stopLiveVocalWords();vocalWordsTesting=test;vocalWordsFailed=false;vocalHeardWords='';vocalWordsTestAt=performance.now();
     vocalWordsAttempted=true;
     const track=vocalMic.recognitionTrack||vocalMic.audioTrack;
-    if(!track){$('vocalWordsStatus').textContent='Reconnect the microphone to recognize words.';return;}
-    vocalWords.start(track,()=>vocalWordsAllowed(inputTime())?inputTime():null,Math.max(0,t),{microphone:$('vocalWordsInput').value==='system'||vocalMic.profile==='phone',requireTrack:true});
+    if(!track){vocalWordsFailed=true;vocalWordsMessage='Reconnect the microphone to recognize words.';$('vocalWordsStatus').textContent=vocalWordsMessage;refreshVocalWords();return false;}
+    const automatic=($('vocalWordsInput')?.value||'automatic')==='automatic',sameInput=automatic&&vocalMic.systemDefaultMatches===true;
+    const microphone=$('vocalWordsInput')?.value==='system'||sameInput||vocalMic.profile==='phone';
+    const started=vocalWords.start(track,()=>vocalWordsTesting?vocalWordsCanListen()?(performance.now()-vocalWordsTestAt)/1000:null:vocalWordsAllowed(inputTime())?inputTime():null,0,{microphone,requireTrack:true,inputLabel:sameInput?'system input · same singing microphone':microphone?'phone / system microphone':'selected singing microphone'});
     refreshVocalWords();
+    return started;
+  }
+  function testVocalWords(){
+    if(vocalWordsTesting){stopLiveVocalWords('Word test complete · press Play Track to sing.');return;}
+    if(running()||busy()||!$('controllerDialog')?.open)return;
+    if(beginLiveVocalWords({test:true}))vocalWordsTestTimer=setTimeout(()=>{if(vocalWordsTesting)stopLiveVocalWords(vocalHeardWords?'Word test complete · your microphone recognized words.':'No words recognized in the test. Speak close to your USB mic. If its meter moves, set the USB mic as your system default and select System microphone for words.');},10000);
   }
   async function enableVocalWords(){
     if(!$('vocalWordsEnabled')?.checked||!vocalMic?.ready||vocalWords?.preparing)return;
-    stopLiveVocalWords();vocalHeardWords='';
+    stopLiveVocalWords();vocalHeardWords='';vocalWordsFailed=false;
     if(!VocalLyrics?.SpeechCapture){$('vocalWordsStatus').textContent='Word recognition could not load. Check for a game update.';return;}
-    if(!vocalWords)vocalWords=new VocalLyrics.SpeechCapture({onStatus:message=>{$('vocalWordsStatus').textContent=message;},onText:(_text,interim)=>{vocalHeardWords=String(interim||vocalWords.cues.at(-1)?.text||'').slice(-500);refreshVocalWords();},onComplete:()=>refreshVocalWords()});
+    if(!vocalWords)vocalWords=new VocalLyrics.SpeechCapture({onStatus:message=>{vocalWordsMessage=message;$('vocalWordsStatus').textContent=message;refreshVocalWords();},onText:(_text,interim)=>{if(!vocalWordsTesting&&!vocalWordsAllowed(inputTime()))return;vocalHeardWords=String(interim||vocalWords.cues.at(-1)?.text||'').slice(-500);refreshVocalWords();},onComplete:()=>{vocalWordsFailed=true;if(vocalWordsTesting){vocalWordsTesting=false;clearTimeout(vocalWordsTestTimer);vocalWordsTestTimer=null;}refreshVocalWords();}});
     const pending=vocalWords.prepare({mode:$('vocalWordsMode').value,language:$('vocalWordsLanguage').value});refreshVocalWords();
     const ready=await pending;
-    if(ready)$('vocalWordsStatus').textContent='Words ready · close this panel and Play Track to sing. Saved lyric timing stays unchanged.';
+    if(ready){vocalWordsMessage='Words ready · try Test words, then close this panel and Play Track to sing.';$('vocalWordsStatus').textContent=vocalWordsMessage;}
     refreshVocalWords();
   }
   function microphoneVocalLevel(track){return [difficulty,'expert','hard','medium','easy'].find(level=>{const notes=track?.charts?.vocals?.[level];return Array.isArray(notes)&&notes.length&&notes.every(note=>Number.isFinite(note.pitch));});}
@@ -2087,7 +2107,7 @@
     if(master)setVolume();
     refreshControllerVocalMic();
     refreshVocalMonitor();
-    if(!vocalMic?.ready||!vocalMicMode())stopLiveVocalWords();
+    if(!vocalMic?.ready||!vocalMicMode()&&!vocalWordsTesting)stopLiveVocalWords();
     refreshVocalWords();
   }
   function releaseVocalLane(){releaseInput('vocal:microphone');}
@@ -2125,9 +2145,10 @@
     $('vocalMicSetupButton')?.addEventListener('click',()=>{if(busy())return;$('controllerButton').click();$('controllerVocalMic')?.scrollIntoView?.({block:'start'});});
     $('controllerVocalSong')?.addEventListener('change',()=>{controllerVocalSongChoice=$('controllerVocalSong').value;vocalSongMessage='';refreshControllerVocalMic();});
     $('controllerVocalMicUse')?.addEventListener('click',useVocalMicrophone);
-    const resetWords=()=>{stopLiveVocalWords();vocalWords?.dispose();vocalHeardWords='';$('vocalWordsStatus').textContent=$('vocalWordsEnabled').checked?'Connect your microphone, choose a recognition mode and Enable word recognition.':'Word recognition is off. Pitch singing works independently.';refreshVocalWords();};
+    const resetWords=()=>{stopLiveVocalWords();vocalWords?.dispose();vocalHeardWords='';vocalWordsFailed=false;vocalWordsMessage=$('vocalWordsEnabled').checked?'Connect your microphone, choose a recognition mode and Enable word recognition.':'Word recognition is off. Pitch singing works independently.';$('vocalWordsStatus').textContent=vocalWordsMessage;refreshVocalWords();};
     for(const id of ['vocalWordsEnabled','vocalWordsMode','vocalWordsLanguage','vocalWordsInput'])$(id)?.addEventListener('change',resetWords);
     $('vocalWordsEnable')?.addEventListener('click',enableVocalWords);
+    $('vocalWordsTest')?.addEventListener('click',testVocalWords);
   }
   drumKitManager=window.RiffDrumKitLibrary?.mount({document,getAudioContext:()=>({context:ensureAudio(),destination:master}),sharedKit:window.RiffSharedDrumKit,preferences:localStorage,onChange:kit=>{stopDrumSounds();resetSongDrumPlayer();reusableDrumKit=kit;}})||null;
   manualEditor=window.RiffChartEditor?.mount({
